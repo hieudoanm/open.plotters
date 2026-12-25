@@ -22,7 +22,7 @@ const SECTIONS: PlaygroundCard[] = [
     href: '/playground/charts/',
     title: 'Charts',
     description:
-      'The twelve essential kinds — line, area, bar, column, pie, donut, scatter, bubble, histogram, boxplot, heatmap and radar.',
+      'Twenty-one statistical kinds — XY, categorical, distribution, matrix, flow and part-to-whole charts sharing one JSON model.',
     icon: PiChartLineUp,
   },
   {
@@ -36,7 +36,7 @@ const SECTIONS: PlaygroundCard[] = [
     href: '/playground/maps/',
     title: 'Maps',
     description:
-      'Render outline maps and hexagon cartograms from the embedded world atlas — color regions by category or numeric value.',
+      'Render outline maps and hexagon cartograms from the embedded world atlas — including province, state and prefecture-level regions.',
     icon: PiMapTrifold,
   },
 ];

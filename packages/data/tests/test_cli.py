@@ -6,10 +6,15 @@ from plotters_data.cli import main
 
 def test_chart_types_lists_all_kinds():
     kinds = {info["kind"] for info in plotters.chart_types()}
+    assert len(kinds) == 24
     assert {
         "line",
         "column",
+        "grouped_column",
+        "stacked_bar",
         "pie",
+        "waterfall",
+        "treemap",
         "map",
         "hemicycle",
         "opposing_benches",
@@ -75,3 +80,24 @@ def test_cli_maps(capsys):
 
 def test_cli_render_unknown_kind(tmp_path):
     assert main(["render", "bogus", "-o", str(tmp_path / "x.svg")]) == 2
+
+
+def test_map_regions_and_country_example():
+    regions = plotters.map_regions("can")
+    assert regions is not None
+    assert any(region["id"] == "CA-ON" for region in regions)
+    spec = plotters.example_map("usa")
+    assert spec is not None
+    out = plotters.render(spec)
+    assert 'id="US-CA"' in out["svg"]
+
+
+def test_cli_regions(capsys):
+    assert main(["regions", "can"]) == 0
+    assert "CA-ON" in capsys.readouterr().out
+
+
+def test_cli_render_map(tmp_path):
+    out_file = tmp_path / "canada.svg"
+    assert main(["render-map", "can", "-o", str(out_file)]) == 0
+    assert out_file.read_text().startswith("<svg")

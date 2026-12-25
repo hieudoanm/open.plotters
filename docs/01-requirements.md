@@ -2,12 +2,13 @@
 
 ## Functional
 
-- Parse a JSON `ChartSpec` and render SVG for 15 chart kinds
+- Parse a JSON `ChartSpec` and render SVG for 24 chart kinds
 - Support `light` and `dark` themes
 - Return structured errors for invalid specs — never panic on user input
 - Expose the same chart-spec contract to Rust, JavaScript (WASM) and Python
 - Produce self-contained SVG (inline colours/geometry, escaped text)
-- Embed the map atlas so geographic charts work offline
+- Embed the map atlas so geographic charts work offline, including first-level
+  province/state/prefecture regions where present in country geometry
 
 ## Non-functional
 

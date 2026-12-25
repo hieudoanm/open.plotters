@@ -14,16 +14,20 @@
 
 ## Key facts
 
-- Fifteen chart types: line, area, bar, column, pie, donut, scatter, bubble,
-  histogram, boxplot, heatmap, radar, map, hemicycle and opposing_benches.
+- 24 chart types across XY, categorical, grouped/stacked, distribution,
+  matrix, flow, part-to-whole, geographic and legislative visualization.
 - One JSON spec format shared by every kind; `light`/`dark` themes.
 - Pure Rust core (`plotters-core`, library name `plot`) — deterministic,
   byte-identical SVG on every platform, no render-path I/O or clocks.
 - Embedded world atlas: 226 outline/hexagon SVG maps compressed into the core
-  for offline geographic charts.
+  for offline geographic charts. Country outlines expose first-level
+  province/state/prefecture regions where present in the geometry.
 - WebAssembly package `@open.plotters/wasm` and Python package `open-plotters`
-  expose `render`, `render_diagnostic`, `chart_types`, `example_chart` and
-  `map_catalog` through the same JSON contract.
+  expose `render`, `render_diagnostic`, `chart_types`, `example_chart`,
+  `map_catalog`, `map_regions` and `example_map` through the same JSON
+  contract.
+- `map_regions(code, variant)` discovers exact subdivision/cartogram region
+  ids; `example_map` creates deterministic mock map specs for demos.
 - Output is a single self-contained `<svg>` — no canvas, external assets,
   scripts or fonts.
 

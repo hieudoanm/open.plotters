@@ -3,7 +3,7 @@ use crate::render::{
     begin, cartesian_area, draw_legend, extent, finish, include_zero, pad_range, require_series,
     scale, series_color, ticks, validate_size,
 };
-use crate::svg::{color_or_default, fmt_num};
+use crate::svg::{alpha_color, color_or_default, coord, fmt_num};
 
 fn numeric_values(spec: &ChartSpec) -> Result<Vec<Vec<f64>>, String> {
     require_series(spec, "distribution")?;
@@ -242,6 +242,133 @@ pub fn boxplot(spec: &ChartSpec) -> Result<String, String> {
             );
         } else {
             svg.text(x, area.bottom() + 19.0, name, 11.0, theme.muted, "middle");
+        }
+    }
+    Ok(finish(spec, svg))
+}
+
+pub fn violin(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    let datasets = numeric_values(spec)?;
+    let Some((raw_min, raw_max)) = extent(datasets.iter().flatten().copied()) else {
+        return Err("violin requires numeric values".into());
+    };
+    if (raw_max - raw_min).abs() < f64::EPSILON {
+        return Err("violin values must not all be identical".into());
+    }
+    let (min, max) = pad_range(raw_min, raw_max);
+    let (mut svg, theme) = begin(spec);
+    let area = cartesian_area(spec, false);
+    for tick in ticks(min, max, 5) {
+        let y = scale(tick, min, max, area.bottom(), area.y);
+        svg.line(area.x, y, area.right(), y, theme.grid, 1.0);
+        svg.text(
+            area.x - 8.0,
+            y + 4.0,
+            &fmt_num(tick),
+            11.0,
+            theme.muted,
+            "end",
+        );
+    }
+    svg.line(
+        area.x,
+        area.bottom(),
+        area.right(),
+        area.bottom(),
+        theme.axis,
+        1.2,
+    );
+    svg.line(area.x, area.y, area.x, area.bottom(), theme.axis, 1.2);
+    let band = area.width / datasets.len() as f64;
+    let max_half_width = (band * 0.36).min(72.0);
+    let range = raw_max - raw_min;
+    let bandwidth = (range / 8.0).max(f64::EPSILON);
+    let sample_count = 33usize;
+    for (index, values) in datasets.iter().enumerate() {
+        let mut densities = Vec::with_capacity(sample_count);
+        let mut max_density = 0.0_f64;
+        for sample in 0..sample_count {
+            let ratio = sample as f64 / (sample_count - 1) as f64;
+            let center = raw_min + ratio * range;
+            let density = if sample == 0 || sample == sample_count - 1 {
+                0.0
+            } else {
+                values
+                    .iter()
+                    .map(|value| {
+                        let distance = (value - center) / bandwidth;
+                        (-0.5 * distance * distance).exp()
+                    })
+                    .sum::<f64>()
+            };
+            max_density = max_density.max(density);
+            densities.push((center, density));
+        }
+        let center_x = area.x + band * (index as f64 + 0.5);
+        let mut right = Vec::with_capacity(sample_count);
+        let mut left = Vec::with_capacity(sample_count);
+        for (value, density) in densities {
+            let y = scale(value, min, max, area.bottom(), area.y);
+            let half_width = if max_density > 0.0 {
+                density / max_density * max_half_width
+            } else {
+                0.0
+            };
+            right.push((center_x + half_width, y));
+            left.push((center_x - half_width, y));
+        }
+        let mut d = String::new();
+        for (point_index, (x, y)) in right.iter().enumerate() {
+            if point_index == 0 {
+                d.push_str(&format!("M {} {}", coord(*x), coord(*y)));
+            } else {
+                d.push_str(&format!(" L {} {}", coord(*x), coord(*y)));
+            }
+        }
+        for (x, y) in left.iter().rev() {
+            d.push_str(&format!(" L {} {}", coord(*x), coord(*y)));
+        }
+        d.push_str(" Z");
+        let color = color_or_default(spec.series[index].color.as_deref(), index)?;
+        svg.path(&d, &alpha_color(&color, "66"), Some((&color, 1.5)));
+        let item_stats = stats(values.clone());
+        let y = |value: f64| scale(value, min, max, area.bottom(), area.y);
+        svg.line(
+            center_x,
+            y(item_stats.q1),
+            center_x,
+            y(item_stats.q3),
+            &color,
+            max_half_width * 0.18,
+        );
+        svg.line(
+            center_x - max_half_width * 0.34,
+            y(item_stats.median),
+            center_x + max_half_width * 0.34,
+            y(item_stats.median),
+            theme.foreground,
+            1.5,
+        );
+        if datasets.len() > 5 {
+            svg.rotated_text(
+                center_x,
+                area.bottom() + 16.0,
+                &spec.series[index].name,
+                10.5,
+                theme.muted,
+                "end",
+                -35.0,
+            );
+        } else {
+            svg.text(
+                center_x,
+                area.bottom() + 19.0,
+                &spec.series[index].name,
+                11.0,
+                theme.muted,
+                "middle",
+            );
         }
     }
     Ok(finish(spec, svg))

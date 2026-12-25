@@ -64,4 +64,5 @@ path-source build with `uv sync --reinstall-package open-plotters`.
 
 No install needed: the
 [playground](https://hieudoanm.github.io/open.plotters/playground/) runs the
-WASM build in your browser so you can edit a spec and see the SVG immediately.
+WASM build in your browser so you can compare built-in examples, inspect map
+region ids and see the SVG immediately.

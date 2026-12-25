@@ -11,6 +11,11 @@ fn to_json<T: serde::Serialize>(value: &T) -> PyResult<String> {
     serde_json::to_string(value).map_err(|e| PyValueError::new_err(e.to_string()))
 }
 
+fn optional_variant(variant: &str) -> Option<&str> {
+    let variant = variant.trim();
+    (!variant.is_empty()).then_some(variant)
+}
+
 /// Render a chart spec JSON string. Returns the `RenderOutput` JSON
 /// (`{kind, width, height, svg}`); raises `ValueError` on invalid specs.
 #[pyfunction]
@@ -54,6 +59,27 @@ fn map_catalog() -> PyResult<String> {
     to_json(&plot::map_catalog())
 }
 
+/// JSON array of `{id, label}` regions exposed by one map. Pass an empty
+/// variant for the default asset; returns `None` when the map or variant is
+/// unknown.
+#[pyfunction]
+fn map_regions(code: &str, variant: &str) -> PyResult<Option<String>> {
+    match plot::map_regions(code, optional_variant(variant)) {
+        Ok(regions) => to_json(&regions).map(Some),
+        Err(_) => Ok(None),
+    }
+}
+
+/// JSON spec for a deterministic region-level map example, or `None` when the
+/// map or variant is unknown.
+#[pyfunction]
+fn example_map(code: &str, variant: &str) -> PyResult<Option<String>> {
+    match plot::example_map(code, optional_variant(variant)) {
+        Ok(spec) => to_json(&spec).map(Some),
+        Err(_) => Ok(None),
+    }
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(render, m)?)?;
@@ -61,5 +87,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(chart_types, m)?)?;
     m.add_function(wrap_pyfunction!(example_chart, m)?)?;
     m.add_function(wrap_pyfunction!(map_catalog, m)?)?;
+    m.add_function(wrap_pyfunction!(map_regions, m)?)?;
+    m.add_function(wrap_pyfunction!(example_map, m)?)?;
     Ok(())
 }

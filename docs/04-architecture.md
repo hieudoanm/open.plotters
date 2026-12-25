@@ -3,10 +3,12 @@
 ## Crates
 
 - `plotters-core` (`plot`) — pure library. `src/model.rs` (spec types),
-  `src/charts/` (renderers: `xy`, `categorical`, `circular`, `distribution`,
-  `heatmap`, `radar`, `map`, `assembly`), `src/maps.rs` (embedded atlas
-  catalog/asset decompression), `src/svg.rs` (SVG builder + colours),
-  `src/render.rs` (shared layout), `src/lib.rs` (dispatch + examples).
+  `src/charts/` (statistical renderers: `xy`, `categorical`, `circular`,
+  `distribution`, `flow`, `gauge`, `heatmap`, `hierarchy`, `matrix`, `radar`),
+  `src/maps/` (embedded atlas catalog/asset decompression and the geographic
+  renderer), `src/legislation/` (hemicycle and opposing-bench renderers),
+  `src/svg.rs` (SVG builder + colours), `src/render.rs` (shared layout),
+  `src/lib.rs` (dispatch + examples).
 - `plotters-wasm` (`plotters-wasm`) — thin `#[wasm_bindgen]` layer over the
   core; returns JSON strings.
 - `plotters-python` (`plotters`) — PyO3/maturin bindings; JSON strings cross

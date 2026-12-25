@@ -22,15 +22,18 @@ const result = JSON.parse(render_diagnostic(specJson));
 if (result.ok) element.innerHTML = result.output.svg;
 ```
 
-All successful exports are JSON strings. `render` and `example_chart` return
-`null` for invalid input; `render_diagnostic` preserves validation messages as
-`{ ok, output | error }`. The export surface is:
+All successful exports are JSON strings. `render`, `example_chart`,
+`map_regions` and `example_map` return `null` for invalid input;
+`render_diagnostic` preserves validation messages as `{ ok, output | error }`.
+The export surface is:
 
 - `render(specJson)`
 - `render_diagnostic(specJson)`
 - `chart_types()`
 - `example_chart(kind)`
 - `map_catalog()`
+- `map_regions(code, variant)` — pass an empty variant for the default geometry
+- `example_map(code, variant)` — pass an empty variant for the default geometry
 
 ## Validation
 

@@ -10,9 +10,9 @@ byte-identical SVG on every platform.
 
 - Home: https://hieudoanm.github.io/open.plotters/
 - Playground hub: https://hieudoanm.github.io/open.plotters/playground/
-- Charts playground (12 essential kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
+- Charts playground (21 statistical kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
 - Legislation playground (hemicycle + opposing benches): https://hieudoanm.github.io/open.plotters/playground/legislation/
-- Maps playground (outline + hexagon geographic charts): https://hieudoanm.github.io/open.plotters/playground/maps/
+- Maps playground (outline subdivisions + hexagon cartograms): https://hieudoanm.github.io/open.plotters/playground/maps/
 
 ## Documentation
 
@@ -21,7 +21,8 @@ byte-identical SVG on every platform.
   - Rust: add `plotters-core` (library `plot`) by path or git.
   - JavaScript: `pnpm --filter @open.plotters/wasm build:wasm` generates
     `pkg/`; import `init`, `render`, `render_diagnostic`, `chart_types`,
-    `example_chart`, `map_catalog` — successful exports are JSON strings.
+    `example_chart`, `map_catalog`, `map_regions`, `example_map` — successful
+    exports are JSON strings.
   - Python: build `crates/plotters-python` with maturin and import `plotters`.
 - Quickstart: https://hieudoanm.github.io/open.plotters/docs/getting-started/quickstart/
   - Minimal `column` chart spec in Rust, JavaScript and Python.
@@ -34,23 +35,30 @@ byte-identical SVG on every platform.
     self-contained SVG with no external runtime resources.
 - Chart types: https://hieudoanm.github.io/open.plotters/docs/guides/chart-types/
   - XY (line, area, scatter, bubble), categorical (bar, column, pie, donut),
-    distributions (histogram, boxplot), multivariate radar, heatmap, map and
-    assembly charts (hemicycle, opposing benches).
+    grouped/stacked categories (grouped_column, stacked_column, grouped_bar,
+    stacked_bar), distributions (histogram, boxplot, violin), matrix and
+    multivariate charts (heatmap, radar), flow and part-to-whole charts
+    (waterfall, funnel, gauge, treemap), map and assembly charts (hemicycle,
+    opposing benches).
+  - `map_regions` exposes exact province/state/prefecture/cartogram region
+    ids; `example_map` builds deterministic mock map specs from them.
 - WASM API: https://hieudoanm.github.io/open.plotters/docs/guides/wasm-api/
   - `init()`, `render`, `render_diagnostic`, `chart_types`, `example_chart`,
-    `map_catalog`.
+    `map_catalog`, `map_regions`, `example_map`.
 - Rust API: https://hieudoanm.github.io/open.plotters/docs/guides/rust-api/
-  - `render`, `render_json`, `ChartSpec`, `ChartKind`, `ThemeName`,
+  - `render`, `render_json`, `chart_types`, `example_chart`, `map_catalog`,
+    `map_regions`, `example_map`, `ChartSpec`, `ChartKind`, `ThemeName`,
     `RenderOutput`, readable `String` errors.
 - Python API: https://hieudoanm.github.io/open.plotters/docs/guides/python-api/
   - dict-based `render`, `render_diagnostic`, `chart_types`, `example_chart`,
-    `map_catalog`.
+    `map_catalog`, `map_regions`, `example_map`.
 
 ## Repository
 
 - https://github.com/hieudoanm/open.plotters
 - `crates/plotters-core` — the `plot` library (models, validation, layout,
-  SVG renderers under `src/charts/`).
+  statistical renderers under `src/charts/`, geographic atlas/renderer under
+  `src/maps/`, legislative renderers under `src/legislation/`).
 - `crates/plotters-wasm` — wasm-bindgen cdylib + `@open.plotters/wasm` pnpm
   package (`pkg/` generated, gitignored).
 - `crates/plotters-python` — PyO3/maturin Python bindings.

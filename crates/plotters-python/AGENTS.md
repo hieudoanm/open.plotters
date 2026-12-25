@@ -18,7 +18,7 @@ uv tool run maturin develop                             # editable install (need
 - FFI boundary is JSON strings only — no pyo3-serde conversions; the Python
   wrapper owns dict marshalling. Export surface mirrors `plotters-wasm`
   (`render`, `render_diagnostic`, `chart_types`, `example_chart`,
-  `map_catalog`).
+  `map_catalog`, `map_regions`, `example_map`).
 - `extension-module` feature stays off for `cargo build/test --workspace`
   (test executables need libpython); maturin enables it via `[tool.maturin]
   features`.

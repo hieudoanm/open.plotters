@@ -8,7 +8,7 @@ renders SVGs via the `plotters` SDK (`crates/plotters-python`). See
 
 ```bash
 uv sync --reinstall-package open-plotters  # rebuild the Rust extension
-uv run plotters-data ...   # CLI: types | example | render | maps
+uv run plotters-data ...   # CLI: types | example | render | maps | regions | render-map
 uv run pytest              # tests
 ```
 

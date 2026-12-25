@@ -10,18 +10,18 @@ native Rust crate, Python, or the browser via WebAssembly.
 
 ## Features
 
-- **Fifteen chart types** — line, area, bar, column, pie, donut, scatter,
-  bubble, histogram, boxplot, heatmap, radar, map, hemicycle and
-  opposing_benches.
+- **24 chart types** — XY, categorical, grouped/stacked, distribution,
+  matrix, flow, part-to-whole, geographic and legislative charts.
 - **One JSON spec** — `type`, `theme`, labels and series in, one
   self-contained `<svg>` document out. No canvas, no DOM required.
 - **Runs anywhere** — pure Rust core compiles to native and
   `wasm32-unknown-unknown`; output is byte-identical on every platform.
 - **Embedded world atlas** — a 226-entry atlas of outline and hexagon SVG
-  maps is compressed into the core for offline choropleth and region-coloring charts.
-- **WASM package** — `@open.plotters/wasm` exposes `render`,
-  `render_diagnostic`, `chart_types`, `example_chart` and `map_catalog` to
-  JavaScript.
+  maps is compressed into the core for offline choropleth and region-coloring
+  charts. Country outlines expose first-level province/state/prefecture regions
+  through `map_regions`.
+- **WASM package** — `@open.plotters/wasm` exposes rendering, chart metadata,
+  examples, map catalog and country-region discovery to JavaScript.
 - **Python SDK** — `open-plotters` exposes the same dict-based API through
   PyO3/maturin bindings; `packages/data` exercises it as a data pipeline.
 - **Deterministic** — no clocks, no randomness; golden-test friendly.

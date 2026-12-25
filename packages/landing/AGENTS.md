@@ -41,7 +41,8 @@ pnpm e2e:screenshots  # render out/ into screenshots/*.png
 - DaisyUI themes are `plotters-light`/`plotters-dark`; buttons are fully rounded
   monochrome pills.
 - WASM exports return **JSON strings** — always `JSON.parse` the result of
-  `render`/`render_diagnostic`/`chart_types`/`example_chart`.
+  `render`/`render_diagnostic`/`chart_types`/`example_chart`/`map_catalog`/
+  `map_regions`/`example_map`.
 - Docs internal links must be relative `.md` links (the docs engine rewrites
   them); links escaping `docs/` resolve to the GitHub blob. Absolute site links
   need the full `https://hieudoanm.github.io/open.plotters/` URL.

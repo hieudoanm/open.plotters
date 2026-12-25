@@ -19,6 +19,11 @@ fn or_null<T: serde::Serialize>(value: Result<T, String>) -> JsValue {
     }
 }
 
+fn optional_variant(variant: &str) -> Option<&str> {
+    let variant = variant.trim();
+    (!variant.is_empty()).then_some(variant)
+}
+
 pub fn render_result(spec_json: &str) -> Result<plot::RenderOutput, String> {
     plot::render_json(spec_json)
 }
@@ -56,4 +61,18 @@ pub fn example_chart(kind: &str) -> JsValue {
 #[wasm_bindgen]
 pub fn map_catalog() -> JsValue {
     to_js(&plot::map_catalog())
+}
+
+/// Region ids and display labels exposed by one embedded map. Pass an empty
+/// variant to use the default asset, or `outline`/`hexagon` explicitly.
+#[wasm_bindgen]
+pub fn map_regions(code: &str, variant: &str) -> JsValue {
+    or_null(plot::map_regions(code, optional_variant(variant)))
+}
+
+/// A complete example JSON specification for one map, using deterministic
+/// mock values across a sample of its first-level regions.
+#[wasm_bindgen]
+pub fn example_map(code: &str, variant: &str) -> JsValue {
+    or_null(plot::example_map(code, optional_variant(variant)))
 }

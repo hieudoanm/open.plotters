@@ -17,7 +17,7 @@ describe('ChartsPlaygroundPage', () => {
       'basic'
     );
     expect(
-      screen.getByRole('heading', { name: 'Essential charts.' })
+      screen.getByRole('heading', { name: 'Statistical charts.' })
     ).toBeInTheDocument();
   });
 

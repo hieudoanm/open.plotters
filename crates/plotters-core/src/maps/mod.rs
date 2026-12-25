@@ -3,11 +3,13 @@
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
+pub(crate) mod renderer;
+
 mod embedded {
     include!(concat!(env!("OUT_DIR"), "/map_assets.rs"));
 }
 
-const CATALOG_JSON: &str = include_str!("../assets/catalog.json");
+const CATALOG_JSON: &str = include_str!("../../assets/catalog.json");
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct MapVariant {
@@ -47,6 +49,12 @@ pub struct MapAsset {
     pub width: f64,
     pub height: f64,
     pub kind: MapAssetKind,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct MapRegionInfo {
+    pub id: String,
+    pub label: String,
 }
 
 pub fn catalog() -> &'static [MapCatalogEntry] {
@@ -143,4 +151,108 @@ pub fn embedded_svg(key: &str) -> Result<String, String> {
 
 pub fn svg_for_asset(asset: MapAsset) -> Result<String, String> {
     embedded_svg(&asset.key)
+}
+
+pub(crate) fn xml_attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
+    let bytes = tag.as_bytes();
+    let mut offset = 0usize;
+    while let Some(relative) = tag[offset..].find(name) {
+        let position = offset + relative;
+        let at_attribute_start = position == 0 || bytes[position - 1].is_ascii_whitespace();
+        offset = position + name.len();
+        if !at_attribute_start {
+            continue;
+        }
+        let rest = tag[position + name.len()..].trim_start();
+        let Some(rest) = rest.strip_prefix('=').map(str::trim_start) else {
+            continue;
+        };
+        let quote = rest.chars().next()?;
+        if quote != '"' && quote != '\'' {
+            continue;
+        }
+        let rest = &rest[quote.len_utf8()..];
+        let end = rest.find(quote)?;
+        return Some(&rest[..end]);
+    }
+    None
+}
+
+fn decode_entities(value: &str) -> String {
+    value
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&amp;", "&")
+}
+
+fn push_region(regions: &mut Vec<MapRegionInfo>, id: &str, label: Option<&str>) {
+    if regions.iter().any(|region| region.id == id) {
+        return;
+    }
+    regions.push(MapRegionInfo {
+        id: id.to_string(),
+        label: label.map(decode_entities).unwrap_or_else(|| id.to_string()),
+    });
+}
+
+fn title_text(element: &str) -> Option<&str> {
+    let lower = element.to_ascii_lowercase();
+    let start = lower.find("<title")?;
+    let open_end = lower[start..].find('>').map(|offset| start + offset)?;
+    let close = lower[open_end..].find("</title>")?;
+    Some(&element[open_end + 1..open_end + close])
+}
+
+pub(crate) fn regions_in_source(source: &str, kind: MapAssetKind) -> Vec<MapRegionInfo> {
+    let mut regions = Vec::new();
+    match kind {
+        MapAssetKind::Outline => {
+            let mut rest = source;
+            while let Some(start) = rest.find("<path") {
+                let Some(end) = rest[start..].find('>').map(|offset| start + offset) else {
+                    break;
+                };
+                let tag = &rest[start..=end];
+                if let Some(id) = xml_attribute(tag, "id") {
+                    let label =
+                        xml_attribute(tag, "title").or_else(|| xml_attribute(tag, "data-name"));
+                    push_region(&mut regions, id, label);
+                }
+                rest = &rest[end + 1..];
+            }
+        }
+        MapAssetKind::Variant => {
+            let mut rest = source;
+            while let Some(start) = rest.find("<g") {
+                let Some(end) = rest[start..].find('>').map(|offset| start + offset) else {
+                    break;
+                };
+                let tag = &rest[start..=end];
+                if let Some(id) = xml_attribute(tag, "data-state") {
+                    let label = rest[end + 1..]
+                        .find("</g>")
+                        .map(|close| &rest[end + 1..end + 1 + close])
+                        .and_then(title_text);
+                    push_region(&mut regions, id, label);
+                }
+                rest = &rest[end + 1..];
+            }
+        }
+    }
+    regions
+}
+
+pub fn regions(code: &str, variant: Option<&str>) -> Result<Vec<MapRegionInfo>, String> {
+    let Some(entry) = lookup(code) else {
+        return Err(format!("unknown map code '{code}'"));
+    };
+    let asset = resolve_asset(entry, variant)?;
+    let source = svg_for_asset(asset.clone())?;
+    let regions = regions_in_source(&source, asset.kind);
+    if regions.is_empty() {
+        return Err(format!("map '{}' does not expose region ids", entry.code));
+    }
+    Ok(regions)
 }

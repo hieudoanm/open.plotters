@@ -22,6 +22,8 @@ uv run plotters-data types                 # chart kinds (basic/extended)
 uv run plotters-data example column        # built-in spec as JSON
 uv run plotters-data render map -o map.svg # render an example to SVG
 uv run plotters-data maps                  # embedded map catalog (226 entries)
+uv run plotters-data regions can           # Canada subdivision ids/labels
+uv run plotters-data render-map usa -o usa.svg  # deterministic country map example
 ```
 
 ## Python API

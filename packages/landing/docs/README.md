@@ -21,10 +21,10 @@ natively, in Python through `open-plotters`, and in the browser through the
 
 ## Guides
 
-- [Chart types](guides/chart-types.md) — all fifteen kinds, their payloads and
+- [Chart types](guides/chart-types.md) — all 24 kinds, their payloads and
   aliases.
 - [WASM API](guides/wasm-api.md) — `render`, `render_diagnostic`, `chart_types`,
-  `example_chart`, `map_catalog`.
+  `example_chart`, `map_catalog`, `map_regions`, `example_map`.
 - [Rust API](guides/rust-api.md) — `render`, `render_json`, `RenderOutput` and
   error handling.
 - [Python API](guides/python-api.md) — dict-based rendering through the
@@ -34,4 +34,4 @@ natively, in Python through `open-plotters`, and in the browser through the
 
 The [playground](https://hieudoanm.github.io/open.plotters/playground/) renders
 every built-in chart in your browser with no server calls — a good place to
-prototype a spec before writing code.
+compare chart types and inspect atlas region ids before writing code.

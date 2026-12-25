@@ -1635,10 +1635,10 @@
     "name": "United States",
     "region": "Americas",
     "group": "North America",
-    "file": null,
+    "file": "americas/north-america/usa.svg",
     "geo_view_box": null,
-    "width": 364.51,
-    "height": 197.73,
+    "width": 964.0,
+    "height": 582.69,
     "variants": [
       {
         "id": "hexagon",

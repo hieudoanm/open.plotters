@@ -1,26 +1,15 @@
-use plot::{ChartKind, ChartSpec, example_chart, map_catalog, render, render_json};
+use plot::{
+    ChartSpec, chart_types, example_chart, example_map, map_catalog, map_regions, render,
+    render_json,
+};
 
 #[test]
 fn examples_validate_against_declared_kind() {
-    for kind in [
-        ChartKind::Line,
-        ChartKind::Area,
-        ChartKind::Bar,
-        ChartKind::Column,
-        ChartKind::Pie,
-        ChartKind::Donut,
-        ChartKind::Scatter,
-        ChartKind::Bubble,
-        ChartKind::Histogram,
-        ChartKind::Boxplot,
-        ChartKind::Heatmap,
-        ChartKind::Radar,
-        ChartKind::Map,
-        ChartKind::Hemicycle,
-        ChartKind::OpposingBenches,
-    ] {
-        let example = example_chart(kind.as_str()).unwrap();
-        assert_eq!(example["type"].as_str().unwrap(), kind.as_str());
+    assert_eq!(chart_types().len(), 24);
+    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 21);
+    for item in chart_types() {
+        let example = example_chart(&item.kind).unwrap();
+        assert_eq!(example["type"].as_str().unwrap(), item.kind);
         let output = render_json(&example.to_string()).unwrap();
         let lowercase = output.svg.to_lowercase();
         assert!(!lowercase.contains("<script"));
@@ -241,6 +230,137 @@ fn hemicycle_party_order_runs_left_to_right() {
 }
 
 #[test]
+fn matrix_charts_validate_series_shape() {
+    for kind in [
+        "grouped_column",
+        "stacked_column",
+        "grouped_bar",
+        "stacked_bar",
+    ] {
+        let example = example_chart(kind).unwrap();
+        let output = render_json(&example.to_string()).unwrap();
+        assert!(output.svg.contains("<rect"), "{kind}");
+    }
+
+    let input = r#"{
+      "type":"grouped_column",
+      "labels":["Q1","Q2"],
+      "series":[{"name":"A","values":[1]}]
+    }"#;
+    let error = render_json(input).unwrap_err();
+    assert!(error.contains("match labels[] length"), "{error}");
+}
+
+#[test]
+fn added_chart_validation_is_explicit() {
+    let cases = [
+        (
+            r#"{"type":"funnel","values":[{"label":"a","value":2},{"label":"b","value":-1}]}"#,
+            "negative",
+        ),
+        (
+            r#"{"type":"gauge","values":[{"label":"a","value":101}]}"#,
+            "between 0 and 100",
+        ),
+        (
+            r#"{"type":"treemap","values":[{"label":"a","value":2},{"label":"b","value":-1}]}"#,
+            "negative",
+        ),
+        (
+            r#"{"type":"violin","series":[{"name":"a","values":[2,2,2]}]}"#,
+            "identical",
+        ),
+        (r#"{"type":"waterfall","values":[]}"#, "values[]"),
+    ];
+    for (input, expected) in cases {
+        let error = render_json(input).unwrap_err();
+        assert!(error.contains(expected), "{input}: {error}");
+    }
+}
+
+#[test]
+fn map_regions_expose_country_subdivisions() {
+    let canada = map_regions("can", None).unwrap();
+    assert_eq!(canada.len(), 13);
+    assert!(
+        canada
+            .iter()
+            .any(|region| region.id == "CA-ON" && region.label == "Ontario")
+    );
+
+    let usa = map_regions("usa", None).unwrap();
+    assert_eq!(usa.len(), 51);
+    assert!(
+        usa.iter()
+            .any(|region| region.id == "US-CA" && region.label == "California")
+    );
+
+    let usa_hexagon = map_regions("usa", Some("hexagon")).unwrap();
+    assert_eq!(usa_hexagon.len(), 51);
+    assert!(
+        usa_hexagon
+            .iter()
+            .any(|region| region.id == "CA" && region.label == "California")
+    );
+}
+
+#[test]
+fn country_map_examples_render_subdivision_fills() {
+    let canada = example_map("can", None).unwrap();
+    assert_eq!(
+        canada["title"].as_str().unwrap(),
+        "Canada first-level regions"
+    );
+    let output = render_json(&canada.to_string()).unwrap();
+    assert!(output.svg.contains("path[id=\"CA-"), "{}", output.svg);
+
+    let usa = example_map("usa", None).unwrap();
+    let output = render_json(&usa.to_string()).unwrap();
+    assert!(output.svg.contains("path[id=\"US-"), "{}", output.svg);
+
+    let usa_hexagon = example_map("usa", Some("hexagon")).unwrap();
+    let output = render_json(&usa_hexagon.to_string()).unwrap();
+    assert!(output.svg.contains(".state[data-state="), "{}", output.svg);
+
+    for code in ["ind", "bra", "jpn", "deu"] {
+        let example = example_map(code, None).unwrap();
+        render_json(&example.to_string()).unwrap();
+    }
+}
+
+#[test]
+fn every_map_geometry_exposes_regions_and_renders_examples() {
+    let mut geometries = 0usize;
+    for entry in map_catalog() {
+        let mut variants = vec![None];
+        variants.extend(
+            entry
+                .variants
+                .iter()
+                .map(|variant| Some(variant.id.as_str())),
+        );
+        for variant in variants {
+            geometries += 1;
+            let regions = map_regions(&entry.code, variant)
+                .unwrap_or_else(|error| panic!("{} {:?}: {error}", entry.code, variant));
+            assert!(
+                regions
+                    .iter()
+                    .all(|region| !region.id.is_empty() && !region.label.is_empty()),
+                "{} {:?} exposes blank region metadata",
+                entry.code,
+                variant
+            );
+            let example = example_map(&entry.code, variant)
+                .unwrap_or_else(|error| panic!("{} {:?}: {error}", entry.code, variant));
+            render_json(&example.to_string())
+                .unwrap_or_else(|error| panic!("{} {:?}: {error}", entry.code, variant));
+        }
+    }
+    assert_eq!(geometries, 421);
+}
+
+#[test]
 fn map_catalog_contains_outline_and_variant_assets() {
     assert_eq!(map_catalog().len(), 226);
     let world = map_catalog()
@@ -252,7 +372,7 @@ fn map_catalog_contains_outline_and_variant_assets() {
         .iter()
         .find(|entry| entry.code == "usa")
         .unwrap();
-    assert!(usa.file.is_none());
+    assert!(usa.file.is_some());
     assert!(usa.variants.iter().any(|variant| variant.id == "hexagon"));
 }
 
@@ -266,10 +386,10 @@ fn world_map_example_renders_region_fill_rules() {
 }
 
 #[test]
-fn variant_only_usa_map_defaults_to_hexagon() {
+fn usa_hexagon_variant_uses_cartogram_state_ids() {
     let input = r#"{
       "type":"map",
-      "map":{"code":"usa","regions":[
+      "map":{"code":"usa","variant":"hexagon","regions":[
         {"id":"CA","value":39},{"id":"TX","value":30},{"id":"NY","value":20}
       ]}
     }"#;
@@ -278,6 +398,24 @@ fn variant_only_usa_map_defaults_to_hexagon() {
     assert!(output.svg.contains(".state[data-state=\"CA\"] .tile"));
     assert!(!output.svg.contains(":hover"));
     assert!(!output.svg.contains("transition:"));
+}
+
+#[test]
+fn usa_outline_defaults_to_state_geometry() {
+    let input = r#"{
+      "type":"map",
+      "map":{"code":"usa","regions":[
+        {"id":"US-CA","value":39},{"id":"US-TX","value":30},{"id":"US-NY","value":20}
+      ]}
+    }"#;
+    let output = render_json(input).unwrap();
+    assert!(output.svg.contains("id=\"US-CA\""));
+    assert!(
+        output
+            .svg
+            .contains(".plotters-map-content path[id=\"US-CA\"]")
+    );
+    assert!(output.svg.contains("amcharts-credit"));
 }
 
 #[test]

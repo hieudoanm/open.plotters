@@ -32,9 +32,9 @@ Same render, but always returns diagnostic JSON: `{ ok: true, output }` or
 
 ### `chart_types(): string`
 
-JSON array of `{ kind, title, description, data, basic }` for every chart type.
-`data` is a short payload-shape hint; `basic: false` marks map and assembly
-charts.
+JSON array of `{ kind, title, description, data, basic }` for all 24 chart
+types. `data` is a short payload-shape hint; `basic: false` marks map and
+assembly charts.
 
 ### `example_chart(kind: string): string | null`
 
@@ -46,12 +46,27 @@ straight back into `render`/`render_diagnostic`.
 JSON array of embedded atlas metadata: map `code`, display `name`, `region`,
 dimensions, optional outline asset and available hexagon variants.
 
+### `map_regions(code: string, variant: string): string | null`
+
+JSON array of `{ id, label }` region metadata for one map geometry. Pass an
+empty string as `variant` to use the default geometry, or pass `outline` /
+`hexagon` explicitly. Returns `null` for unknown maps or variants. Use this to
+discover first-level province/state/prefecture ids before constructing
+`map.regions`.
+
+### `example_map(code: string, variant: string): string | null`
+
+JSON spec for a deterministic region-level example. Pass an empty string for the
+default geometry. The mock values are for demos and smoke tests, not real
+statistics.
+
 ## Example
 
 ```ts
 import init, {
   chart_types,
   example_chart,
+  map_regions,
   render_diagnostic,
 } from '@open.plotters/wasm';
 
@@ -64,6 +79,9 @@ const result = JSON.parse(render_diagnostic(example));
 
 if (result.ok) preview.innerHTML = result.output.svg;
 else status.textContent = result.error;
+
+const canadaRegions = JSON.parse(map_regions('can', 'outline') ?? '[]');
+console.log(canadaRegions.find((region) => region.id === 'CA-ON'));
 ```
 
 ## Notes

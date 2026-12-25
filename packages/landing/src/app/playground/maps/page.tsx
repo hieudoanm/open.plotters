@@ -5,7 +5,7 @@ import SectionHead from '@/components/molecules/SectionHead';
 export const metadata: Metadata = {
   title: 'Maps playground',
   description:
-    'Render geographic charts live in your browser — outline maps and hexagon cartograms from the embedded OpenPlotters atlas via WebAssembly.',
+    'Render geographic charts live in your browser — country outlines with province/state-level regions and hexagon cartograms from the embedded OpenPlotters atlas.',
   alternates: { canonical: '/playground/maps/' },
 };
 
@@ -15,7 +15,7 @@ const MapsPlaygroundPage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="Map charts."
-          description="Explore built-in regional coloring and numeric interpolation examples across the embedded outline and hexagon map variants."
+          description="Explore built-in regional coloring and numeric interpolation examples across country outline subdivisions and hexagon map variants."
         />
       </div>
     </section>

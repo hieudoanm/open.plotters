@@ -9,7 +9,9 @@ bindings and a Next.js landing site with a live playground.
 ## Structure
 
 - `crates/plotters-core/` — the `plot` library crate (models, validation,
-  layout, SVG renderers under `src/charts/`). See its `AGENTS.md`.
+  layout, statistical SVG renderers under `src/charts/`, geographic
+  rendering/catalog code under `src/maps/`, and legislative renderers under
+  `src/legislation/`). See its `AGENTS.md`.
 - `crates/plotters-wasm/` — `plotters-wasm` cdylib + `@open.plotters/wasm`
   pnpm package (`pkg/` is generated, gitignored). See its `AGENTS.md`.
 - `crates/plotters-python/` — PyO3/maturin bindings packaged as

@@ -248,11 +248,11 @@ const ChartGallery: FC = () => {
       <div>
         <div className="mb-8 max-w-2xl">
           <h3 className="text-base-content m-0 text-2xl font-bold">
-            Twelve essential charts
+            Statistical charts
           </h3>
           <p className="text-base-content/60 mt-2">
             Every preview below is produced by the same Rust core through
-            WebAssembly.
+            WebAssembly — twenty-one statistical chart types in total.
           </p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

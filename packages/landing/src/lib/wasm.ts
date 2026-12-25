@@ -1,6 +1,9 @@
 import init, {
   chart_types,
   example_chart,
+  example_map,
+  map_catalog,
+  map_regions,
   render,
   render_diagnostic,
 } from '@open.plotters/wasm';
@@ -24,6 +27,30 @@ export interface RenderDiagnostic {
   ok: boolean;
   output?: RenderOutput;
   error?: string;
+}
+
+export interface MapVariant {
+  id: string;
+  label: string;
+  file: string;
+  width: number;
+  height: number;
+}
+
+export interface MapCatalogEntry {
+  code: string;
+  name: string;
+  region: string;
+  group?: string | null;
+  file?: string | null;
+  width: number;
+  height: number;
+  variants: MapVariant[];
+}
+
+export interface MapRegionInfo {
+  id: string;
+  label: string;
 }
 
 let wasmReady: Promise<unknown> | null = null;
@@ -66,3 +93,27 @@ export const renderExample = (kind: string): RenderOutput | null => {
 
 export const errorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
+
+export const mapCatalogList = (): MapCatalogEntry[] =>
+  parseWasm<MapCatalogEntry[]>(map_catalog()) ?? [];
+
+export const mapRegionList = (
+  code: string,
+  variant = ''
+): MapRegionInfo[] | null =>
+  parseWasm<MapRegionInfo[]>(map_regions(code, variant));
+
+export const exampleMapSpec = (
+  code: string,
+  variant = ''
+): Record<string, unknown> | null =>
+  parseWasm<Record<string, unknown>>(example_map(code, variant));
+
+export const renderMapExample = (
+  code: string,
+  variant = ''
+): RenderOutput | null => {
+  const spec = exampleMapSpec(code, variant);
+  if (!spec) return null;
+  return parseWasm<RenderOutput>(render(JSON.stringify(spec)));
+};

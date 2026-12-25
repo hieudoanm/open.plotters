@@ -4,12 +4,15 @@
 //! a JSON-compatible chart specification and receive a self-contained SVG.
 
 pub mod charts;
+pub mod legislation;
 pub mod maps;
 pub mod model;
 pub mod render;
 pub mod svg;
 
-pub use maps::{MapCatalogEntry, MapVariant, catalog as map_catalog};
+pub use maps::{
+    MapCatalogEntry, MapRegionInfo, MapVariant, catalog as map_catalog, regions as map_regions,
+};
 pub use model::{
     CategoryValue, ChartKind, ChartSpec, ChartTypeInfo, HeatmapData, HeatmapRow, MapData,
     MapRegionValue, PartySeats, Point, RenderOutput, Series, ThemeName, chart_types,
@@ -21,16 +24,25 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Area => charts::xy::area_chart(spec),
         ChartKind::Bar => charts::categorical::bar(spec),
         ChartKind::Column => charts::categorical::column(spec),
+        ChartKind::GroupedColumn => charts::matrix::grouped_column(spec),
+        ChartKind::StackedColumn => charts::matrix::stacked_column(spec),
+        ChartKind::GroupedBar => charts::matrix::grouped_bar(spec),
+        ChartKind::StackedBar => charts::matrix::stacked_bar(spec),
         ChartKind::Pie => charts::circular::circular(spec, false),
         ChartKind::Donut => charts::circular::circular(spec, true),
         ChartKind::Scatter => charts::xy::scatter(spec),
         ChartKind::Bubble => charts::xy::bubble(spec),
         ChartKind::Histogram => charts::distribution::histogram(spec),
         ChartKind::Boxplot => charts::distribution::boxplot(spec),
+        ChartKind::Violin => charts::distribution::violin(spec),
         ChartKind::Heatmap => charts::heatmap::heatmap(spec),
         ChartKind::Radar => charts::radar::radar(spec),
-        ChartKind::Map => charts::map::map(spec),
-        ChartKind::Hemicycle | ChartKind::OpposingBenches => charts::assembly::assembly(spec),
+        ChartKind::Waterfall => charts::flow::waterfall(spec),
+        ChartKind::Funnel => charts::flow::funnel(spec),
+        ChartKind::Gauge => charts::gauge::gauge(spec),
+        ChartKind::Treemap => charts::hierarchy::treemap(spec),
+        ChartKind::Map => maps::renderer::map(spec),
+        ChartKind::Hemicycle | ChartKind::OpposingBenches => legislation::assembly(spec),
     }
 }
 
@@ -44,6 +56,59 @@ pub fn render_json(spec_json: &str) -> Result<RenderOutput, String> {
         height: spec.height,
         svg,
     })
+}
+
+pub fn example_map(code: &str, variant: Option<&str>) -> Result<serde_json::Value, String> {
+    let normalized_variant = variant
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_ascii_lowercase);
+    let Some(entry) = maps::lookup(code) else {
+        return Err(format!("unknown map code '{code}'"));
+    };
+    let regions = maps::regions(code, normalized_variant.as_deref())?;
+    let sample_count = regions.len().min(8);
+    let indices: Vec<usize> = if regions.len() <= sample_count {
+        (0..regions.len()).collect()
+    } else {
+        (0..sample_count)
+            .map(|position| position * (regions.len() - 1) / (sample_count - 1))
+            .collect()
+    };
+    let region_values: Vec<serde_json::Value> = indices
+        .iter()
+        .enumerate()
+        .map(|(position, index)| {
+            let region = &regions[*index];
+            serde_json::json!({
+                "id": region.id,
+                "label": region.label,
+                "value": 92.0 - position as f64 * 8.0
+            })
+        })
+        .collect();
+    let mut map = serde_json::json!({
+        "code": entry.code,
+        "min_color": "#1d2939",
+        "max_color": "#22d3ee",
+        "regions": region_values
+    });
+    if let Some(variant) = normalized_variant
+        && !matches!(variant.as_str(), "outline" | "standard" | "default")
+    {
+        map["variant"] = serde_json::Value::String(variant);
+    }
+    let subject = if entry.group.is_some() {
+        format!("{} first-level regions", entry.name)
+    } else {
+        format!("{} regions", entry.name)
+    };
+    Ok(serde_json::json!({
+        "type": "map",
+        "theme": "dark",
+        "title": subject,
+        "map": map
+    }))
 }
 
 pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
@@ -81,6 +146,50 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           "values":[
             {"label":"Q1","value":42,"color":"#22d3ee"},{"label":"Q2","value":58,"color":"#a78bfa"},
             {"label":"Q3","value":49,"color":"#f472b6"},{"label":"Q4","value":74,"color":"#34d399"}
+          ]
+        }"##
+        }
+        ChartKind::GroupedColumn => {
+            r##"{
+          "type":"grouped_column","theme":"dark","title":"Revenue by segment","y_label":"Revenue ($k)",
+          "labels":["Q1","Q2","Q3","Q4"],
+          "series":[
+            {"name":"Enterprise","color":"#22d3ee","values":[120,145,162,190]},
+            {"name":"SMB","color":"#a78bfa","values":[86,102,118,137]},
+            {"name":"Self-serve","color":"#f472b6","values":[42,55,68,82]}
+          ]
+        }"##
+        }
+        ChartKind::StackedColumn => {
+            r##"{
+          "type":"stacked_column","theme":"dark","title":"Cloud spend composition","y_label":"Spend ($k)",
+          "labels":["Q1","Q2","Q3","Q4"],
+          "series":[
+            {"name":"Compute","color":"#22d3ee","values":[34,39,44,52]},
+            {"name":"Storage","color":"#a78bfa","values":[18,21,24,29]},
+            {"name":"Network","color":"#f472b6","values":[9,11,13,16]}
+          ]
+        }"##
+        }
+        ChartKind::GroupedBar => {
+            r##"{
+          "type":"grouped_bar","theme":"dark","title":"Hiring pipeline by stage","x_label":"Candidates",
+          "labels":["Applied","Screened","Interviewed","Offered","Hired"],
+          "series":[
+            {"name":"2024","color":"#22d3ee","values":[820,310,128,42,28]},
+            {"name":"2025","color":"#f472b6","values":[940,356,151,49,34]}
+          ]
+        }"##
+        }
+        ChartKind::StackedBar => {
+            r##"{
+          "type":"stacked_bar","theme":"dark","title":"Traffic source by device","x_label":"Visits",
+          "labels":["Mobile","Desktop","Tablet"],
+          "series":[
+            {"name":"Organic","color":"#22d3ee","values":[2380,1620,240]},
+            {"name":"Referral","color":"#a78bfa","values":[920,1040,130]},
+            {"name":"Social","color":"#f472b6","values":[1180,620,210]},
+            {"name":"Email","color":"#fbbf24","values":[420,510,70]}
           ]
         }"##
         }
@@ -136,6 +245,16 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           ]
         }"##
         }
+        ChartKind::Violin => {
+            r##"{
+          "type":"violin","theme":"dark","title":"Latency distribution by service","y_label":"Milliseconds",
+          "series":[
+            {"name":"Auth","color":"#22d3ee","values":[42,45,48,49,52,55,58,62,66,71,76,82,89]},
+            {"name":"Search","color":"#a78bfa","values":[58,63,66,69,74,78,83,88,94,101,112,126,139]},
+            {"name":"Billing","color":"#f472b6","values":[31,35,37,38,41,44,49,53,59,64,70,78,86]}
+          ]
+        }"##
+        }
         ChartKind::Heatmap => {
             r##"{
           "type":"heatmap","theme":"dark","title":"Activity by hour and day",
@@ -158,6 +277,41 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           "series":[
             {"name":"Current","color":"#22d3ee","values":[72,84,68,76,62,81]},
             {"name":"Target","color":"#f472b6","values":[86,90,84,80,82,88]}
+          ]
+        }"##
+        }
+        ChartKind::Waterfall => {
+            r##"{
+          "type":"waterfall","theme":"dark","title":"ARR bridge","y_label":"ARR ($k)",
+          "values":[
+            {"label":"Start","value":120},{"label":"New","value":42},{"label":"Expansion","value":18},
+            {"label":"Contraction","value":-9},{"label":"Churn","value":-16},{"label":"Pricing","value":7}
+          ]
+        }"##
+        }
+        ChartKind::Funnel => {
+            r##"{
+          "type":"funnel","theme":"dark","title":"Signup conversion funnel",
+          "values":[
+            {"label":"Visited","value":12800,"color":"#22d3ee"},{"label":"Signed up","value":8400,"color":"#a78bfa"},
+            {"label":"Activated","value":5200,"color":"#f472b6"},{"label":"Subscribed","value":2800,"color":"#fbbf24"},
+            {"label":"Expanded","value":1400,"color":"#34d399"}
+          ]
+        }"##
+        }
+        ChartKind::Gauge => {
+            r##"{
+          "type":"gauge","theme":"dark","title":"Activation health",
+          "values":[{"label":"Activation","value":72,"color":"#22d3ee"}]
+        }"##
+        }
+        ChartKind::Treemap => {
+            r##"{
+          "type":"treemap","theme":"dark","title":"Storage by workspace",
+          "values":[
+            {"label":"Media","value":342,"color":"#a78bfa"},{"label":"Applications","value":214,"color":"#f472b6"},
+            {"label":"Documents","value":128,"color":"#22d3ee"},{"label":"Backups","value":96,"color":"#fbbf24"},
+            {"label":"Logs","value":54,"color":"#34d399"},{"label":"Other","value":28,"color":"#64748b"}
           ]
         }"##
         }
@@ -205,9 +359,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn twelve_basic_chart_types_are_registered() {
+    fn twenty_one_general_chart_types_are_registered() {
         let basic = chart_types().into_iter().filter(|item| item.basic).count();
-        assert_eq!(basic, 12);
+        assert_eq!(basic, 21);
     }
 
     #[test]

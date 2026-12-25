@@ -14,7 +14,8 @@ uv tool run maturin build --release --out dist
 pip install dist/open_plotters-*.whl
 ```
 
-Python 3.11+ is required. The extension uses the stable ABI (`abi3-py311`).
+Python 3.11+ is required. The extension uses the stable ABI (`abi3-py311`) and
+requires a GIL-enabled interpreter.
 
 ## Exports
 
@@ -32,7 +33,7 @@ useful for form validation and batch jobs.
 
 ### `chart_types() -> list[dict]`
 
-Metadata for all fifteen chart kinds: `kind`, `title`, `description`, `data` (a
+Metadata for all 24 chart kinds: `kind`, `title`, `description`, `data` (a
 payload-shape hint) and `basic`.
 
 ### `example_chart(kind: str) -> dict | None`
@@ -44,6 +45,19 @@ The returned dict can be passed directly to `render`.
 
 Embedded atlas metadata: map codes, display names, regions, dimensions, outline
 assets and hexagon variants.
+
+### `map_regions(code: str, variant: str | None = None) -> list[dict] | None`
+
+Region ids and display labels exposed by one map geometry, or `None` for an
+unknown map or variant. Omit `variant` for the default geometry; pass
+`"outline"` or `"hexagon"` to select one explicitly. Country outlines generally
+expose first-level administrative subdivisions such as Canadian provinces and US
+states.
+
+### `example_map(code: str, variant: str | None = None) -> dict | None`
+
+Deterministic region-level example spec using a sample of the map's region ids.
+The values are mock data for demos and smoke tests, not real statistics.
 
 ## Example
 
@@ -59,6 +73,10 @@ if result["ok"]:
         f.write(svg)
 else:
     print(result["error"])
+
+regions = plotters.map_regions("can")
+ontario = next(region for region in regions or [] if region["id"] == "CA-ON")
+canada = plotters.example_map("can")
 ```
 
 ## Notes

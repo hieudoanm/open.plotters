@@ -17,10 +17,21 @@ the browser via WebAssembly.
 
 ## Chart types
 
-Line, area, bar, column, pie, donut, scatter, bubble, histogram, boxplot,
-heatmap, radar, map, hemicycle and opposing_benches — fifteen kinds sharing one
-JSON spec format with light and dark themes. The map kind renders regional
-values on a 226-entry embedded atlas of outline and hexagon maps.
+Twenty-four kinds share one JSON spec format with light and dark themes:
+
+- XY: line, area, scatter, bubble
+- Categorical: bar, column, pie, donut
+- Grouped and stacked: grouped_column, stacked_column, grouped_bar, stacked_bar
+- Distributions: histogram, boxplot, violin
+- Matrix and multivariate: heatmap, radar
+- Flow and part-to-whole: waterfall, funnel, gauge, treemap
+- Geographic: map
+- Legislative: hemicycle, opposing_benches
+
+The map kind renders regional values on a 226-entry embedded atlas of outline
+and hexagon maps. Country outline geometry exposes first-level subdivisions —
+provinces, states, prefectures and equivalent regions — through exact ids that
+can be discovered with `map_regions`.
 
 ## Links
 

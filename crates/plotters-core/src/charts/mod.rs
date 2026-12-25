@@ -1,8 +1,10 @@
-pub mod assembly;
 pub mod categorical;
 pub mod circular;
 pub mod distribution;
+pub mod flow;
+pub mod gauge;
 pub mod heatmap;
-pub mod map;
+pub mod hierarchy;
+pub mod matrix;
 pub mod radar;
 pub mod xy;

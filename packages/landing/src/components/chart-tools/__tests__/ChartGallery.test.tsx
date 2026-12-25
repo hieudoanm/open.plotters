@@ -66,9 +66,7 @@ describe('ChartGallery', () => {
 
   it('loads the engine and renders previews for every type', async () => {
     render(<ChartGallery />);
-    expect(
-      await screen.findByText('Twelve essential charts')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Statistical charts')).toBeInTheDocument();
     expect(screen.getByText('Legislative layouts')).toBeInTheDocument();
     expect(wasm.ensureWasm).toHaveBeenCalled();
   });
@@ -115,7 +113,7 @@ describe('ChartGallery', () => {
   it('ignores selection when no example spec exists', async () => {
     wasm.exampleSpec.mockReturnValue(null);
     render(<ChartGallery />);
-    await screen.findByText('Twelve essential charts');
+    await screen.findByText('Statistical charts');
     fireEvent.click(screen.getAllByRole('button', { name: 'Line' })[0]);
     expect(wasm.renderSpec).not.toHaveBeenCalled();
   });
@@ -123,7 +121,7 @@ describe('ChartGallery', () => {
   it('renders a diagnostic error for bad JSON', async () => {
     wasm.renderSpec.mockReturnValue({ ok: false, error: 'missing series' });
     render(<ChartGallery />);
-    await screen.findByText('Twelve essential charts');
+    await screen.findByText('Statistical charts');
     const area = screen.getByLabelText('Chart JSON specification');
     fireEvent.change(area, { target: { value: '{bad' } });
     expect(
@@ -134,7 +132,7 @@ describe('ChartGallery', () => {
   it('falls back to a generic error when diagnostic has none', async () => {
     wasm.renderSpec.mockReturnValue({ ok: false });
     render(<ChartGallery />);
-    await screen.findByText('Twelve essential charts');
+    await screen.findByText('Statistical charts');
     fireEvent.change(screen.getByLabelText('Chart JSON specification'), {
       target: { value: 'x' },
     });
@@ -148,7 +146,7 @@ describe('ChartGallery', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     render(<ChartGallery />);
-    await screen.findByText('Twelve essential charts');
+    await screen.findByText('Statistical charts');
     fireEvent.click(screen.getByRole('button', { name: /Copy JSON/ }));
     await waitFor(() => expect(writeText).toHaveBeenCalled());
     fireEvent.click(screen.getByRole('button', { name: /Copy SVG/ }));
@@ -159,7 +157,7 @@ describe('ChartGallery', () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
     Object.assign(navigator, { clipboard: { writeText } });
     render(<ChartGallery />);
-    await screen.findByText('Twelve essential charts');
+    await screen.findByText('Statistical charts');
     fireEvent.click(screen.getByRole('button', { name: /Copy JSON/ }));
     await waitFor(() => expect(writeText).toHaveBeenCalled());
     expect(
@@ -169,7 +167,7 @@ describe('ChartGallery', () => {
 
   it('applies light and dark themes to a valid draft', async () => {
     render(<ChartGallery />);
-    await screen.findByText('Twelve essential charts');
+    await screen.findByText('Statistical charts');
     fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
     await waitFor(() =>
       expect(wasm.renderSpec).toHaveBeenCalledWith(
@@ -186,7 +184,7 @@ describe('ChartGallery', () => {
 
   it('shows an error when changing theme with invalid JSON', async () => {
     render(<ChartGallery />);
-    await screen.findByText('Twelve essential charts');
+    await screen.findByText('Statistical charts');
     fireEvent.change(screen.getByLabelText('Chart JSON specification'), {
       target: { value: '{broken' },
     });
@@ -198,7 +196,7 @@ describe('ChartGallery', () => {
 
   it('resets the selected spec', async () => {
     render(<ChartGallery />);
-    await screen.findByText('Twelve essential charts');
+    await screen.findByText('Statistical charts');
     fireEvent.click(screen.getByRole('button', { name: /Reset/ }));
     await waitFor(() => expect(wasm.exampleSpec).toHaveBeenCalled());
   });

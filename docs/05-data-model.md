@@ -3,17 +3,20 @@
 `ChartSpec` is the only input contract. Key serde types in
 `crates/plotters-core/src/model.rs`:
 
-- `ChartKind` — enum of 15 kinds + `parse`/`as_str`/`is_basic`
+- `ChartKind` — enum of 24 kinds + `parse`/`as_str`/`is_basic`
 - `ThemeName` — `light` | `dark`
 - `Series` — `{name, color?, points[{x,y,size?}], values[]}` for XY,
-  distribution and radar charts
-- `CategoryValue` — `{label, value, color?}` for bar, column, pie and donut
-  charts
+  grouped/stacked, distribution and radar charts
+- `CategoryValue` — `{label, value, color?}` for categorical, waterfall,
+  funnel, gauge and treemap charts
 - `HeatmapData`/`HeatmapRow` — grid payload for heatmaps
 - `MapData`/`MapRegionValue` — embedded map selection plus regional values/colors
-- `PartySeats` — `{party, abbreviation?, seats, color}` for assemblies
+- `PartySeats` — `{party, abbreviation?, seats, color, government?}` for
+  assemblies
 - `RenderOutput` — `{kind, width, height, svg}` returned to callers
 - `MapCatalogEntry`/`MapVariant` — metadata for `map_catalog()`
+- `MapRegionInfo` — `{id,label}` for selectable regions returned by
+  `map_regions()`
 - `ChartTypeInfo` — metadata for `chart_types()`
 
 JSON field names are `snake_case`; unknown fields are ignored (forward

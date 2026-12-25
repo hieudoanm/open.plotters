@@ -27,8 +27,10 @@ host page, so choose the theme that matches the surface the SVG will live on.
 - `src/model.rs` — `ChartKind`, `ThemeName`, spec and catalog types
 - `src/lib.rs` — public API, kind dispatch and built-in examples
 - `src/render.rs` — shared validation, scales, ticks, axes and legends
-- `src/charts/` — one module per chart family
-- `src/maps.rs` + `build.rs` — embedded atlas catalog and compressed SVG assets
+- `src/charts/` — one module per statistical chart family
+- `src/maps/` + `build.rs` — embedded atlas catalog, compressed SVG assets and
+  the geographic map renderer
+- `src/legislation/` — hemicycle and opposing-bench legislative renderers
 - `src/svg.rs` — SVG element helpers, themes and color utilities shared by all
   renderers
 

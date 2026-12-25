@@ -15,7 +15,9 @@ import json
 from plotters._core import (
     chart_types as _chart_types,
     example_chart as _example_chart,
+    example_map as _example_map,
     map_catalog as _map_catalog,
+    map_regions as _map_regions,
     render as _render,
     render_diagnostic as _render_diagnostic,
 )
@@ -23,7 +25,9 @@ from plotters._core import (
 __all__ = [
     "chart_types",
     "example_chart",
+    "example_map",
     "map_catalog",
+    "map_regions",
     "render",
     "render_diagnostic",
 ]
@@ -68,3 +72,19 @@ def example_chart(kind: str) -> dict | None:
 def map_catalog() -> list[dict]:
     """Embedded SVG map metadata (codes, names, variants, view boxes)."""
     return _loads(_map_catalog())
+
+
+def map_regions(code: str, variant: str | None = None) -> list[dict] | None:
+    """Region ids and labels exposed by a map, or ``None`` if unknown.
+
+    ``variant`` may be ``"outline"`` or a catalog variant such as
+    ``"hexagon"``; omit it to use the map's default asset.
+    """
+    out = _map_regions(code, variant or "")
+    return _loads(out) if out is not None else None
+
+
+def example_map(code: str, variant: str | None = None) -> dict | None:
+    """Deterministic region-level example spec for a map, or ``None``."""
+    out = _example_map(code, variant or "")
+    return _loads(out) if out is not None else None

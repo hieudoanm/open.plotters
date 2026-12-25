@@ -10,31 +10,6 @@ struct SourceSvg {
     height: f64,
 }
 
-fn attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
-    let bytes = tag.as_bytes();
-    let mut offset = 0usize;
-    while let Some(relative) = tag[offset..].find(name) {
-        let position = offset + relative;
-        let at_attribute_start = position == 0 || bytes[position - 1].is_ascii_whitespace();
-        offset = position + name.len();
-        if !at_attribute_start {
-            continue;
-        }
-        let rest = tag[position + name.len()..].trim_start();
-        let Some(rest) = rest.strip_prefix('=').map(str::trim_start) else {
-            continue;
-        };
-        let quote = rest.chars().next()?;
-        if quote != '"' && quote != '\'' {
-            continue;
-        }
-        let rest = &rest[quote.len_utf8()..];
-        let end = rest.find(quote)?;
-        return Some(&rest[..end]);
-    }
-    None
-}
-
 fn strip_metadata(inner: &str) -> Result<String, String> {
     let mut output = String::with_capacity(inner.len());
     let mut rest = inner;
@@ -128,9 +103,9 @@ fn inspect_svg(source: &str) -> Result<SourceSvg, String> {
         return Err("map SVG root element is malformed".into());
     }
     let tag = &source[start..=open_end];
-    let mut width = attribute(tag, "width").and_then(|value| value.parse::<f64>().ok());
-    let mut height = attribute(tag, "height").and_then(|value| value.parse::<f64>().ok());
-    let view_box = attribute(tag, "viewBox").map(str::to_string);
+    let mut width = maps::xml_attribute(tag, "width").and_then(|value| value.parse::<f64>().ok());
+    let mut height = maps::xml_attribute(tag, "height").and_then(|value| value.parse::<f64>().ok());
+    let view_box = maps::xml_attribute(tag, "viewBox").map(str::to_string);
     if let Some(view_box) = &view_box {
         let numbers = view_box
             .split_whitespace()
@@ -164,37 +139,6 @@ fn valid_region_id(id: &str) -> bool {
             .all(|character| !character.is_control() && !matches!(character, '"' | '\\'))
 }
 
-fn region_ids(source: &str, kind: MapAssetKind) -> Vec<String> {
-    let mut ids = Vec::new();
-    match kind {
-        MapAssetKind::Outline => {
-            let mut rest = source;
-            while let Some(start) = rest.find("<path") {
-                let Some(end) = rest[start..].find('>').map(|offset| start + offset) else {
-                    break;
-                };
-                if let Some(id) = attribute(&rest[start..=end], "id") {
-                    ids.push(id.to_string());
-                }
-                rest = &rest[end + 1..];
-            }
-        }
-        MapAssetKind::Variant => {
-            let needle = "data-state=\"";
-            let mut rest = source;
-            while let Some(start) = rest.find(needle) {
-                let value_start = start + needle.len();
-                let Some(end) = rest[value_start..].find('"') else {
-                    break;
-                };
-                ids.push(rest[value_start..value_start + end].to_string());
-                rest = &rest[value_start + end + 1..];
-            }
-        }
-    }
-    ids
-}
-
 pub fn map(spec: &ChartSpec) -> Result<String, String> {
     validate_size(spec)?;
     let Some(data) = &spec.map else {
@@ -215,7 +159,10 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
     let asset_kind = asset.kind;
     let source = maps::svg_for_asset(asset)?;
     let source_svg = inspect_svg(&source)?;
-    let available_ids = region_ids(&source, asset_kind);
+    let available_ids: Vec<String> = maps::regions_in_source(&source, asset_kind)
+        .into_iter()
+        .map(|region| region.id)
+        .collect();
     let (mut svg, theme) = begin(spec);
 
     let numeric_extent = extent(data.regions.iter().filter_map(|region| region.value));

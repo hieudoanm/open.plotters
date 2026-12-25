@@ -14,9 +14,12 @@ let svg = plot::render(&spec)?;             // render an already typed ChartSpec
 
 Useful metadata helpers:
 
-- `plot::chart_types()` — all fifteen chart kinds and payload hints
+- `plot::chart_types()` — all 24 chart kinds and payload hints
 - `plot::example_chart(kind)` — ready-to-render example specs
 - `plot::map_catalog()` — embedded outline/hexagon map metadata
+- `plot::map_regions(code, variant)` — exact province/state/cartogram region ids
+  and labels for one map geometry
+- `plot::example_map(code, variant)` — deterministic region-level map specs
 
 ## Design
 

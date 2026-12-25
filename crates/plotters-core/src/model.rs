@@ -10,14 +10,23 @@ pub enum ChartKind {
     Area,
     Bar,
     Column,
+    GroupedColumn,
+    StackedColumn,
+    GroupedBar,
+    StackedBar,
     Pie,
     Donut,
     Scatter,
     Bubble,
     Histogram,
     Boxplot,
+    Violin,
     Heatmap,
     Radar,
+    Waterfall,
+    Funnel,
+    Gauge,
+    Treemap,
     Map,
     Hemicycle,
     OpposingBenches,
@@ -41,14 +50,23 @@ impl ChartKind {
             Self::Area => "area",
             Self::Bar => "bar",
             Self::Column => "column",
+            Self::GroupedColumn => "grouped_column",
+            Self::StackedColumn => "stacked_column",
+            Self::GroupedBar => "grouped_bar",
+            Self::StackedBar => "stacked_bar",
             Self::Pie => "pie",
             Self::Donut => "donut",
             Self::Scatter => "scatter",
             Self::Bubble => "bubble",
             Self::Histogram => "histogram",
             Self::Boxplot => "boxplot",
+            Self::Violin => "violin",
             Self::Heatmap => "heatmap",
             Self::Radar => "radar",
+            Self::Waterfall => "waterfall",
+            Self::Funnel => "funnel",
+            Self::Gauge => "gauge",
+            Self::Treemap => "treemap",
             Self::Map => "map",
             Self::Hemicycle => "hemicycle",
             Self::OpposingBenches => "opposing_benches",
@@ -61,14 +79,23 @@ impl ChartKind {
             "area" => Some(Self::Area),
             "bar" | "horizontal_bar" => Some(Self::Bar),
             "column" | "vertical_bar" => Some(Self::Column),
+            "grouped_column" | "clustered_column" => Some(Self::GroupedColumn),
+            "stacked_column" => Some(Self::StackedColumn),
+            "grouped_bar" | "clustered_bar" => Some(Self::GroupedBar),
+            "stacked_bar" => Some(Self::StackedBar),
             "pie" => Some(Self::Pie),
             "donut" | "doughnut" => Some(Self::Donut),
             "scatter" => Some(Self::Scatter),
             "bubble" => Some(Self::Bubble),
             "histogram" => Some(Self::Histogram),
             "boxplot" | "box_plot" => Some(Self::Boxplot),
+            "violin" | "violin_plot" => Some(Self::Violin),
             "heatmap" | "heat_map" => Some(Self::Heatmap),
             "radar" | "spider" => Some(Self::Radar),
+            "waterfall" => Some(Self::Waterfall),
+            "funnel" => Some(Self::Funnel),
+            "gauge" => Some(Self::Gauge),
+            "treemap" => Some(Self::Treemap),
             "map" | "choropleth" => Some(Self::Map),
             "hemicycle" | "semicircle" => Some(Self::Hemicycle),
             "opposing_benches" | "opposing-benches" | "westminster" => Some(Self::OpposingBenches),
@@ -83,14 +110,23 @@ impl ChartKind {
                 | Self::Area
                 | Self::Bar
                 | Self::Column
+                | Self::GroupedColumn
+                | Self::StackedColumn
+                | Self::GroupedBar
+                | Self::StackedBar
                 | Self::Pie
                 | Self::Donut
                 | Self::Scatter
                 | Self::Bubble
                 | Self::Histogram
                 | Self::Boxplot
+                | Self::Violin
                 | Self::Heatmap
                 | Self::Radar
+                | Self::Waterfall
+                | Self::Funnel
+                | Self::Gauge
+                | Self::Treemap
         )
     }
 }
@@ -276,6 +312,30 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "values[{label,value}]",
         ),
         (
+            GroupedColumn,
+            "Grouped column",
+            "Vertical comparison of multiple series across shared categories.",
+            "labels + series[].values[]",
+        ),
+        (
+            StackedColumn,
+            "Stacked column",
+            "Vertical part-to-whole comparison across shared categories.",
+            "labels + series[].values[]",
+        ),
+        (
+            GroupedBar,
+            "Grouped bar",
+            "Horizontal comparison of multiple series across shared categories.",
+            "labels + series[].values[]",
+        ),
+        (
+            StackedBar,
+            "Stacked bar",
+            "Horizontal part-to-whole comparison across shared categories.",
+            "labels + series[].values[]",
+        ),
+        (
             Pie,
             "Pie",
             "Part-to-whole proportions as circular slices.",
@@ -312,6 +372,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "series[].values[]",
         ),
         (
+            Violin,
+            "Violin",
+            "Distribution density and spread for one or more numeric series.",
+            "series[].values[]",
+        ),
+        (
             Heatmap,
             "Heatmap",
             "Matrix intensity encoded with color.",
@@ -322,6 +388,30 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "Radar",
             "Multivariate profile over shared axes.",
             "labels + series[].values[]",
+        ),
+        (
+            Waterfall,
+            "Waterfall",
+            "Sequential positive and negative contributions to a running total.",
+            "values[{label,value}]",
+        ),
+        (
+            Funnel,
+            "Funnel",
+            "Progressive stage conversion from top to bottom.",
+            "values[{label,value}]",
+        ),
+        (
+            Gauge,
+            "Gauge",
+            "A single percentage value on a semicircular scale.",
+            "values[0].value as a percentage from 0 to 100",
+        ),
+        (
+            Treemap,
+            "Treemap",
+            "Part-to-whole proportions as nested rectangular areas.",
+            "values[{label,value}]",
         ),
         (
             Map,

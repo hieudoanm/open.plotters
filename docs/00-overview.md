@@ -18,7 +18,7 @@ the output" workflows.
 `plotters-core` (library name `plot`) — a pure Rust crate where:
 
 - a `ChartSpec` JSON describes kind, theme, labels and data
-- `render`/`render_json` dispatch to one of fifteen SVG renderers
+- `render`/`render_json` dispatch to one of 24 SVG renderers
 - output is a single self-contained `<svg>` document, byte-identical on
   every platform
 

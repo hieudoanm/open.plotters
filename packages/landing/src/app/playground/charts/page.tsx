@@ -5,7 +5,7 @@ import SectionHead from '@/components/molecules/SectionHead';
 export const metadata: Metadata = {
   title: 'Charts playground',
   description:
-    'Render the twelve essential OpenPlotters chart types live in your browser — line, area, bar, column, pie, donut, scatter, bubble, histogram, boxplot, heatmap and radar.',
+    'Render the 21 statistical OpenPlotters chart types live in your browser — XY, categorical, distribution, matrix, flow and part-to-whole charts.',
   alternates: { canonical: '/playground/charts/' },
 };
 
@@ -14,7 +14,7 @@ const ChartsPlaygroundPage: NextPage = () => (
     <section className="pt-20 pb-10">
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
-          title="Essential charts."
+          title="Statistical charts."
           description="Switch between chart-type tabs to compare built-in examples — every preview is rendered locally by the Rust core compiled to WebAssembly."
         />
       </div>

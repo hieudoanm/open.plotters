@@ -25,13 +25,13 @@ export const metadata: Metadata = {
 const FEATURES: Feature[] = [
   {
     icon: PiChartLineUp,
-    title: 'Twelve essential charts',
-    body: 'Line, area, bar, column, pie, donut, scatter, bubble, histogram, boxplot, heatmap and radar charts share one consistent JSON model.',
+    title: 'Twenty-one statistical charts',
+    body: 'Line, area, grouped and stacked bars, pie, donut, scatter, bubble, histogram, boxplot, violin, heatmap, radar, waterfall, funnel, gauge and treemap charts share one consistent JSON model.',
   },
   {
     icon: PiMapTrifold,
     title: 'Embedded world atlas',
-    body: 'Choropleths and hexagon cartograms render offline from a 226-entry compressed atlas mirrored from open.vectors.',
+    body: 'Choropleths and hexagon cartograms render offline from a 226-entry compressed atlas, including first-level province and state regions for countries such as Canada, the United States, India, Brazil and Japan.',
   },
   {
     icon: PiBank,
@@ -74,7 +74,7 @@ const SCHEMA_LINES = [
 
 const BUILD_LINES = [
   '$ cargo test --workspace',
-  'test result: ok. 26 passed; 0 failed',
+  'test result: ok. 37 passed; 0 failed',
   '$ cargo build -p plotters-wasm --release --target wasm32-unknown-unknown',
   '   Finished `release` profile [optimized]',
   '$ wasm-bindgen --target web --out-dir pkg plotters_wasm.wasm',
@@ -182,7 +182,7 @@ const HomePage: NextPage = () => (
       primary={{ label: 'Try the live demo', href: '#demo' }}
       secondary={{ label: 'View on GitHub', href: GITHUB_URL, external: true }}
       stats={[
-        { value: '15', label: 'chart types' },
+        { value: '24', label: 'chart types' },
         { value: '226', label: 'embedded maps' },
         { value: '0', label: 'server calls' },
       ]}>

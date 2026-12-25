@@ -1,9 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   init: vi.fn(),
   chartTypes: vi.fn(),
   exampleChart: vi.fn(),
+  exampleMap: vi.fn(),
+  mapCatalog: vi.fn(),
+  mapRegions: vi.fn(),
   render: vi.fn(),
   renderDiagnostic: vi.fn(),
 }));
@@ -12,6 +15,9 @@ vi.mock('@open.plotters/wasm', () => ({
   default: mocks.init,
   chart_types: mocks.chartTypes,
   example_chart: mocks.exampleChart,
+  example_map: mocks.exampleMap,
+  map_catalog: mocks.mapCatalog,
+  map_regions: mocks.mapRegions,
   render: mocks.render,
   render_diagnostic: mocks.renderDiagnostic,
 }));
@@ -20,10 +26,18 @@ import {
   chartTypeList,
   ensureWasm,
   errorMessage,
+  exampleMapSpec,
   exampleSpec,
+  mapCatalogList,
+  mapRegionList,
   renderExample,
+  renderMapExample,
   renderSpec,
 } from '../wasm';
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 describe('ensureWasm', () => {
   it('calls init once and caches the promise', async () => {
@@ -112,6 +126,79 @@ describe('renderExample', () => {
     mocks.exampleChart.mockReturnValue(JSON.stringify({ type: 'line' }));
     mocks.render.mockReturnValue('bad');
     expect(renderExample('line')).toBeNull();
+  });
+});
+
+describe('map helpers', () => {
+  it('parses the map catalog', () => {
+    mocks.mapCatalog.mockReturnValue(
+      JSON.stringify([
+        {
+          code: 'can',
+          name: 'Canada',
+          region: 'Americas',
+          width: 792,
+          height: 1030,
+          variants: [],
+        },
+      ])
+    );
+    expect(mapCatalogList()).toHaveLength(1);
+    expect(mapCatalogList()[0].code).toBe('can');
+  });
+
+  it('returns an empty catalog for missing or invalid JSON', () => {
+    mocks.mapCatalog.mockReturnValue(null);
+    expect(mapCatalogList()).toEqual([]);
+    mocks.mapCatalog.mockReturnValue('bad');
+    expect(mapCatalogList()).toEqual([]);
+  });
+
+  it('parses region ids and labels', () => {
+    mocks.mapRegions.mockReturnValue(
+      JSON.stringify([{ id: 'CA-ON', label: 'Ontario' }])
+    );
+    expect(mapRegionList('can', 'outline')).toEqual([
+      { id: 'CA-ON', label: 'Ontario' },
+    ]);
+    expect(mocks.mapRegions).toHaveBeenCalledWith('can', 'outline');
+  });
+
+  it('returns null for missing or invalid regions', () => {
+    mocks.mapRegions.mockReturnValue(null);
+    expect(mapRegionList('missing')).toBeNull();
+    mocks.mapRegions.mockReturnValue('bad');
+    expect(mapRegionList('can')).toBeNull();
+  });
+
+  it('parses an example map spec', () => {
+    const spec = { type: 'map', map: { code: 'can', regions: [] } };
+    mocks.exampleMap.mockReturnValue(JSON.stringify(spec));
+    expect(exampleMapSpec('can')).toEqual(spec);
+    mocks.exampleMap.mockReturnValue(null);
+    expect(exampleMapSpec('missing')).toBeNull();
+  });
+
+  it('renders an example map end to end', () => {
+    const spec = { type: 'map', map: { code: 'can', regions: [] } };
+    mocks.exampleMap.mockReturnValue(JSON.stringify(spec));
+    mocks.render.mockReturnValue(
+      JSON.stringify({ kind: 'map', width: 2, height: 2, svg: '<svg/>' })
+    );
+    expect(renderMapExample('can')?.svg).toBe('<svg/>');
+    expect(mocks.render).toHaveBeenCalledWith(JSON.stringify(spec));
+  });
+
+  it('returns null when the map example or render output is invalid', () => {
+    mocks.exampleMap.mockReturnValue(null);
+    expect(renderMapExample('missing')).toBeNull();
+    expect(mocks.render).not.toHaveBeenCalled();
+
+    mocks.exampleMap.mockReturnValue(
+      JSON.stringify({ type: 'map', map: { code: 'can' } })
+    );
+    mocks.render.mockReturnValue('bad');
+    expect(renderMapExample('can')).toBeNull();
   });
 });
 

@@ -6,6 +6,8 @@ Commands:
     plotters-data example KIND               # print a kind's built-in spec
     plotters-data render KIND -o out.svg     # render a kind's example to SVG
     plotters-data maps                       # list embedded map codes
+    plotters-data regions CODE               # list region ids for a map
+    plotters-data render-map CODE -o out.svg # render a map example
 """
 
 from __future__ import annotations
@@ -53,6 +55,27 @@ def _maps(args: argparse.Namespace) -> int:
     return 0
 
 
+def _regions(args: argparse.Namespace) -> int:
+    regions = plotters.map_regions(args.code, args.variant)
+    if regions is None:
+        print(f"unknown map or variant: {args.code}", file=sys.stderr)
+        return 2
+    for region in regions:
+        print(f"{region['id']:<12} {region['label']}")
+    return 0
+
+
+def _render_map(args: argparse.Namespace) -> int:
+    spec = plotters.example_map(args.code, args.variant)
+    if spec is None:
+        print(f"unknown map or variant: {args.code}", file=sys.stderr)
+        return 2
+    result = plotters.render(spec)
+    Path(args.output).write_text(result["svg"], encoding="utf-8")
+    print(f"wrote {args.output} ({result['width']}x{result['height']})")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="plotters-data", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -69,6 +92,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_render.set_defaults(func=_render)
 
     sub.add_parser("maps", help="list embedded SVG maps").set_defaults(func=_maps)
+
+    p_regions = sub.add_parser("regions", help="list region ids for one map")
+    p_regions.add_argument("code")
+    p_regions.add_argument("--variant")
+    p_regions.set_defaults(func=_regions)
+
+    p_render_map = sub.add_parser("render-map", help="render a map example to SVG")
+    p_render_map.add_argument("code")
+    p_render_map.add_argument("--variant")
+    p_render_map.add_argument("-o", "--output", required=True)
+    p_render_map.set_defaults(func=_render_map)
     return parser
 
 
