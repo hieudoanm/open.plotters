@@ -36,7 +36,7 @@ const SECTIONS: PlaygroundCard[] = [
     href: '/playground/maps/',
     title: 'Maps',
     description:
-      'Geographic chart rendering is being built in the Rust core — this playground will light up when it lands.',
+      'Render outline maps and hexagon cartograms from the embedded world atlas — color regions by category or numeric value.',
     icon: PiMapTrifold,
   },
 ];

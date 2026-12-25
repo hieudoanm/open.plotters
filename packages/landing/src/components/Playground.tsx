@@ -24,6 +24,7 @@ interface Diagnostic {
 }
 
 interface WasmModule {
+  default: () => Promise<unknown>;
   chart_types: () => string;
   example_chart: (kind: string) => string | null;
   render_diagnostic: (specJson: string) => string;
@@ -34,17 +35,20 @@ export type PlaygroundScope = 'basic' | 'assembly' | 'maps';
 const EMPTY_SCOPE_MESSAGE: Record<PlaygroundScope, string> = {
   basic: 'No basic charts in this build.',
   assembly: 'No assembly charts in this build.',
-  maps: 'No map charts in this build yet — geographic rendering is coming soon.',
+  maps: 'No map charts in this build.',
 };
 
 const inScope = (info: ChartTypeInfo, scope: PlaygroundScope): boolean => {
   if (scope === 'basic') return info.basic;
-  if (scope === 'assembly') return !info.basic;
-  return info.kind.includes('map');
+  if (scope === 'assembly') {
+    return info.kind === 'parliament' || info.kind === 'congress';
+  }
+  return info.kind === 'map';
 };
 
 const loadWasm = async (): Promise<WasmModule> => {
   const mod = (await import('@open.plotters/wasm')) as unknown as WasmModule;
+  await mod.default();
   return mod;
 };
 

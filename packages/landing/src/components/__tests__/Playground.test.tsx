@@ -2,12 +2,14 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const wasm = vi.hoisted(() => ({
+  init: vi.fn(),
   chart_types: vi.fn(),
   example_chart: vi.fn(),
   render_diagnostic: vi.fn(),
 }));
 
 vi.mock('@open.plotters/wasm', () => ({
+  default: wasm.init,
   chart_types: wasm.chart_types,
   example_chart: wasm.example_chart,
   render_diagnostic: wasm.render_diagnostic,
@@ -45,6 +47,7 @@ const OK = JSON.stringify({
 
 describe('Playground', () => {
   beforeEach(() => {
+    wasm.init.mockReset().mockResolvedValue(undefined);
     wasm.chart_types.mockReset().mockReturnValue(JSON.stringify(TYPES));
     wasm.example_chart.mockReset().mockReturnValue(EXAMPLE);
     wasm.render_diagnostic.mockReset().mockReturnValue(OK);
@@ -111,7 +114,7 @@ describe('Playground', () => {
     expect(wasm.render_diagnostic).toHaveBeenCalledWith('{"type":"line"}');
   });
 
-  it('assembly scope lists only non-basic kinds', async () => {
+  it('assembly scope lists only assembly kinds', async () => {
     render(<Playground scope="assembly" />);
     expect(await screen.findByText('Parliament')).toBeInTheDocument();
     expect(screen.queryByText('Line')).not.toBeInTheDocument();
@@ -123,10 +126,28 @@ describe('Playground', () => {
     expect(screen.queryByText('Parliament')).not.toBeInTheDocument();
   });
 
-  it('maps scope shows an empty state until a map kind exists', async () => {
+  it('assembly scope excludes map kinds', async () => {
+    wasm.chart_types.mockReturnValue(
+      JSON.stringify([
+        ...TYPES,
+        {
+          kind: 'map',
+          title: 'Map',
+          description: 'Geo.',
+          data: 'regions',
+          basic: false,
+        },
+      ]),
+    );
+    render(<Playground scope="assembly" />);
+    expect(await screen.findByText('Parliament')).toBeInTheDocument();
+    expect(screen.queryByText('Map')).not.toBeInTheDocument();
+  });
+
+  it('maps scope shows an empty state when no map kind exists', async () => {
     render(<Playground scope="maps" />);
     expect(
-      await screen.findByText(/No map charts in this build yet/),
+      await screen.findByText(/No map charts in this build/),
     ).toBeInTheDocument();
   });
 

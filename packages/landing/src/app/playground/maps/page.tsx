@@ -5,7 +5,7 @@ import SectionHead from '@/components/molecules/SectionHead';
 export const metadata: Metadata = {
   title: 'Maps playground',
   description:
-    'Geographic chart rendering for OpenPlotters — the map chart kind is being built in the Rust core and will appear here automatically.',
+    'Render geographic charts live in your browser — outline maps and hexagon cartograms from the embedded OpenPlotters atlas via WebAssembly.',
   alternates: { canonical: '/playground/maps/' },
 };
 
@@ -15,7 +15,7 @@ const MapsPlaygroundPage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="Map charts."
-          description="Geographic rendering is in progress in the Rust core. When a map chart kind ships, it shows up on this page with no changes needed here."
+          description="Pick regions by identifier, then color them explicitly or interpolate numeric values across the embedded outline and hexagon map variants."
         />
       </div>
     </section>
