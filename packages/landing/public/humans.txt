@@ -1,0 +1,9 @@
+/* TEAM */
+Author: hieudoanm
+Site: https://hieudoanm.github.io/open.plotters/
+GitHub: https://github.com/hieudoanm/open.plotters
+
+/* SITE */
+Last update: 2025/12/25
+Language: English
+License: MIT

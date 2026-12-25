@@ -1,0 +1,311 @@
+use std::fmt::Write as _;
+
+#[derive(Clone, Copy, Debug)]
+pub struct Theme {
+    pub background: &'static str,
+    pub foreground: &'static str,
+    pub muted: &'static str,
+    pub grid: &'static str,
+    pub axis: &'static str,
+    pub panel: &'static str,
+}
+
+impl Theme {
+    pub fn light() -> Self {
+        Self {
+            background: "#ffffff",
+            foreground: "#182230",
+            muted: "#667085",
+            grid: "#e4e7ec",
+            axis: "#98a2b3",
+            panel: "#f9fafb",
+        }
+    }
+
+    pub fn dark() -> Self {
+        Self {
+            background: "#101828",
+            foreground: "#f2f4f7",
+            muted: "#98a2b3",
+            grid: "#344054",
+            axis: "#667085",
+            panel: "#1d2939",
+        }
+    }
+}
+
+pub const PALETTE: [&str; 12] = [
+    "#2563eb", "#dc2626", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#65a30d",
+    "#ea580c", "#4f46e5", "#0f766e", "#9333ea",
+];
+
+pub fn color_at(index: usize) -> &'static str {
+    PALETTE[index % PALETTE.len()]
+}
+
+pub fn escape(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+pub fn fmt_num(value: f64) -> String {
+    if !value.is_finite() {
+        return "0".into();
+    }
+    let abs = value.abs();
+    let text = if abs >= 1000.0 || (abs > 0.0 && abs < 0.01) {
+        format!("{value:.1e}")
+    } else if (value - value.round()).abs() < 1e-9 {
+        format!("{value:.0}")
+    } else if abs >= 10.0 {
+        format!("{value:.1}")
+    } else {
+        format!("{value:.2}")
+    };
+    trim_float(text)
+}
+
+pub fn trim_float(text: String) -> String {
+    if !text.contains('.') || text.contains('e') || text.contains('E') {
+        return text;
+    }
+    text.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+pub fn coord(value: f64) -> String {
+    trim_float(format!("{value:.2}"))
+}
+
+#[derive(Default)]
+pub struct Svg {
+    pub body: String,
+}
+
+impl Svg {
+    pub fn raw(&mut self, value: &str) {
+        self.body.push_str(value);
+    }
+
+    pub fn line(&mut self, x1: f64, y1: f64, x2: f64, y2: f64, stroke: &str, width: f64) {
+        let _ = write!(
+            self.body,
+            "<line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"{}\" stroke-width=\"{}\"/>",
+            coord(x1),
+            coord(y1),
+            coord(x2),
+            coord(y2),
+            stroke,
+            coord(width)
+        );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn dashed_line(
+        &mut self,
+        x1: f64,
+        y1: f64,
+        x2: f64,
+        y2: f64,
+        stroke: &str,
+        width: f64,
+        dash: &str,
+    ) {
+        let _ = write!(
+            self.body,
+            "<line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"{}\" stroke-width=\"{}\" stroke-dasharray=\"{}\"/>",
+            coord(x1),
+            coord(y1),
+            coord(x2),
+            coord(y2),
+            stroke,
+            coord(width),
+            dash
+        );
+    }
+
+    pub fn rect(&mut self, x: f64, y: f64, width: f64, height: f64, fill: &str, rx: f64) {
+        let _ = write!(
+            self.body,
+            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\" rx=\"{}\"/>",
+            coord(x),
+            coord(y),
+            coord(width.max(0.0)),
+            coord(height.max(0.0)),
+            fill,
+            coord(rx)
+        );
+    }
+
+    pub fn stroked_rect(
+        &mut self,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+        fill: &str,
+        stroke: &str,
+    ) {
+        let _ = write!(
+            self.body,
+            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\" stroke=\"{}\"/>",
+            coord(x),
+            coord(y),
+            coord(width.max(0.0)),
+            coord(height.max(0.0)),
+            fill,
+            stroke
+        );
+    }
+
+    pub fn circle(&mut self, cx: f64, cy: f64, r: f64, fill: &str) {
+        let _ = write!(
+            self.body,
+            "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{}\"/>",
+            coord(cx),
+            coord(cy),
+            coord(r.max(0.0)),
+            fill
+        );
+    }
+
+    pub fn stroked_circle(
+        &mut self,
+        cx: f64,
+        cy: f64,
+        r: f64,
+        fill: &str,
+        stroke: &str,
+        width: f64,
+    ) {
+        let _ = write!(
+            self.body,
+            "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{}\" stroke=\"{}\" stroke-width=\"{}\"/>",
+            coord(cx),
+            coord(cy),
+            coord(r.max(0.0)),
+            fill,
+            stroke,
+            coord(width)
+        );
+    }
+
+    pub fn path(&mut self, d: &str, fill: &str, stroke: Option<(&str, f64)>) {
+        let _ = write!(self.body, "<path d=\"{}\" fill=\"{}\"", escape(d), fill);
+        if let Some((color, width)) = stroke {
+            let _ = write!(
+                self.body,
+                " stroke=\"{}\" stroke-width=\"{}\"",
+                color,
+                coord(width)
+            );
+        }
+        self.body.push_str("/>");
+    }
+
+    pub fn text(&mut self, x: f64, y: f64, text: &str, size: f64, fill: &str, anchor: &str) {
+        let _ = write!(
+            self.body,
+            "<text x=\"{}\" y=\"{}\" font-family=\"Inter, ui-sans-serif, system-ui, sans-serif\" font-size=\"{}\" fill=\"{}\" text-anchor=\"{}\">{}</text>",
+            coord(x),
+            coord(y),
+            coord(size),
+            fill,
+            anchor,
+            escape(text)
+        );
+    }
+
+    pub fn bold_text(&mut self, x: f64, y: f64, text: &str, size: f64, fill: &str, anchor: &str) {
+        let _ = write!(
+            self.body,
+            "<text x=\"{}\" y=\"{}\" font-family=\"Inter, ui-sans-serif, system-ui, sans-serif\" font-size=\"{}\" font-weight=\"700\" fill=\"{}\" text-anchor=\"{}\">{}</text>",
+            coord(x),
+            coord(y),
+            coord(size),
+            fill,
+            anchor,
+            escape(text)
+        );
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn rotated_text(
+        &mut self,
+        x: f64,
+        y: f64,
+        text: &str,
+        size: f64,
+        fill: &str,
+        anchor: &str,
+        degrees: f64,
+    ) {
+        let _ = write!(
+            self.body,
+            "<text x=\"{}\" y=\"{}\" transform=\"rotate({} {} {})\" font-family=\"Inter, ui-sans-serif, system-ui, sans-serif\" font-size=\"{}\" fill=\"{}\" text-anchor=\"{}\">{}</text>",
+            coord(x),
+            coord(y),
+            coord(degrees),
+            coord(x),
+            coord(y),
+            coord(size),
+            fill,
+            anchor,
+            escape(text)
+        );
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct PlotArea {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+impl PlotArea {
+    pub fn right(self) -> f64 {
+        self.x + self.width
+    }
+    pub fn bottom(self) -> f64 {
+        self.y + self.height
+    }
+}
+
+pub fn polar(cx: f64, cy: f64, radius: f64, angle_degrees: f64) -> (f64, f64) {
+    let radians = angle_degrees.to_radians();
+    (cx + radius * radians.cos(), cy + radius * radians.sin())
+}
+
+pub fn alpha_color(color: &str, alpha: &str) -> String {
+    let value = color.trim();
+    if value.len() == 7 && value.starts_with('#') {
+        format!("{value}{alpha}")
+    } else {
+        value.to_string()
+    }
+}
+
+pub fn parse_hex(color: &str) -> Option<(u8, u8, u8)> {
+    let hex = color.trim().trim_start_matches('#');
+    if hex.len() != 6 {
+        return None;
+    }
+    let value = u32::from_str_radix(hex, 16).ok()?;
+    Some(((value >> 16) as u8, (value >> 8) as u8, value as u8))
+}
+
+pub fn mix_color(a: &str, b: &str, t: f64) -> String {
+    let Some((ar, ag, ab)) = parse_hex(a) else {
+        return b.to_string();
+    };
+    let Some((br, bg, bb)) = parse_hex(b) else {
+        return b.to_string();
+    };
+    let t = t.clamp(0.0, 1.0);
+    let mix = |x: u8, y: u8| (x as f64 + (y as f64 - x as f64) * t).round() as u8;
+    format!("#{:02x}{:02x}{:02x}", mix(ar, br), mix(ag, bg), mix(ab, bb))
+}

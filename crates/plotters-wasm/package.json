@@ -1,0 +1,22 @@
+{
+  "name": "@open.plotters/wasm",
+  "version": "0.0.1",
+  "description": "WebAssembly bindings for plotters-core",
+  "types": "./pkg/plotters_wasm.d.ts",
+  "main": "./pkg/plotters_wasm.js",
+  "exports": {
+    ".": {
+      "types": "./pkg/plotters_wasm.d.ts",
+      "import": "./pkg/plotters_wasm.js"
+    }
+  },
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "lint": "make lint",
+    "test": "make test",
+    "build:wasm": "make build-wasm",
+    "build": "make build-wasm",
+    "format": "make format"
+  }
+}

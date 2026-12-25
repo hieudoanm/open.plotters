@@ -1,0 +1,63 @@
+import json
+
+import plotters
+from plotters_data.cli import main
+
+
+def test_chart_types_lists_all_kinds():
+    kinds = {info["kind"] for info in plotters.chart_types()}
+    assert {"line", "column", "pie", "map", "parliament", "congress"} <= kinds
+
+
+def test_render_example_produces_svg(tmp_path):
+    spec = plotters.example_chart("column")
+    assert spec is not None
+    out = plotters.render(spec)
+    assert out["svg"].startswith("<svg")
+    assert out["width"] > 0 and out["height"] > 0
+
+
+def test_render_diagnostic_never_raises():
+    assert plotters.render_diagnostic({"type": "nope"})["ok"] is False
+
+
+def test_map_catalog_nonempty():
+    catalog = plotters.map_catalog()
+    assert len(catalog) > 0
+    assert all("code" in entry and "name" in entry for entry in catalog)
+
+
+def test_example_chart_unknown_kind():
+    assert plotters.example_chart("bogus") is None
+
+
+def test_cli_types(capsys):
+    assert main(["types"]) == 0
+    out = capsys.readouterr().out
+    assert "column" in out and "map" in out
+
+
+def test_cli_example(capsys):
+    assert main(["example", "line"]) == 0
+    spec = json.loads(capsys.readouterr().out)
+    assert spec["type"] == "line"
+
+
+def test_cli_example_unknown(capsys):
+    assert main(["example", "bogus"]) == 2
+
+
+def test_cli_render(tmp_path, capsys):
+    out_file = tmp_path / "chart.svg"
+    assert main(["render", "column", "-o", str(out_file)]) == 0
+    assert out_file.read_text().startswith("<svg")
+    assert "wrote" in capsys.readouterr().out
+
+
+def test_cli_maps(capsys):
+    assert main(["maps"]) == 0
+    assert "bdi" in capsys.readouterr().out
+
+
+def test_cli_render_unknown_kind(tmp_path):
+    assert main(["render", "bogus", "-o", str(tmp_path / "x.svg")]) == 2

@@ -1,0 +1,18 @@
+[package]
+name = "plotters-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Chart models, layout, and SVG rendering for open.plotters"
+
+[lib]
+name = "plot"
+path = "src/lib.rs"
+
+[dependencies]
+miniz_oxide.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[build-dependencies]
+miniz_oxide.workspace = true

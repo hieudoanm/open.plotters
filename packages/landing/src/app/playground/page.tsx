@@ -1,0 +1,78 @@
+import type { Metadata, NextPage } from 'next';
+import Link from 'next/link';
+import SectionHead from '@/components/molecules/SectionHead';
+import { PiBank, PiChartLineUp, PiMapTrifold } from 'react-icons/pi';
+
+export const metadata: Metadata = {
+  title: 'Playground',
+  description:
+    'Render OpenPlotters charts live in your browser — pick a chart family, edit the JSON spec, and see the SVG update instantly via WebAssembly.',
+  alternates: { canonical: '/playground/' },
+};
+
+interface PlaygroundCard {
+  href: string;
+  title: string;
+  description: string;
+  icon: typeof PiChartLineUp;
+}
+
+const SECTIONS: PlaygroundCard[] = [
+  {
+    href: '/playground/charts/',
+    title: 'Charts',
+    description:
+      'The twelve essential kinds — line, area, bar, column, pie, donut, scatter, bubble, histogram, boxplot, heatmap and radar.',
+    icon: PiChartLineUp,
+  },
+  {
+    href: '/playground/legislation/',
+    title: 'Legislation',
+    description:
+      'Parliament and congress hemicycles — one dot per seat, party strength and majority thresholds at a glance.',
+    icon: PiBank,
+  },
+  {
+    href: '/playground/maps/',
+    title: 'Maps',
+    description:
+      'Geographic chart rendering is being built in the Rust core — this playground will light up when it lands.',
+    icon: PiMapTrifold,
+  },
+];
+
+const PlaygroundPage: NextPage = () => (
+  <main>
+    <section className="pt-20 pb-10">
+      <div className="mx-auto w-full max-w-6xl px-5">
+        <SectionHead
+          title="Chart playground."
+          description="Every chart below is rendered in your browser by @open.plotters/wasm — the same Rust core that powers the crate, compiled to WebAssembly. Pick a family, then edit the JSON spec."
+        />
+      </div>
+    </section>
+    <section className="pb-20">
+      <div className="mx-auto grid w-full max-w-6xl gap-6 px-5 sm:grid-cols-2 lg:grid-cols-3">
+        {SECTIONS.map(({ href, title, description, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="card border-base-300 bg-base-100 hover:border-primary/60 group border p-6 no-underline transition-colors">
+            <div className="bg-primary/10 text-primary mb-4 flex h-11 w-11 items-center justify-center rounded-lg">
+              <Icon className="h-6 w-6" />
+            </div>
+            <h2 className="text-base-content m-0 text-lg font-semibold">
+              {title}
+            </h2>
+            <p className="text-base-content/60 mt-2 text-sm">{description}</p>
+            <span className="text-primary mt-4 inline-block text-sm font-semibold">
+              Open playground →
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  </main>
+);
+
+export default PlaygroundPage;

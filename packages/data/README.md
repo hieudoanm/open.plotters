@@ -1,0 +1,38 @@
+# plotters-data
+
+Data pipeline for [open.plotters](https://github.com/hieudoanm/open.plotters):
+builds chart specs and renders SVGs through the `plotters` Python SDK
+(`crates/plotters-python`, a PyO3/maturin binding over `plotters-core`).
+
+## Setup
+
+```bash
+uv sync          # builds crates/plotters-python via maturin (needs Rust + Python >= 3.11)
+```
+
+`open-plotters` is consumed as a uv path source pointing at
+`../../crates/plotters-python`, so Rust changes are picked up on the next
+`uv sync`.
+
+## CLI
+
+```bash
+uv run plotters-data types                 # chart kinds (basic/extended)
+uv run plotters-data example column        # built-in spec as JSON
+uv run plotters-data render map -o map.svg # render an example to SVG
+uv run plotters-data maps                  # embedded map catalog (226 entries)
+```
+
+## Python API
+
+```python
+import plotters  # provided by the open-plotters path dependency
+
+plotters.render(plotters.example_chart("line"))
+```
+
+## Development
+
+```bash
+uv run pytest
+```

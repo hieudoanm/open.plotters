@@ -1,0 +1,22 @@
+[package]
+name = "plotters-python"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Python bindings (PyO3) for plotters-core"
+
+[lib]
+name = "plotters_py"
+crate-type = ["cdylib"]
+
+[features]
+default = []
+# Enabled by maturin builds; leave off for `cargo build/test --workspace` so the
+# test harness can link libpython.
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+plotters-core = { path = "../plotters-core" }
+pyo3 = { workspace = true, features = ["abi3-py311"] }
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,35 @@
+# Rust
+target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Node
+node_modules/
+dist/
+coverage/
+.turbo/
+
+# Next.js static export
+packages/landing/.next/
+packages/landing/out/
+packages/landing/tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# Generated WASM package (rebuilt by `make wasm-build`)
+crates/plotters-wasm/pkg/
+
+# Environment and OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Generated data-pipeline output
+packages/data/figures/

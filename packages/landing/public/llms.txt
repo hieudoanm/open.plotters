@@ -1,0 +1,37 @@
+# OpenPlotters
+
+> OpenPlotters is an open-source charting library written in Rust: a JSON
+> chart specification goes in, a self-contained SVG document comes out —
+> natively or in the browser via WebAssembly.
+
+- Site: https://hieudoanm.github.io/open.plotters/
+- Playground hub: https://hieudoanm.github.io/open.plotters/playground/
+- Charts playground: https://hieudoanm.github.io/open.plotters/playground/charts/
+- Legislation playground: https://hieudoanm.github.io/open.plotters/playground/legislation/
+- Maps playground: https://hieudoanm.github.io/open.plotters/playground/maps/
+- GitHub: https://github.com/hieudoanm/open.plotters
+- License: MIT
+
+## Key facts
+
+- Fourteen chart types: line, area, bar, column, pie, donut, scatter, bubble,
+  histogram, boxplot, heatmap, radar, parliament and congress.
+- One JSON spec format shared by every kind; `light`/`dark` themes.
+- Pure Rust core (`plotters-core`, crate name `plot`) — deterministic,
+  byte-identical SVG on every platform, no I/O or clocks.
+- WebAssembly package `@open.plotters/wasm` exports `render`,
+  `render_diagnostic`, `chart_types` and `example_chart`, all returning JSON
+  strings.
+- Output is a single self-contained `<svg>` — no canvas, external assets,
+  scripts or fonts.
+
+## Documentation
+
+- Docs index: https://hieudoanm.github.io/open.plotters/docs/
+- Installation: https://hieudoanm.github.io/open.plotters/docs/getting-started/installation/
+- Quickstart: https://hieudoanm.github.io/open.plotters/docs/getting-started/quickstart/
+- Chart specification: https://hieudoanm.github.io/open.plotters/docs/concepts/chart-spec/
+- Rendering model: https://hieudoanm.github.io/open.plotters/docs/concepts/rendering/
+- Chart types: https://hieudoanm.github.io/open.plotters/docs/guides/chart-types/
+- WASM API: https://hieudoanm.github.io/open.plotters/docs/guides/wasm-api/
+- Rust API: https://hieudoanm.github.io/open.plotters/docs/guides/rust-api/
