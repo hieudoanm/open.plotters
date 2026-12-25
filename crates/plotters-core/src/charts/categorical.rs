@@ -3,7 +3,7 @@ use crate::render::{
     begin, cartesian_area, extent, finish, include_zero, require_values, scale, ticks,
     validate_size,
 };
-use crate::svg::{color_at, fmt_num};
+use crate::svg::{color_or_default, fmt_num};
 
 fn value_extent(spec: &ChartSpec) -> Result<(f64, f64), String> {
     let Some((min, max)) = extent(spec.values.iter().map(|value| value.value)) else {
@@ -47,10 +47,7 @@ pub fn column(spec: &ChartSpec) -> Result<String, String> {
         let y_value = scale(value.value, min, max, area.bottom(), area.y);
         let y = y_value.min(zero_y);
         let height = (zero_y - y_value).abs();
-        let color = value
-            .color
-            .clone()
-            .unwrap_or_else(|| color_at(index).to_string());
+        let color = color_or_default(value.color.as_deref(), index)?;
         svg.rect(
             x_center - bar_width / 2.0,
             y,
@@ -139,10 +136,7 @@ pub fn bar(spec: &ChartSpec) -> Result<String, String> {
         let x_value = scale(value.value, min, max, area.x, area.right());
         let x = x_value.min(zero_x);
         let width = (zero_x - x_value).abs();
-        let color = value
-            .color
-            .clone()
-            .unwrap_or_else(|| color_at(index).to_string());
+        let color = color_or_default(value.color.as_deref(), index)?;
         svg.rect(
             x,
             y_center - bar_height / 2.0,

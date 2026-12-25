@@ -1,7 +1,7 @@
 use crate::maps::{self, MapAssetKind};
 use crate::model::{ChartSpec, ThemeName};
 use crate::render::{begin, draw_legend, extent, finish, scale, validate_size};
-use crate::svg::{coord, fmt_num, mix_color};
+use crate::svg::{coord, css_color, fmt_num, hex_color, mix_color};
 
 struct SourceSvg {
     inner: String,
@@ -52,6 +52,63 @@ fn strip_metadata(inner: &str) -> Result<String, String> {
     }
 }
 
+fn sanitize_css(css: &str) -> String {
+    let mut output = String::with_capacity(css.len());
+    let mut rest = css;
+    while let Some(open) = rest.find('{') {
+        let selector = rest[..open].trim();
+        let Some(close) = rest[open..].find('}').map(|offset| open + offset) else {
+            output.push_str(rest);
+            return output;
+        };
+        if !selector.to_ascii_lowercase().contains(":hover") {
+            let declarations = rest[open + 1..close]
+                .split(';')
+                .map(str::trim)
+                .filter(|declaration| {
+                    !declaration.is_empty()
+                        && !declaration.to_ascii_lowercase().starts_with("transition")
+                })
+                .collect::<Vec<_>>()
+                .join("; ");
+            output.push_str(selector);
+            output.push_str(" { ");
+            output.push_str(&declarations);
+            if !declarations.is_empty() {
+                output.push(';');
+            }
+            output.push_str(" }");
+        }
+        rest = &rest[close + 1..];
+    }
+    output.push_str(rest);
+    output
+}
+
+fn sanitize_style_elements(inner: &str) -> Result<String, String> {
+    let mut output = String::with_capacity(inner.len());
+    let mut rest = inner;
+    loop {
+        let lower = rest.to_ascii_lowercase();
+        let Some(start) = lower.find("<style") else {
+            output.push_str(rest);
+            return Ok(output);
+        };
+        output.push_str(&rest[..start]);
+        let Some(open_end) = lower[start..].find('>').map(|offset| start + offset) else {
+            return Err("map SVG style element is malformed".into());
+        };
+        let Some(close) = lower[start..].find("</style>") else {
+            return Err("map SVG style element is malformed".into());
+        };
+        let close = start + close;
+        output.push_str(&rest[start..=open_end]);
+        output.push_str(&sanitize_css(&rest[open_end + 1..close]));
+        output.push_str("</style>");
+        rest = &rest[close + "</style>".len()..];
+    }
+}
+
 fn inspect_svg(source: &str) -> Result<SourceSvg, String> {
     let lower = source.to_ascii_lowercase();
     if lower.contains("<script") || lower.contains("onload=") || lower.contains("onclick=") {
@@ -92,7 +149,7 @@ fn inspect_svg(source: &str) -> Result<SourceSvg, String> {
     }
     let view_box = view_box.unwrap_or_else(|| format!("0 0 {} {}", coord(width), coord(height)));
     Ok(SourceSvg {
-        inner: strip_metadata(&source[open_end + 1..end])?,
+        inner: sanitize_style_elements(&strip_metadata(&source[open_end + 1..end])?)?,
         view_box,
         width,
         height,
@@ -138,21 +195,6 @@ fn region_ids(source: &str, kind: MapAssetKind) -> Vec<String> {
     ids
 }
 
-fn safe_css_color(color: &str) -> Result<&str, String> {
-    let trimmed = color.trim();
-    if trimmed.is_empty()
-        || trimmed.len() > 80
-        || trimmed
-            .chars()
-            .any(|character| matches!(character, '<' | '>' | '{' | '}' | ';' | '"' | '\'' | '\\'))
-        || trimmed.to_ascii_lowercase().contains("url(")
-    {
-        Err(format!("invalid map color '{color}'"))
-    } else {
-        Ok(trimmed)
-    }
-}
-
 pub fn map(spec: &ChartSpec) -> Result<String, String> {
     validate_size(spec)?;
     let Some(data) = &spec.map else {
@@ -161,6 +203,14 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
     let Some(entry) = maps::lookup(&data.code) else {
         return Err(format!("unknown map code '{}'", data.code));
     };
+    if data
+        .regions
+        .iter()
+        .filter_map(|region| region.value)
+        .any(|value| !value.is_finite())
+    {
+        return Err("map region values must be finite numbers".into());
+    }
     let asset = maps::resolve_asset(entry, data.variant.as_deref())?;
     let asset_kind = asset.kind;
     let source = maps::svg_for_asset(asset)?;
@@ -172,7 +222,7 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
     let low = data
         .min_color
         .as_deref()
-        .map(|color| safe_css_color(color).map(str::to_string))
+        .map(hex_color)
         .transpose()?
         .unwrap_or_else(|| {
             if spec.theme == ThemeName::Dark {
@@ -184,19 +234,19 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
     let high = data
         .max_color
         .as_deref()
-        .map(|color| safe_css_color(color).map(str::to_string))
+        .map(hex_color)
         .transpose()?
         .unwrap_or_else(|| "#2563eb".to_string());
     let base = data
         .base_color
         .as_deref()
-        .map(|color| safe_css_color(color).map(str::to_string))
+        .map(css_color)
         .transpose()?
         .unwrap_or_else(|| theme.panel.to_string());
     let border = data
         .border_color
         .as_deref()
-        .map(|color| safe_css_color(color).map(str::to_string))
+        .map(css_color)
         .transpose()?
         .unwrap_or_else(|| theme.axis.to_string());
 
@@ -218,7 +268,7 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
             continue;
         };
         let color = if let Some(color) = &region.color {
-            safe_css_color(color)?.to_string()
+            css_color(color)?
         } else if let (Some(value), Some((min, max))) = (region.value, numeric_extent) {
             let normalized = if (max - min).abs() < f64::EPSILON {
                 0.5
@@ -284,13 +334,19 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
     let height = source_svg.height * fit;
     let x = (spec.width as f64 - width) / 2.0;
     let y = top + (max_height - height) / 2.0;
+    let xlink_namespace = if source_svg.inner.contains("xlink:") {
+        " xmlns:xlink=\"http://www.w3.org/1999/xlink\""
+    } else {
+        ""
+    };
     svg.raw(&format!(
-        "<svg class=\"plotters-map-content\" x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" viewBox=\"{}\" preserveAspectRatio=\"xMidYMid meet\">",
+        "<svg class=\"plotters-map-content\" x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" viewBox=\"{}\" preserveAspectRatio=\"xMidYMid meet\"{}>",
         coord(x),
         coord(y),
         coord(width),
         coord(height),
-        source_svg.view_box
+        source_svg.view_box,
+        xlink_namespace
     ));
     svg.raw(&source_svg.inner);
     svg.raw("</svg>");

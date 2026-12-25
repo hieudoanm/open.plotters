@@ -7,12 +7,12 @@ builds chart specs and renders SVGs through the `plotters` Python SDK
 ## Setup
 
 ```bash
-uv sync          # builds crates/plotters-python via maturin (needs Rust + Python >= 3.11)
+uv sync          # initial install; builds crates/plotters-python via maturin
 ```
 
 `open-plotters` is consumed as a uv path source pointing at
 `../../crates/plotters-python`, so Rust changes are picked up on the next
-`uv sync`.
+`uv sync --reinstall-package open-plotters` (path-source builds are cached otherwise).
 
 ## CLI
 
@@ -34,5 +34,6 @@ plotters.render(plotters.example_chart("line"))
 ## Development
 
 ```bash
+uv sync --reinstall-package open-plotters  # refresh the Rust extension after core changes
 uv run pytest
 ```

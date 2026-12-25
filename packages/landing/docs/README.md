@@ -2,14 +2,15 @@
 
 OpenPlotters turns a JSON chart specification into a self-contained SVG
 document. The same Rust core (`plotters-core`, library name `plot`) runs
-natively and in the browser through the `@open.plotters/wasm` package.
+natively, in Python through `open-plotters`, and in the browser through the
+`@open.plotters/wasm` package.
 
 ## Getting started
 
-- [Installation](getting-started/installation.md) — add the crate or the WASM
-  package to your project.
-- [Quickstart](getting-started/quickstart.md) — render your first chart in Rust
-  and in JavaScript.
+- [Installation](getting-started/installation.md) — add the Rust crate, Python
+  package or WASM package to your project.
+- [Quickstart](getting-started/quickstart.md) — render your first chart in Rust,
+  JavaScript and Python.
 
 ## Concepts
 
@@ -20,14 +21,17 @@ natively and in the browser through the `@open.plotters/wasm` package.
 
 ## Guides
 
-- [Chart types](guides/chart-types.md) — all fourteen kinds, their payloads and
+- [Chart types](guides/chart-types.md) — all fifteen kinds, their payloads and
   aliases.
 - [WASM API](guides/wasm-api.md) — `render`, `render_diagnostic`, `chart_types`,
-  `example_chart`.
+  `example_chart`, `map_catalog`.
 - [Rust API](guides/rust-api.md) — `render`, `render_json`, `RenderOutput` and
   error handling.
+- [Python API](guides/python-api.md) — dict-based rendering through the
+  `open-plotters` package.
 
 ## Live demo
 
-The [playground](/playground/) renders every built-in chart in your browser with
-no server calls — a good place to prototype a spec before writing code.
+The [playground](https://hieudoanm.github.io/open.plotters/playground/) renders
+every built-in chart in your browser with no server calls — a good place to
+prototype a spec before writing code.

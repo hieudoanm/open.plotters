@@ -1,7 +1,8 @@
 # Installation
 
-OpenPlotters ships as a Rust library crate and a WebAssembly package. Both wrap
-the same `plotters-core` engine, so output is identical on every platform.
+OpenPlotters ships as a Rust library crate, a Python package, and a WebAssembly
+package. All three wrap the same `plotters-core` engine, so output is identical
+on every platform.
 
 ## Rust
 
@@ -12,8 +13,9 @@ Add `plotters-core` to your `Cargo.toml` (library name `plot`):
 plotters-core = { path = "../crates/plotters-core" }
 ```
 
-Until the crate is published, depend on it by path or git. The core has a single
-dependency — `serde`/`serde_json` — and no platform-specific code.
+Until the crate is published, depend on it by path or git. The core uses
+`serde`/`serde_json` for specs and a small pure-Rust deflate implementation for
+embedded map assets; it has no platform-specific render code.
 
 ## JavaScript / TypeScript
 
@@ -27,17 +29,39 @@ pnpm --filter @open.plotters/wasm build:wasm
 ```
 
 ```ts
-import init, { render } from '@open.plotters/wasm';
+import init, { render_diagnostic } from '@open.plotters/wasm';
 
 await init();
-const output = JSON.parse(render(specJson)); // exports return JSON strings
-element.innerHTML = output.svg;
+const result = JSON.parse(render_diagnostic(specJson));
+if (result.ok) element.innerHTML = result.output.svg;
 ```
 
 The generated `pkg/` directory is gitignored — it is rebuilt before every
 deployment and before running the playground.
 
+## Python
+
+The Python bindings live in `crates/plotters-python` and build with maturin:
+
+```bash
+cd crates/plotters-python
+uv tool run maturin build --release --out dist
+pip install dist/open_plotters-*.whl
+```
+
+```python
+import plotters
+
+output = plotters.render(spec)
+```
+
+For local development, `packages/data` consumes the crate as a uv path
+dependency; run `cd packages/data && uv sync` to build and install it into that
+project's virtual environment. After changing the Rust core, refresh the cached
+path-source build with `uv sync --reinstall-package open-plotters`.
+
 ## Playground
 
-No install needed: the [playground](/playground/) runs the WASM build in your
-browser so you can edit a spec and see the SVG immediately.
+No install needed: the
+[playground](https://hieudoanm.github.io/open.plotters/playground/) runs the
+WASM build in your browser so you can edit a spec and see the SVG immediately.

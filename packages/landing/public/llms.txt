@@ -2,7 +2,7 @@
 
 > OpenPlotters is an open-source charting library written in Rust: a JSON
 > chart specification goes in, a self-contained SVG document comes out —
-> natively or in the browser via WebAssembly.
+> natively, in Python, or in the browser via WebAssembly.
 
 - Site: https://hieudoanm.github.io/open.plotters/
 - Playground hub: https://hieudoanm.github.io/open.plotters/playground/
@@ -14,14 +14,16 @@
 
 ## Key facts
 
-- Fourteen chart types: line, area, bar, column, pie, donut, scatter, bubble,
-  histogram, boxplot, heatmap, radar, parliament and congress.
+- Fifteen chart types: line, area, bar, column, pie, donut, scatter, bubble,
+  histogram, boxplot, heatmap, radar, map, parliament and congress.
 - One JSON spec format shared by every kind; `light`/`dark` themes.
-- Pure Rust core (`plotters-core`, crate name `plot`) — deterministic,
-  byte-identical SVG on every platform, no I/O or clocks.
-- WebAssembly package `@open.plotters/wasm` exports `render`,
-  `render_diagnostic`, `chart_types` and `example_chart`, all returning JSON
-  strings.
+- Pure Rust core (`plotters-core`, library name `plot`) — deterministic,
+  byte-identical SVG on every platform, no render-path I/O or clocks.
+- Embedded world atlas: 226 outline/hexagon SVG maps compressed into the core
+  for offline geographic charts.
+- WebAssembly package `@open.plotters/wasm` and Python package `open-plotters`
+  expose `render`, `render_diagnostic`, `chart_types`, `example_chart` and
+  `map_catalog` through the same JSON contract.
 - Output is a single self-contained `<svg>` — no canvas, external assets,
   scripts or fonts.
 
@@ -35,3 +37,4 @@
 - Chart types: https://hieudoanm.github.io/open.plotters/docs/guides/chart-types/
 - WASM API: https://hieudoanm.github.io/open.plotters/docs/guides/wasm-api/
 - Rust API: https://hieudoanm.github.io/open.plotters/docs/guides/rust-api/
+- Python API: https://hieudoanm.github.io/open.plotters/docs/guides/python-api/

@@ -3,21 +3,22 @@ use crate::render::{
     begin, cartesian_area, draw_legend, extent, finish, include_zero, pad_range, require_series,
     scale, series_color, ticks, validate_size,
 };
-use crate::svg::{color_at, fmt_num};
+use crate::svg::{color_or_default, fmt_num};
 
 fn numeric_values(spec: &ChartSpec) -> Result<Vec<Vec<f64>>, String> {
     require_series(spec, "distribution")?;
+    if spec
+        .series
+        .iter()
+        .flat_map(|series| series.values.iter())
+        .any(|value| !value.is_finite())
+    {
+        return Err("distribution chart values must be finite numbers".into());
+    }
     let values: Vec<Vec<f64>> = spec
         .series
         .iter()
-        .map(|series| {
-            series
-                .values
-                .iter()
-                .copied()
-                .filter(|value| value.is_finite())
-                .collect()
-        })
+        .map(|series| series.values.clone())
         .collect();
     if values.iter().any(|series| series.is_empty()) {
         return Err("distribution charts require finite series[].values[]".into());
@@ -98,7 +99,7 @@ pub fn histogram(spec: &ChartSpec) -> Result<String, String> {
                 + bin_width * 0.09
                 + series_index as f64 * series_width;
             let y = scale(count, y_min, y_max, area.bottom(), area.y);
-            let color = series_color(&spec.series[series_index], series_index);
+            let color = series_color(&spec.series[series_index], series_index)?;
             svg.rect(x, y, series_width.max(1.0), area.bottom() - y, &color, 2.0);
         }
     }
@@ -107,8 +108,10 @@ pub fn histogram(spec: &ChartSpec) -> Result<String, String> {
             .series
             .iter()
             .enumerate()
-            .map(|(index, series)| (series.name.clone(), series_color(series, index)))
-            .collect();
+            .map(|(index, series)| {
+                series_color(series, index).map(|color| (series.name.clone(), color))
+            })
+            .collect::<Result<_, _>>()?;
         draw_legend(&mut svg, theme, spec.width, spec.height, &entries);
     }
     Ok(finish(spec, svg))
@@ -183,11 +186,12 @@ pub fn boxplot(spec: &ChartSpec) -> Result<String, String> {
     for (index, item) in all_stats.iter().enumerate() {
         let x = area.x + band * (index as f64 + 0.5);
         let y = |value: f64| scale(value, min, max, area.bottom(), area.y);
-        let color = spec
-            .series
-            .get(index)
-            .and_then(|series| series.color.clone())
-            .unwrap_or_else(|| color_at(index).to_string());
+        let color = color_or_default(
+            spec.series
+                .get(index)
+                .and_then(|series| series.color.as_deref()),
+            index,
+        )?;
         svg.line(x, y(item.min), x, y(item.max), &color, 1.6);
         svg.line(
             x - box_width * 0.25,

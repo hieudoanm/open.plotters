@@ -5,18 +5,21 @@
 - Parse a JSON `ChartSpec` and render SVG for 15 chart kinds
 - Support `light` and `dark` themes
 - Return structured errors for invalid specs — never panic on user input
-- Expose the same API to Rust and JavaScript (WASM)
+- Expose the same chart-spec contract to Rust, JavaScript (WASM) and Python
 - Produce self-contained SVG (inline colours/geometry, escaped text)
+- Embed the map atlas so geographic charts work offline
 
 ## Non-functional
 
 - Deterministic: identical spec → identical SVG bytes
-- `wasm32-unknown-unknown` compatible: no threads, I/O, clock or RNG
-- Minimal dependencies (serde/serde_json only)
+- `wasm32-unknown-unknown` compatible: no threads, render-path I/O, clock or
+  RNG in `plotters-core`
+- Minimal dependencies (serde/serde_json plus pure-Rust deflate in the core)
 - Fast enough for live editing in the playground
 
 ## Platform
 
 - Rust stable (edition 2024), `wasm32-unknown-unknown` target
+- Python 3.11+ with maturin/PyO3 (`abi3-py311`)
 - Node 26 + pnpm 12 for the landing/wasm packages
 - GitHub Pages for the static site

@@ -78,10 +78,20 @@ pub fn pad_range(min: f64, max: f64) -> (f64, f64) {
         } else {
             min.abs() * 0.1
         };
-        return (min - pad, max + pad);
+        let padded = (min - pad, max + pad);
+        if padded.0.is_finite() && padded.1.is_finite() {
+            return padded;
+        }
+        return (min, max);
     }
-    let pad = (max - min) * 0.05;
-    (min - pad, max + pad)
+    let midpoint = min / 2.0 + max / 2.0;
+    let padded_half_span = (max / 2.0 - min / 2.0) * 1.1;
+    let padded = (midpoint - padded_half_span, midpoint + padded_half_span);
+    if padded.0.is_finite() && padded.1.is_finite() {
+        padded
+    } else {
+        (min, max)
+    }
 }
 
 pub fn include_zero(min: f64, max: f64) -> (f64, f64) {
@@ -100,7 +110,7 @@ pub fn ticks(min: f64, max: f64, count: usize) -> Vec<f64> {
     }
     let (min, max) = pad_range(min, max);
     let span = (max - min).abs();
-    if span < f64::EPSILON {
+    if !span.is_finite() || span < f64::EPSILON {
         return vec![min, max];
     }
     let rough = span / (count.saturating_sub(1)).max(1) as f64;
@@ -135,10 +145,13 @@ pub fn ticks(min: f64, max: f64, count: usize) -> Vec<f64> {
 }
 
 pub fn scale(value: f64, min: f64, max: f64, start: f64, end: f64) -> f64 {
-    if (max - min).abs() < f64::EPSILON {
+    let half_span = max / 2.0 - min / 2.0;
+    if (max - min).abs() < f64::EPSILON || half_span.abs() < f64::EPSILON {
         return (start + end) / 2.0;
     }
-    start + (value - min) / (max - min) * (end - start)
+    let midpoint = min / 2.0 + max / 2.0;
+    let normalized = (value - midpoint) / half_span * 0.5 + 0.5;
+    start + normalized * (end - start)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -243,11 +256,8 @@ pub fn polyline_path(points: &[(f64, f64)]) -> String {
     d
 }
 
-pub fn series_color(series: &crate::model::Series, index: usize) -> String {
-    series
-        .color
-        .clone()
-        .unwrap_or_else(|| crate::svg::color_at(index).to_string())
+pub fn series_color(series: &crate::model::Series, index: usize) -> Result<String, String> {
+    crate::svg::color_or_default(series.color.as_deref(), index)
 }
 
 pub fn finite_points(series: &crate::model::Series) -> Vec<crate::model::Point> {
@@ -279,8 +289,10 @@ pub fn require_series(spec: &ChartSpec, what: &str) -> Result<(), String> {
 
 pub fn require_values(spec: &ChartSpec, what: &str) -> Result<(), String> {
     if spec.values.is_empty() {
-        Err(format!("{} charts require values[]", what))
-    } else {
-        Ok(())
+        return Err(format!("{} charts require values[]", what));
     }
+    if spec.values.iter().any(|value| !value.value.is_finite()) {
+        return Err(format!("{} chart values must be finite numbers", what));
+    }
+    Ok(())
 }

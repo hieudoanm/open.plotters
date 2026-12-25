@@ -137,7 +137,7 @@ describe('Playground', () => {
           data: 'regions',
           basic: false,
         },
-      ]),
+      ])
     );
     render(<Playground scope="assembly" />);
     expect(await screen.findByText('Parliament')).toBeInTheDocument();
@@ -147,7 +147,7 @@ describe('Playground', () => {
   it('maps scope shows an empty state when no map kind exists', async () => {
     render(<Playground scope="maps" />);
     expect(
-      await screen.findByText(/No map charts in this build/),
+      await screen.findByText(/No map charts in this build/)
     ).toBeInTheDocument();
   });
 
@@ -162,10 +162,10 @@ describe('Playground', () => {
           data: 'regions',
           basic: false,
         },
-      ]),
+      ])
     );
     wasm.example_chart.mockImplementation((k: string) =>
-      k === 'map' ? JSON.stringify({ type: 'map' }) : EXAMPLE,
+      k === 'map' ? JSON.stringify({ type: 'map' }) : EXAMPLE
     );
     render(<Playground scope="maps" />);
     expect(await screen.findByText('Map')).toBeInTheDocument();

@@ -89,9 +89,24 @@ const rewriteLinks = (html: string, fromSlug: string): string => {
   });
 };
 
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&nbsp;': ' ',
+};
+
+const decodeEntities = (value: string): string =>
+  value.replace(
+    /&(?:amp|lt|gt|quot|#39|nbsp);/g,
+    (entity) => ENTITIES[entity] ?? entity
+  );
+
 /** GitHub-style heading slug: lowercase, spaces→dashes, drop punctuation. */
 const slugify = (text: string): string => {
-  return text
+  return decodeEntities(text)
     .toLowerCase()
     .replace(/<[^>]+>/g, '')
     .replace(/[^\p{L}\p{N}\s_-]/gu, '')
@@ -131,15 +146,6 @@ const frameSvgs = (html: string): string => {
   });
 };
 
-const ENTITIES: Record<string, string> = {
-  '&amp;': '&',
-  '&lt;': '<',
-  '&gt;': '>',
-  '&quot;': '"',
-  '&#39;': "'",
-  '&nbsp;': ' ',
-};
-
 /** HTML → plain text for the search index. */
 const toPlainText = (html: string): string => {
   return html
@@ -160,7 +166,7 @@ const extractToc = (html: string): DocHeading[] => {
     toc.push({
       level,
       id: m[2],
-      text: m[3].replace(/<[^>]+>/g, ''),
+      text: decodeEntities(m[3].replace(/<[^>]+>/g, '')),
     });
   }
   return toc;

@@ -2,9 +2,12 @@
 
 ## Chart kinds (15)
 
-XY: `line`, `area`, `scatter`, `bubble`
-Category: `bar`, `column`, `pie`, `donut`, `histogram`, `boxplot`, `radar`
-Special: `heatmap`, `map`, `parliament`, `congress`
+- XY: `line`, `area`, `scatter`, `bubble`
+- Categorical: `bar`, `column`, `pie`, `donut`
+- Distribution: `histogram`, `boxplot`
+- Multivariate/grid: `radar`, `heatmap`
+- Geographic: `map`
+- Assembly: `parliament`, `congress`
 
 Aliases accepted by `ChartKind::parse`: `horizontal_bar`, `vertical_bar`,
 `doughnut`, `box_plot`, `heat_map`, `spider`, `choropleth`, `hemicycle`.
@@ -15,14 +18,20 @@ Top-level: `type` (required), `theme`, `title`, `x_label`, `y_label`,
 `width`, `height`, plus kind-specific payloads (`series`, `values`,
 `heatmap`, `map`, `labels`, `parties`). Unknown fields ignored.
 
-## WASM API
+## Host APIs
 
-`render(specJson)`, `render_diagnostic(specJson)`, `chart_types()`,
-`example_chart(kind)`, `map_catalog()` — all return JSON strings.
+WASM exports `render(specJson)`, `render_diagnostic(specJson)`,
+`chart_types()`, `example_chart(kind)` and `map_catalog()`. Successful values
+are JSON strings; fallible lookup/render helpers may return `null`, while
+`render_diagnostic` preserves validation errors.
+
+The Python package exposes the same five operations as dict-based functions:
+`render`, `render_diagnostic`, `chart_types`, `example_chart`, `map_catalog`.
 
 ## Landing
 
-`/` home, `/playground/` live renderer, `/docs/` documentation with search.
+`/` home, `/playground/` live renderers split into charts, legislation and
+maps sections, `/docs/` documentation with search.
 
 ## Maps
 

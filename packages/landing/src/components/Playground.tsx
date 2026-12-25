@@ -67,7 +67,7 @@ const Playground: React.FC<PlaygroundProps> = ({ scope }) => {
 
   const visible = useMemo(
     () => types.filter((t) => inScope(t, scope)),
-    [types, scope],
+    [types, scope]
   );
 
   const renderSpec = useCallback((specJson: string) => {
@@ -101,7 +101,7 @@ const Playground: React.FC<PlaygroundProps> = ({ scope }) => {
         renderSpec(text);
       }
     },
-    [renderSpec],
+    [renderSpec]
   );
 
   useEffect(() => {
@@ -114,9 +114,7 @@ const Playground: React.FC<PlaygroundProps> = ({ scope }) => {
         setTypes(list);
         setLoading(false);
         const first =
-          list.find((t) => inScope(t, scope))?.kind ??
-          list[0]?.kind ??
-          'line';
+          list.find((t) => inScope(t, scope))?.kind ?? list[0]?.kind ?? 'line';
         selectKind(first);
       })
       .catch((e) => {
@@ -141,18 +139,22 @@ const Playground: React.FC<PlaygroundProps> = ({ scope }) => {
   return (
     <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
       <div className="space-y-4">
-        <div className="mockup-tabs tabs-border">
+        <div className="flex flex-wrap gap-2">
           {visible.map((t) => (
             <button
               key={t.kind}
               type="button"
-              className={`tab ${kind === t.kind ? 'tab-active' : ''}`}
+              className={`btn btn-sm ${
+                kind === t.kind ? 'btn-primary' : 'btn-ghost'
+              }`}
               onClick={() => selectKind(t.kind)}>
               {t.title}
             </button>
           ))}
         </div>
-        {loading && <p className="text-base-content/60 text-sm">Loading WASM…</p>}
+        {loading && (
+          <p className="text-base-content/60 text-sm">Loading WASM…</p>
+        )}
         {error && (
           <p className="text-error text-sm whitespace-pre-wrap">{error}</p>
         )}
@@ -162,7 +164,7 @@ const Playground: React.FC<PlaygroundProps> = ({ scope }) => {
           <div
             className="bg-base-100 flex min-h-64 items-center justify-center p-4 [&>svg]:h-auto [&>svg]:max-w-full"
             // SVG is produced by the local WASM renderer from user-editable
-            // JSON; it contains no scripts or external references.
+            // JSON; it contains no scripts or external runtime resources.
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         </div>

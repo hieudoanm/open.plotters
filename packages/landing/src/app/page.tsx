@@ -7,6 +7,7 @@ import {
   PiCpu,
   PiFileSvg,
   PiGlobeHemisphereWest,
+  PiMapTrifold,
   PiWrench,
 } from 'react-icons/pi';
 import ChartGallery from '@/components/chart-tools/ChartGallery';
@@ -26,6 +27,11 @@ const FEATURES: Feature[] = [
     icon: PiChartLineUp,
     title: 'Twelve essential charts',
     body: 'Line, area, bar, column, pie, donut, scatter, bubble, histogram, boxplot, heatmap and radar charts share one consistent JSON model.',
+  },
+  {
+    icon: PiMapTrifold,
+    title: 'Embedded world atlas',
+    body: 'Choropleths and hexagon cartograms render offline from a 226-entry compressed atlas mirrored from open.vectors.',
   },
   {
     icon: PiBank,
@@ -68,7 +74,7 @@ const SCHEMA_LINES = [
 
 const BUILD_LINES = [
   '$ cargo test --workspace',
-  'test result: ok. 9 passed; 0 failed',
+  'test result: ok. 26 passed; 0 failed',
   '$ cargo build -p plotters-wasm --release --target wasm32-unknown-unknown',
   '   Finished `release` profile [optimized]',
   '$ wasm-bindgen --target web --out-dir pkg plotters_wasm.wasm',
@@ -129,12 +135,12 @@ const HomePage: NextPage = () => (
   <main>
     <Hero
       title="Charts computed in Rust. Rendered anywhere."
-      description="open.plotters is a small chart engine with validation, layout and SVG generation in Rust — compiled to WebAssembly for interactive browser rendering."
+      description="open.plotters is a small chart engine with validation, layout and SVG generation in Rust — compiled to WebAssembly for interactive browser rendering and exposed to Python through the same JSON API."
       primary={{ label: 'Try the live demo', href: '#demo' }}
       secondary={{ label: 'View on GitHub', href: GITHUB_URL, external: true }}
       stats={[
-        { value: '12', label: 'essential chart types' },
-        { value: '2', label: 'assembly hemicycles' },
+        { value: '15', label: 'chart types' },
+        { value: '226', label: 'embedded maps' },
         { value: '0', label: 'server calls' },
       ]}>
       <HeroPreview />
@@ -142,7 +148,7 @@ const HomePage: NextPage = () => (
 
     <Features
       title="A chart engine with the logic in one place."
-      description="The core crate owns the chart model, validation, geometry and SVG output; WebAssembly only exposes that work to JavaScript."
+      description="The core crate owns the chart model, validation, geometry and SVG output; WebAssembly and Python only expose that work to host applications."
       features={FEATURES}
     />
 
@@ -193,7 +199,7 @@ const HomePage: NextPage = () => (
             Built like the rest of the Open family.
           </h2>
           <p className="text-base-content/60 mt-3 text-lg">
-            A reusable Rust core, a wasm-bindgen crate with JSON-string
+            A reusable Rust core, wasm-bindgen and PyO3 crates with JSON-string
             boundaries, and a static Next.js landing page. The generated{' '}
             <code>pkg/</code> directory stays out of git and is rebuilt before
             deployment.

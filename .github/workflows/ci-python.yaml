@@ -1,0 +1,50 @@
+name: CI / Python
+
+permissions:
+  contents: read
+
+'on':
+  push:
+    branches: ['master']
+    paths:
+      - 'crates/plotters-core/**'
+      - 'crates/plotters-python/**'
+      - 'packages/data/**'
+      - '.github/workflows/ci-python.yaml'
+  pull_request:
+    paths:
+      - 'crates/plotters-core/**'
+      - 'crates/plotters-python/**'
+      - 'packages/data/**'
+      - '.github/workflows/ci-python.yaml'
+  workflow_dispatch:
+
+concurrency:
+  group:
+    ci-python-${{ github.workflow }}-${{ github.event.pull_request.number ||
+    github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-data:
+    name: Python - Data Consumer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2.9.3
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: uv sync --frozen --reinstall-package open-plotters --directory packages/data
+      - name: Test Python SDK consumer
+        run: uv run --directory packages/data pytest

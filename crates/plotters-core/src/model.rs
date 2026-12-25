@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 pub const DEFAULT_WIDTH: u32 = 720;
 pub const DEFAULT_HEIGHT: u32 = 420;
 
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum ChartKind {
     Line,
@@ -21,6 +21,17 @@ pub enum ChartKind {
     Map,
     Parliament,
     Congress,
+}
+
+impl<'de> Deserialize<'de> for ChartKind {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = String::deserialize(deserializer)?;
+        Self::parse(&value)
+            .ok_or_else(|| serde::de::Error::custom(format!("unknown chart type '{value}'")))
+    }
 }
 
 impl ChartKind {

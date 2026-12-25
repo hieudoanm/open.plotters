@@ -3,14 +3,15 @@
 `plotters-core` is deliberately small and deterministic. A render call moves
 through four stages:
 
-1. **Parse** — the JSON spec is deserialized into `ChartSpec`.
-2. **Validate** — the kind's payload is checked (non-empty series, matching
-   label counts, positive dimensions). Failures return a `PlotError` with a
-   human-readable message instead of panicking.
+1. **Parse** — `render_json` deserializes the JSON spec into `ChartSpec` with
+   serde. Malformed JSON returns a readable `String` error.
+2. **Validate** — the kind's renderer checks its payload (non-empty series or
+   values, finite numbers, matching heatmap dimensions, known map regions,
+   positive dimensions). Failures are returned, not panicked.
 3. **Layout** — scales, ticks, geometry and color assignment are computed in
-   pure functions. There are no clocks, no randomness and no I/O, so the same
-   spec produces byte-identical SVG on every platform — which makes golden tests
-   and visual diffs practical.
+   pure functions. There are no clocks, no randomness and no render-path I/O, so
+   the same spec produces byte-identical SVG on every platform — which makes
+   golden tests and visual diffs practical.
 4. **Emit** — a single self-contained `<svg>` document is built by string
    concatenation. No external fonts, images, CSS or scripts are referenced; the
    document drops into any HTML page, Markdown file or print pipeline.
@@ -18,18 +19,18 @@ through four stages:
 ## Themes
 
 `theme: "light"` and `theme: "dark"` select from two built-in palettes in
-`theme.rs`. Colors are fixed per theme, so charts remain readable when the host
-page switches its own color scheme — pick the theme that matches the surface the
-SVG will live on.
+`src/svg.rs`. Colors are fixed inside the SVG rather than inherited from the
+host page, so choose the theme that matches the surface the SVG will live on.
 
 ## Where code lives
 
-- `src/model.rs` — `ChartKind`, `ThemeName`, spec types
-- `src/spec.rs` — JSON deserialization and validation entry points
-- `src/scale.rs` — linear/category scales and tick generation
+- `src/model.rs` — `ChartKind`, `ThemeName`, spec and catalog types
+- `src/lib.rs` — public API, kind dispatch and built-in examples
+- `src/render.rs` — shared validation, scales, ticks, axes and legends
 - `src/charts/` — one module per chart family
-- `src/svg.rs` — SVG element helpers shared by all renderers
-- `src/render.rs` — `render` / `render_json` dispatch
+- `src/maps.rs` + `build.rs` — embedded atlas catalog and compressed SVG assets
+- `src/svg.rs` — SVG element helpers, themes and color utilities shared by all
+  renderers
 
-The WASM crate adds no rendering logic — it is a thin `wasm-bindgen` adapter
-that forwards JSON strings to the core and serializes the result back.
+The WASM and Python crates add no rendering logic — they are thin adapters that
+forward JSON strings to the core and serialize the result back.

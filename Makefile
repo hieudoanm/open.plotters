@@ -43,12 +43,12 @@ landing-build:
 landing-check: landing-lint landing-typecheck landing-test landing-build
 
 data-sync:
-	cd $(DATA_DIR) && uv sync
+	cd $(DATA_DIR) && uv sync --frozen --reinstall-package open-plotters
 
 data-test:
 	cd $(DATA_DIR) && uv run pytest
 
-data-check: data-test
+data-check: data-sync data-test
 
 assets:
 	./assets/svg-to-png.sh

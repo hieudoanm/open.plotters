@@ -43,6 +43,41 @@ pub fn color_at(index: usize) -> &'static str {
     PALETTE[index % PALETTE.len()]
 }
 
+pub fn css_color(color: &str) -> Result<String, String> {
+    let trimmed = color.trim();
+    let lowercase = trimmed.to_ascii_lowercase();
+    if trimmed.is_empty()
+        || trimmed.len() > 80
+        || lowercase.contains("url(")
+        || trimmed.chars().any(|character| {
+            matches!(
+                character,
+                '<' | '>' | '{' | '}' | ';' | '"' | '\'' | '\\' | '&'
+            )
+        })
+    {
+        return Err(format!("invalid color '{color}'"));
+    }
+    Ok(trimmed.to_string())
+}
+
+pub fn hex_color(color: &str) -> Result<String, String> {
+    let value = css_color(color)?;
+    if parse_hex(&value).is_some() {
+        Ok(value)
+    } else {
+        Err(format!(
+            "invalid color '{color}'; interpolation colors must be hexadecimal"
+        ))
+    }
+}
+
+pub fn color_or_default(color: Option<&str>, index: usize) -> Result<String, String> {
+    color
+        .map(css_color)
+        .unwrap_or_else(|| Ok(color_at(index).to_string()))
+}
+
 pub fn escape(value: &str) -> String {
     value
         .replace('&', "&amp;")
@@ -282,19 +317,33 @@ pub fn polar(cx: f64, cy: f64, radius: f64, angle_degrees: f64) -> (f64, f64) {
 
 pub fn alpha_color(color: &str, alpha: &str) -> String {
     let value = color.trim();
-    if value.len() == 7 && value.starts_with('#') {
+    let Some(hex) = value.strip_prefix('#') else {
+        return value.to_string();
+    };
+    if parse_hex(value).is_none() {
+        return value.to_string();
+    }
+    if hex.len() == 6 {
         format!("{value}{alpha}")
+    } else if hex.len() == 3 {
+        let expanded: String = hex.chars().flat_map(|digit| [digit, digit]).collect();
+        format!("#{expanded}{alpha}")
     } else {
         value.to_string()
     }
 }
 
 pub fn parse_hex(color: &str) -> Option<(u8, u8, u8)> {
-    let hex = color.trim().trim_start_matches('#');
-    if hex.len() != 6 {
+    let hex = color.trim().strip_prefix('#')?;
+    let expanded = if hex.len() == 3 {
+        hex.chars().flat_map(|digit| [digit, digit]).collect()
+    } else {
+        hex.to_string()
+    };
+    if expanded.len() != 6 {
         return None;
     }
-    let value = u32::from_str_radix(hex, 16).ok()?;
+    let value = u32::from_str_radix(&expanded, 16).ok()?;
     Some(((value >> 16) as u8, (value >> 8) as u8, value as u8))
 }
 

@@ -1,6 +1,6 @@
 use crate::model::ChartSpec;
 use crate::render::{begin, finish, require_values, validate_size};
-use crate::svg::{color_at, coord, fmt_num, polar};
+use crate::svg::{color_or_default, coord, fmt_num, polar};
 
 fn positive_total(spec: &ChartSpec) -> Result<f64, String> {
     let total: f64 = spec.values.iter().map(|value| value.value).sum();
@@ -74,10 +74,7 @@ pub fn circular(spec: &ChartSpec, donut: bool) -> Result<String, String> {
             continue;
         }
         let sweep = value.value / total * 360.0;
-        let color = value
-            .color
-            .clone()
-            .unwrap_or_else(|| color_at(index).to_string());
+        let color = color_or_default(value.color.as_deref(), index)?;
         if positive_count == 1 && sweep >= 359.999 {
             if donut {
                 svg.stroked_circle(
@@ -126,10 +123,7 @@ pub fn circular(spec: &ChartSpec, donut: bool) -> Result<String, String> {
     let start_y = (cy - rows as f64 * 11.0).max(48.0);
     for (index, value) in spec.values.iter().enumerate() {
         let y = start_y + index as f64 * 23.0;
-        let color = value
-            .color
-            .clone()
-            .unwrap_or_else(|| color_at(index).to_string());
+        let color = color_or_default(value.color.as_deref(), index)?;
         svg.circle(legend_x, y - 4.0, 5.0, &color);
         svg.text(
             legend_x + 12.0,

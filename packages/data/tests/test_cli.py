@@ -17,6 +17,13 @@ def test_render_example_produces_svg(tmp_path):
     assert out["width"] > 0 and out["height"] > 0
 
 
+def test_chart_kind_alias_renders_canonical_kind():
+    out = plotters.render(
+        {"type": "doughnut", "values": [{"label": "a", "value": 1}]}
+    )
+    assert out["kind"] == "donut"
+
+
 def test_render_diagnostic_never_raises():
     assert plotters.render_diagnostic({"type": "nope"})["ok"] is False
 

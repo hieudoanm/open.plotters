@@ -21,7 +21,7 @@ const LOGO = `${BASE}/logo.svg`;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'open.plotters — Rust and WebAssembly charts',
+    default: 'open.plotters — Rust chart engine',
     template: '%s — open.plotters',
   },
   description: SITE_DESCRIPTION,
@@ -34,6 +34,9 @@ export const metadata: Metadata = {
     'WebAssembly',
     'parliament chart',
     'congress chart',
+    'choropleth',
+    'hexagon cartogram',
+    'python charts',
   ],
   authors: [{ name: 'hieudoan', url: 'https://github.com/hieudoanm' }],
   category: 'developer tools',
@@ -42,7 +45,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     type: 'website',
     locale: 'en_US',
-    title: 'open.plotters — Rust and WebAssembly charts',
+    title: 'open.plotters — Rust chart engine',
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     images: [
@@ -56,7 +59,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'open.plotters — Rust and WebAssembly charts',
+    title: 'open.plotters — Rust chart engine',
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE_URL],
   },
@@ -104,17 +107,15 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
         name={SITE_NAME}
         logoSrc={LOGO}
         links={[
-          { label: 'Features', href: '/#features' },
-          { label: 'Demo', href: '/#demo' },
+          { label: 'Playground', href: '/playground/' },
           { label: 'Docs', href: '/docs/' },
-          { label: 'Schema', href: '/#schema' },
         ]}
         githubUrl={GITHUB_URL}
       />
       {children}
       <Footer
         name={SITE_NAME}
-        tagline="Rust charts in WebAssembly · MIT licensed"
+        tagline="Rust charts for Rust, Python and WASM · MIT licensed"
         githubUrl={GITHUB_URL}
       />
     </body>

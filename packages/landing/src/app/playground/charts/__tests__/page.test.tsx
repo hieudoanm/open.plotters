@@ -12,9 +12,12 @@ import ChartsPlaygroundPage, { metadata } from '../page';
 describe('ChartsPlaygroundPage', () => {
   it('renders the basic-scope playground', () => {
     render(<ChartsPlaygroundPage />);
-    expect(screen.getByTestId('playground')).toHaveAttribute('data-scope', 'basic');
+    expect(screen.getByTestId('playground')).toHaveAttribute(
+      'data-scope',
+      'basic'
+    );
     expect(
-      screen.getByRole('heading', { name: 'Essential charts.' }),
+      screen.getByRole('heading', { name: 'Essential charts.' })
     ).toBeInTheDocument();
   });
 

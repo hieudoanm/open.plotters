@@ -144,7 +144,11 @@ const ChartGallery: FC = () => {
 
   const selectedInfo = types.find((item) => item.kind === selected);
   const basicPreviews = previews.filter((preview) => preview.info.basic);
-  const assemblyPreviews = previews.filter((preview) => !preview.info.basic);
+  const mapPreviews = previews.filter((preview) => preview.info.kind === 'map');
+  const assemblyPreviews = previews.filter(
+    (preview) =>
+      preview.info.kind === 'parliament' || preview.info.kind === 'congress'
+  );
 
   const applyTheme = (theme: 'light' | 'dark') => {
     try {
@@ -271,6 +275,50 @@ const ChartGallery: FC = () => {
             </button>
           ))}
         </div>
+      </div>
+
+      <div>
+        <div className="mb-8 max-w-2xl">
+          <h3 className="text-base-content m-0 text-2xl font-bold">
+            Geographic maps
+          </h3>
+          <p className="text-base-content/60 mt-2">
+            Outline maps and hexagon cartograms render entirely from the atlas
+            embedded in the Rust core — no geographic data service required.
+          </p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {mapPreviews.map(({ info, output: previewOutput }) => (
+            <button
+              key={info.kind}
+              type="button"
+              className={`card border-base-300 bg-base-100 hover:border-primary/60 border p-4 text-left transition-colors ${
+                selected === info.kind ? 'ring-primary ring-2' : ''
+              }`}
+              onClick={() => selectKind(info.kind)}>
+              {previewOutput && <ChartFigure output={previewOutput} compact />}
+              <div className="mt-4">
+                <h4 className="text-base-content m-0 font-semibold">
+                  {info.title}
+                </h4>
+                <p className="text-base-content/60 mt-1 text-sm">
+                  {info.description}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+        <p className="text-base-content/50 mt-4 text-xs">
+          Map geometry combines original MapSVG exports with maps from{' '}
+          <a
+            href="https://www.amcharts.com/svg-maps/"
+            target="_blank"
+            rel="noreferrer"
+            className="link">
+            amCharts
+          </a>{' '}
+          (CC BY 4.0); required credits are preserved in generated SVG.
+        </p>
       </div>
 
       <div>

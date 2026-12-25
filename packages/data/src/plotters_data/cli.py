@@ -3,7 +3,7 @@
 Commands:
 
     plotters-data types                      # list chart kinds
-    plotters-data example KIND [--json]      # print a kind's built-in spec
+    plotters-data example KIND               # print a kind's built-in spec
     plotters-data render KIND -o out.svg     # render a kind's example to SVG
     plotters-data maps                       # list embedded map codes
 """

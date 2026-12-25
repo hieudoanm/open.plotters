@@ -14,10 +14,10 @@ describe('LegislationPlaygroundPage', () => {
     render(<LegislationPlaygroundPage />);
     expect(screen.getByTestId('playground')).toHaveAttribute(
       'data-scope',
-      'assembly',
+      'assembly'
     );
     expect(
-      screen.getByRole('heading', { name: 'Assembly hemicycles.' }),
+      screen.getByRole('heading', { name: 'Assembly hemicycles.' })
     ).toBeInTheDocument();
   });
 

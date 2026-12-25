@@ -5,18 +5,20 @@ import PlaygroundPage, { metadata } from '../page';
 describe('PlaygroundPage (hub)', () => {
   it('renders links to the three playground sections', () => {
     render(<PlaygroundPage />);
-    expect(screen.getByRole('heading', { name: 'Chart playground.' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Chart playground.' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Charts/ })).toHaveAttribute(
       'href',
-      '/playground/charts',
+      '/playground/charts'
     );
     expect(screen.getByRole('link', { name: /Legislation/ })).toHaveAttribute(
       'href',
-      '/playground/legislation',
+      '/playground/legislation'
     );
     expect(screen.getByRole('link', { name: /Maps/ })).toHaveAttribute(
       'href',
-      '/playground/maps',
+      '/playground/maps'
     );
   });
 

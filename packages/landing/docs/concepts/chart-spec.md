@@ -12,27 +12,39 @@ specs stay forward-compatible as the engine grows.
 | `title`   | string | Chart title rendered above the plot.      |
 | `x_label` | string | X-axis label (XY and categorical charts). |
 | `y_label` | string | Y-axis label.                             |
-| `width`   | number | SVG width in px (default 640).            |
-| `height`  | number | SVG height in px (default 360).           |
+| `width`   | number | SVG width in px (default 720).            |
+| `height`  | number | SVG height in px (default 420).           |
 
 ## Kind-specific payloads
 
-| Kind group | Kinds                                              | Payload fields               |
-| ---------- | -------------------------------------------------- | ---------------------------- |
-| XY         | line, area, scatter, bubble                        | `series`, `labels`           |
-| Category   | bar, column, pie, donut, histogram, boxplot, radar | `values`, `labels`, `series` |
-| Grid       | heatmap                                            | `heatmap`                    |
-| Assembly   | parliament, congress                               | `parties`, `title`           |
+| Kind group   | Kinds                       | Payload fields               |
+| ------------ | --------------------------- | ---------------------------- |
+| XY           | line, area, scatter, bubble | `series[].points`            |
+| Category     | bar, column, pie, donut     | `values[]`                   |
+| Samples      | histogram, boxplot          | `series[].values`            |
+| Multivariate | radar                       | `labels` + `series[].values` |
+| Grid         | heatmap                     | `heatmap`                    |
+| Geographic   | map                         | `map`                        |
+| Assembly     | parliament, congress        | `parties`                    |
 
 See [chart types](../guides/chart-types.md) for the exact shape each kind
 expects — the engine validates required fields and returns a diagnostic
 describing what is missing or inconsistent.
 
+## Colors
+
+`color` fields accept plain CSS color strings such as hex colors, named colors,
+`rgb()` and `hsl()`. Values containing markup, quotes, CSS rule syntax,
+backslashes, entity references or `url()` are rejected so user-controlled specs
+cannot break out of SVG attributes or embedded styles. Heatmap and choropleth
+interpolation endpoints (`min_color`/`max_color`) must be hexadecimal `#rgb` or
+`#rrggbb` colors.
+
 ## Aliases
 
 `ChartKind::parse` accepts common synonyms so specs written for other tools
 still load: `horizontal_bar`, `vertical_bar`, `doughnut`, `box_plot`,
-`heat_map`, `spider` (radar) and `hemicycle` (parliament/congress).
+`heat_map`, `spider` (radar), `choropleth` (map) and `hemicycle` (parliament).
 
 ## Example
 
@@ -48,4 +60,6 @@ still load: `horizontal_bar`, `vertical_bar`, `doughnut`, `box_plot`,
 }
 ```
 
-Render it in the [playground](/playground/) to see the hemicycle layout.
+Render it in the
+[playground](https://hieudoanm.github.io/open.plotters/playground/) to see the
+hemicycle layout.

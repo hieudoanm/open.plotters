@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const wasm = vi.hoisted(() => ({
@@ -58,6 +64,30 @@ describe('ChartGallery', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Parliament and congress')).toBeInTheDocument();
     expect(wasm.ensureWasm).toHaveBeenCalled();
+  });
+
+  it('groups map previews separately from assembly previews', async () => {
+    wasm.chartTypeList.mockReturnValue([
+      ...TYPES,
+      {
+        kind: 'map',
+        title: 'Map',
+        description: 'Geo.',
+        data: 'regions',
+        basic: false,
+      },
+    ]);
+    render(<ChartGallery />);
+    const assemblyHeading = await screen.findByRole('heading', {
+      name: 'Parliament and congress',
+    });
+    const assemblySection = assemblyHeading.parentElement
+      ?.parentElement as HTMLElement;
+    expect(within(assemblySection).queryByText('Map')).not.toBeInTheDocument();
+
+    const mapHeading = screen.getByRole('heading', { name: 'Geographic maps' });
+    const mapSection = mapHeading.parentElement?.parentElement as HTMLElement;
+    expect(within(mapSection).getByText('Map')).toBeInTheDocument();
   });
 
   it('shows a load error when ensureWasm rejects', async () => {

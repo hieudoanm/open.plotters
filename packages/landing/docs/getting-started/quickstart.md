@@ -12,21 +12,21 @@ use plot::render_json;
 let spec = r#"{
   "type": "column",
   "title": "Quarterly revenue",
-  "x_label": "Quarter",
   "y_label": "USD",
-  "series": [
-    { "label": "2025", "values": [12, 18, 15, 21] }
-  ],
-  "labels": ["Q1", "Q2", "Q3", "Q4"]
+  "values": [
+    { "label": "Q1", "value": 12 },
+    { "label": "Q2", "value": 18 },
+    { "label": "Q3", "value": 15 },
+    { "label": "Q4", "value": 21 }
+  ]
 }"#;
 
 let output = render_json(spec)?;
 std::fs::write("chart.svg", output.svg)?;
 ```
 
-`render_json` parses and renders in one call. For diagnostics instead of a hard
-error, use `render` with a `ChartSpec` value, or catch the `PlotError` returned
-for invalid specs.
+`render_json` parses and renders in one call. If you already have a typed
+`ChartSpec`, call `render(&spec)` to receive just the SVG string.
 
 ## JavaScript
 
@@ -43,11 +43,36 @@ if (diagnostic.ok) {
 ```
 
 Prefer `render_diagnostic` in UI code — it returns `{ ok, output, error }`
-instead of throwing, which maps cleanly onto form validation. See the
-[WASM API](../guides/wasm-api.md) guide for the full surface.
+instead of collapsing invalid specs to `null`, which maps cleanly onto form
+validation. See the [WASM API](../guides/wasm-api.md) guide for the full
+surface.
+
+## Python
+
+```python
+import plotters
+
+spec = {
+    "type": "column",
+    "title": "Quarterly revenue",
+    "values": [
+        {"label": "Q1", "value": 12},
+        {"label": "Q2", "value": 18},
+    ],
+}
+
+output = plotters.render(spec)
+with open("chart.svg", "w", encoding="utf-8") as f:
+    f.write(output["svg"])
+```
+
+The Python API accepts ordinary dicts and returns ordinary dicts; the JSON
+encoding boundary is handled inside the `open-plotters` wrapper. See the
+[Python API](../guides/python-api.md) guide.
 
 ## Next steps
 
 - Learn the [chart specification](../concepts/chart-spec.md) fields.
 - Browse every kind in [chart types](../guides/chart-types.md).
-- Prototype interactively in the [playground](/playground/).
+- Prototype interactively in the
+  [playground](https://hieudoanm.github.io/open.plotters/playground/).

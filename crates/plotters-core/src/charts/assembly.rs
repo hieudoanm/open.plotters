@@ -1,6 +1,6 @@
 use crate::model::ChartSpec;
 use crate::render::{begin, finish, validate_size};
-use crate::svg::Theme;
+use crate::svg::{Theme, css_color};
 
 fn row_count(total: usize) -> usize {
     match total {
@@ -31,19 +31,33 @@ fn distribute_rows(total: usize, rows: usize, inner: f64, outer: f64) -> Vec<usi
         .map(|weight| weight / weight_sum * total as f64)
         .collect();
     let mut counts: Vec<usize> = raw.iter().map(|value| value.floor() as usize).collect();
-    let mut remainder = total - counts.iter().sum::<usize>();
     let mut order: Vec<usize> = (0..rows).collect();
     order.sort_by(|a, b| {
         let fa = raw[*a] - raw[*a].floor();
         let fb = raw[*b] - raw[*b].floor();
         fb.total_cmp(&fa)
     });
-    for index in order {
-        if remainder == 0 {
-            break;
+    let assigned = counts.iter().sum::<usize>();
+    if assigned < total {
+        let mut remainder = total - assigned;
+        for index in order.iter().cycle() {
+            if remainder == 0 {
+                break;
+            }
+            counts[*index] += 1;
+            remainder -= 1;
         }
-        counts[index] += 1;
-        remainder -= 1;
+    } else if assigned > total {
+        let mut excess = assigned - total;
+        for index in order.iter().rev().cycle() {
+            if excess == 0 {
+                break;
+            }
+            if counts[*index] > 0 {
+                counts[*index] -= 1;
+                excess -= 1;
+            }
+        }
     }
     counts
 }
@@ -88,17 +102,20 @@ pub fn assembly(spec: &ChartSpec) -> Result<String, String> {
     {
         return Err("every party requires a color".into());
     }
-    let total = spec
-        .parties
-        .iter()
-        .map(|party| party.seats as usize)
-        .sum::<usize>();
-    if total == 0 {
+    for party in &spec.parties {
+        css_color(&party.color)?;
+    }
+    let mut total_u64 = 0u64;
+    for party in &spec.parties {
+        total_u64 += party.seats as u64;
+        if total_u64 > 2000 {
+            return Err("legislative charts support at most 2000 seats".into());
+        }
+    }
+    if total_u64 == 0 {
         return Err("parliament and congress charts require at least one seat".into());
     }
-    if total > 2000 {
-        return Err("legislative charts support at most 2000 seats".into());
-    }
+    let total = total_u64 as usize;
     let (mut svg, theme) = begin(spec);
     let top = if spec.title.is_some() { 48.0 } else { 22.0 };
     let bottom = if spec.show_legend { 54.0 } else { 24.0 };
@@ -167,4 +184,19 @@ pub fn assembly(spec: &ChartSpec) -> Result<String, String> {
     svg.line(cx - outer - 8.0, cy, cx + outer + 8.0, cy, theme.axis, 1.1);
     draw_legend(&mut svg, theme, spec);
     Ok(finish(spec, svg))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{distribute_rows, row_count};
+
+    #[test]
+    fn row_distribution_preserves_every_seat_count() {
+        for total in 1..=2000 {
+            let rows = row_count(total);
+            let counts = distribute_rows(total, rows, 80.0, 180.0);
+            assert_eq!(counts.len(), rows);
+            assert_eq!(counts.iter().sum::<usize>(), total, "total {total}");
+        }
+    }
 }

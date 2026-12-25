@@ -3,8 +3,8 @@
 ## Vision
 
 One small, open-source library that turns a JSON chart specification into a
-self-contained SVG document — usable from Rust natively and from JavaScript
-via WebAssembly.
+self-contained SVG document — usable from Rust natively, Python, and
+JavaScript via WebAssembly.
 
 ## Problem
 
@@ -18,16 +18,19 @@ the output" workflows.
 `plotters-core` (library name `plot`) — a pure Rust crate where:
 
 - a `ChartSpec` JSON describes kind, theme, labels and data
-- `render`/`render_json` dispatch to one of fourteen SVG renderers
+- `render`/`render_json` dispatch to one of fifteen SVG renderers
 - output is a single self-contained `<svg>` document, byte-identical on
   every platform
 
 `plotters-wasm` exposes the same core to JavaScript as `@open.plotters/wasm`.
-`packages/landing` demonstrates it live in the browser playground.
+`plotters-python` exposes it to Python as `open-plotters`. `packages/landing`
+demonstrates it live in the browser playground, while `packages/data` provides
+a small Python data pipeline and executable smoke tests.
 
 ## Non-goals
 
 - No canvas/WebGL rendering — output is SVG only
-- No interactivity inside charts (tooltips, zoom) — compose that in the host
+- No chart interactivity such as tooltips or zoom — compose that in the host
+  (required map-attribution hyperlinks are preserved)
 - No data fetching, no CSV/JSON data loaders
-- No crates.io publishing yet (source-only)
+- No crates.io or PyPI publishing yet (source-only)

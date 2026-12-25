@@ -1,44 +1,50 @@
 # Chart types
 
-Fourteen chart kinds ship with the engine. `chart_types()` (WASM) and
-`ChartKind::all()` (Rust) enumerate them with titles, descriptions and a
-ready-to-render example spec — the playground and gallery are driven by that
-same list, so docs and UI never drift apart.
+Fifteen chart kinds ship with the engine. `chart_types()` enumerates them in
+Rust, WASM and Python with titles, descriptions and payload hints — the
+playground and gallery are driven by that same list, so docs and UI never drift
+apart.
 
 ## XY charts
 
-| Kind      | Payload                                  | Notes                       |
-| --------- | ---------------------------------------- | --------------------------- |
-| `line`    | `series[].points` as `[x, y]` pairs      | Multi-series supported.     |
-| `area`    | same as `line`                           | Filled area under the line. |
-| `scatter` | `series[].points` as `[x, y]` pairs      | One marker per point.       |
-| `bubble`  | `series[].points` as `[x, y, r]` triples | Radius encodes a third var. |
+| Kind      | Payload                       | Notes                                 |
+| --------- | ----------------------------- | ------------------------------------- |
+| `line`    | `series[].points[{x,y}]`      | Multi-series supported.               |
+| `area`    | `series[].points[{x,y}]`      | Filled area under the line.           |
+| `scatter` | `series[].points[{x,y}]`      | One marker per point.                 |
+| `bubble`  | `series[].points[{x,y,size}]` | Marker size encodes a third variable. |
 
 ## Categorical charts
 
-| Kind        | Payload                             | Notes                           |
-| ----------- | ----------------------------------- | ------------------------------- |
-| `bar`       | `labels` + `series[].values`        | Horizontal bars.                |
-| `column`    | `labels` + `series[].values`        | Vertical bars (`vertical_bar`). |
-| `pie`       | `values` + `labels`                 | Single-series proportions.      |
-| `donut`     | `values` + `labels`                 | Pie with a hollow center.       |
-| `histogram` | `values` (raw samples)              | Engine bins the data.           |
-| `boxplot`   | `series[].values` (samples per box) | Quartiles, whiskers, outliers.  |
-| `radar`     | `labels` + `series[].values`        | Spider/web plot (`spider`).     |
+| Kind     | Payload                        | Notes                                  |
+| -------- | ------------------------------ | -------------------------------------- |
+| `bar`    | `values[{label,value,color?}]` | Horizontal bars (`horizontal_bar`).    |
+| `column` | `values[{label,value,color?}]` | Vertical bars (`vertical_bar`).        |
+| `pie`    | `values[{label,value,color?}]` | Single-series proportions.             |
+| `donut`  | `values[{label,value,color?}]` | Pie with a hollow center (`doughnut`). |
+
+## Distribution and multivariate charts
+
+| Kind        | Payload                             | Notes                                       |
+| ----------- | ----------------------------------- | ------------------------------------------- |
+| `histogram` | `series[].values[]` raw samples     | Engine bins the data.                       |
+| `boxplot`   | `series[].values[]` samples per box | Quartiles, whiskers and range (`box_plot`). |
+| `radar`     | `labels` + `series[].values[]`      | One value per label (`spider`).             |
 
 ## Special charts
 
-| Kind         | Payload                                             | Notes                                  |
-| ------------ | --------------------------------------------------- | -------------------------------------- |
-| `heatmap`    | `heatmap.rows` × `heatmap.cols` numeric grid        | Color scale across cells (`heat_map`). |
-| `parliament` | `parties[]` with `party`, `seats`, optional `color` | Hemicycle, one dot per seat.           |
-| `congress`   | same as `parliament`                                | Alternate hemicycle orientation.       |
+| Kind         | Payload                                            | Notes                                        |
+| ------------ | -------------------------------------------------- | -------------------------------------------- |
+| `heatmap`    | `heatmap.columns` + `heatmap.rows[{label,values}]` | Color-scaled matrix (`heat_map`).            |
+| `map`        | `map.code` + `map.regions[{id,value?,color?}]`     | Outline or hexagon cartogram (`choropleth`). |
+| `parliament` | `parties[{party,seats,color,abbreviation?}]`       | Hemicycle, one dot per seat (`hemicycle`).   |
+| `congress`   | `parties[{party,seats,color,abbreviation?}]`       | Congressional hemicycle semantics/example.   |
 
 ## Aliases
 
 `ChartKind::parse` accepts `horizontal_bar`, `vertical_bar`, `doughnut`,
-`box_plot`, `heat_map`, `spider` and `hemicycle` in addition to the canonical
-names above.
+`box_plot`, `heat_map`, `spider`, `choropleth` and `hemicycle` in addition to
+the canonical names above.
 
 ## Picking a kind
 
@@ -47,4 +53,5 @@ names above.
 - Distribution of raw values → `histogram`; spread per group → `boxplot`
 - Two numeric variables → `scatter`; three → `bubble`
 - Matrix of values → `heatmap`; multivariate profile → `radar`
+- Regional numeric or categorical values → `map`
 - Legislative seat allocation → `parliament` / `congress`

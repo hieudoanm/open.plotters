@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 const BASE = '/open.plotters';
 
 const manifest = (): MetadataRoute.Manifest => ({
-  name: `${SITE_NAME} — Rust and WebAssembly charts`,
+  name: `${SITE_NAME} — Rust chart engine`,
   short_name: SITE_NAME,
   description: SITE_DESCRIPTION,
   id: `${BASE}/`,

@@ -13,11 +13,26 @@ pub fn map_catalog() -> &'static [MapCatalogEntry];
 ## WASM (`@open.plotters/wasm`)
 
 ```ts
+init(): Promise<InitOutput>                        // call once first
 render(specJson: string): string | null            // JSON {kind,width,height,svg}
 render_diagnostic(specJson: string): string        // JSON {ok,output|error}
 chart_types(): string                              // JSON ChartTypeInfo[]
-example_chart(kind: string): string | null         // JSON spec object
+example_chart(kind: string): string | null         // JSON spec
 map_catalog(): string                              // JSON MapCatalogEntry[]
 ```
 
-All exports are synchronous; return values are JSON **strings**.
+The callable exports are synchronous; successful return values are JSON
+**strings**.
+
+## Python (`open-plotters`, imported as `plotters`)
+
+```python
+render(spec: dict | str) -> dict
+render_diagnostic(spec: dict | str) -> dict
+chart_types() -> list[dict]
+example_chart(kind: str) -> dict | None
+map_catalog() -> list[dict]
+```
+
+The Python wrapper accepts dicts or JSON strings and converts the native
+JSON-string results back to ordinary Python values.

@@ -12,9 +12,12 @@ import MapsPlaygroundPage, { metadata } from '../page';
 describe('MapsPlaygroundPage', () => {
   it('renders the maps-scope playground', () => {
     render(<MapsPlaygroundPage />);
-    expect(screen.getByTestId('playground')).toHaveAttribute('data-scope', 'maps');
+    expect(screen.getByTestId('playground')).toHaveAttribute(
+      'data-scope',
+      'maps'
+    );
     expect(
-      screen.getByRole('heading', { name: 'Map charts.' }),
+      screen.getByRole('heading', { name: 'Map charts.' })
     ).toBeInTheDocument();
   });
 

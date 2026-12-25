@@ -27,17 +27,42 @@ fn xy_ranges(spec: &ChartSpec) -> Result<(f64, f64, f64, f64), String> {
     Ok((x_min, x_max, y_min, y_max))
 }
 
-fn legend_entries(spec: &ChartSpec) -> Vec<(String, String)> {
+fn validate_xy_points(spec: &ChartSpec, validate_point_sizes: bool) -> Result<(), String> {
+    if spec
+        .series
+        .iter()
+        .flat_map(|series| series.points.iter())
+        .any(|point| !point.x.is_finite() || !point.y.is_finite())
+    {
+        return Err("xy chart points must have finite x and y values".into());
+    }
+    if validate_point_sizes
+        && spec
+            .series
+            .iter()
+            .flat_map(|series| series.points.iter())
+            .filter_map(|point| point.size)
+            .any(|size| !size.is_finite() || size < 0.0)
+    {
+        return Err("bubble point sizes must be finite non-negative numbers".into());
+    }
+    Ok(())
+}
+
+fn legend_entries(spec: &ChartSpec) -> Result<Vec<(String, String)>, String> {
     spec.series
         .iter()
         .enumerate()
-        .map(|(index, series)| (series.name.clone(), series_color(series, index)))
+        .map(|(index, series)| {
+            series_color(series, index).map(|color| (series.name.clone(), color))
+        })
         .collect()
 }
 
 pub fn line(spec: &ChartSpec) -> Result<String, String> {
     validate_size(spec)?;
     require_series(spec, "line")?;
+    validate_xy_points(spec, false)?;
     if spec
         .series
         .iter()
@@ -51,7 +76,7 @@ pub fn line(spec: &ChartSpec) -> Result<String, String> {
     let area = cartesian_area(spec, legend);
     draw_numeric_axes(&mut svg, theme, area, x_min, x_max, y_min, y_max, spec);
     for (index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, index);
+        let color = series_color(series, index)?;
         let mut points = finite_points(series);
         points.sort_by(|a, b| a.x.total_cmp(&b.x));
         let coords: Vec<(f64, f64)> = points
@@ -74,7 +99,7 @@ pub fn line(spec: &ChartSpec) -> Result<String, String> {
             theme,
             spec.width,
             spec.height,
-            &legend_entries(spec),
+            &legend_entries(spec)?,
         );
     }
     Ok(finish(spec, svg))
@@ -83,6 +108,7 @@ pub fn line(spec: &ChartSpec) -> Result<String, String> {
 pub fn area_chart(spec: &ChartSpec) -> Result<String, String> {
     validate_size(spec)?;
     require_series(spec, "area")?;
+    validate_xy_points(spec, false)?;
     if spec
         .series
         .iter()
@@ -104,7 +130,7 @@ pub fn area_chart(spec: &ChartSpec) -> Result<String, String> {
         area.y,
     );
     for (index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, index);
+        let color = series_color(series, index)?;
         let mut points = finite_points(series);
         points.sort_by(|a, b| a.x.total_cmp(&b.x));
         let coords: Vec<(f64, f64)> = points
@@ -135,7 +161,7 @@ pub fn area_chart(spec: &ChartSpec) -> Result<String, String> {
             theme,
             spec.width,
             spec.height,
-            &legend_entries(spec),
+            &legend_entries(spec)?,
         );
     }
     Ok(finish(spec, svg))
@@ -144,6 +170,7 @@ pub fn area_chart(spec: &ChartSpec) -> Result<String, String> {
 pub fn scatter(spec: &ChartSpec) -> Result<String, String> {
     validate_size(spec)?;
     require_series(spec, "scatter")?;
+    validate_xy_points(spec, false)?;
     if spec
         .series
         .iter()
@@ -157,7 +184,7 @@ pub fn scatter(spec: &ChartSpec) -> Result<String, String> {
     let area = cartesian_area(spec, legend);
     draw_numeric_axes(&mut svg, theme, area, x_min, x_max, y_min, y_max, spec);
     for (index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, index);
+        let color = series_color(series, index)?;
         for point in finite_points(series) {
             let x = scale(point.x, x_min, x_max, area.x, area.right());
             let y = scale(point.y, y_min, y_max, area.bottom(), area.y);
@@ -170,7 +197,7 @@ pub fn scatter(spec: &ChartSpec) -> Result<String, String> {
             theme,
             spec.width,
             spec.height,
-            &legend_entries(spec),
+            &legend_entries(spec)?,
         );
     }
     Ok(finish(spec, svg))
@@ -179,6 +206,7 @@ pub fn scatter(spec: &ChartSpec) -> Result<String, String> {
 pub fn bubble(spec: &ChartSpec) -> Result<String, String> {
     validate_size(spec)?;
     require_series(spec, "bubble")?;
+    validate_xy_points(spec, true)?;
     if spec
         .series
         .iter()
@@ -199,7 +227,7 @@ pub fn bubble(spec: &ChartSpec) -> Result<String, String> {
     let area = cartesian_area(spec, legend);
     draw_numeric_axes(&mut svg, theme, area, x_min, x_max, y_min, y_max, spec);
     for (index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, index);
+        let color = series_color(series, index)?;
         for point in finite_points(series) {
             let x = scale(point.x, x_min, x_max, area.x, area.right());
             let y = scale(point.y, y_min, y_max, area.bottom(), area.y);
@@ -226,7 +254,7 @@ pub fn bubble(spec: &ChartSpec) -> Result<String, String> {
             theme,
             spec.width,
             spec.height,
-            &legend_entries(spec),
+            &legend_entries(spec)?,
         );
     }
     Ok(finish(spec, svg))

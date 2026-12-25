@@ -68,7 +68,7 @@ pub fn radar(spec: &ChartSpec) -> Result<String, String> {
         svg.text(lx, ly + 4.0, label, 11.0, theme.muted, anchor);
     }
     for (series_index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, series_index);
+        let color = series_color(series, series_index)?;
         let points: Vec<(f64, f64)> = series
             .values
             .iter()
@@ -102,8 +102,10 @@ pub fn radar(spec: &ChartSpec) -> Result<String, String> {
             .series
             .iter()
             .enumerate()
-            .map(|(index, series)| (series.name.clone(), series_color(series, index)))
-            .collect();
+            .map(|(index, series)| {
+                series_color(series, index).map(|color| (series.name.clone(), color))
+            })
+            .collect::<Result<_, _>>()?;
         draw_legend(&mut svg, theme, spec.width, spec.height, &entries);
     }
     Ok(finish(spec, svg))

@@ -19,8 +19,8 @@ Editable/dev install straight from source:
 pip install -e .        # maturin backend builds the extension in place
 ```
 
-Requires Python 3.15.x and a Rust toolchain. The extension uses the stable ABI
-(`abi3-py311`), so one wheel works across Python 3.11+ patch releases.
+Requires Python 3.11+ and a Rust toolchain. The extension uses the stable ABI
+(`abi3-py311`), so one wheel works across supported CPython versions.
 
 ## Usage
 
@@ -30,8 +30,12 @@ import plotters
 spec = {
     "type": "column",
     "title": "Quarterly revenue",
-    "labels": ["Q1", "Q2", "Q3", "Q4"],
-    "series": [{"label": "2025", "values": [12, 18, 15, 21]}],
+    "values": [
+        {"label": "Q1", "value": 12},
+        {"label": "Q2", "value": 18},
+        {"label": "Q3", "value": 15},
+        {"label": "Q4", "value": 21},
+    ],
 }
 
 output = plotters.render(spec)          # {"kind", "width", "height", "svg"}

@@ -7,7 +7,7 @@ renders SVGs via the `plotters` SDK (`crates/plotters-python`). See
 ## Commands
 
 ```bash
-uv sync                    # installs deps; builds open-plotters via maturin
+uv sync --reinstall-package open-plotters  # rebuild the Rust extension
 uv run plotters-data ...   # CLI: types | example | render | maps
 uv run pytest              # tests
 ```
@@ -15,7 +15,8 @@ uv run pytest              # tests
 ## Conventions
 
 - `open-plotters` comes from `[tool.uv.sources]` → `../../crates/plotters-python`
-  (maturin build). Re-run `uv sync` after Rust changes.
+  (maturin build). Re-run `uv sync --reinstall-package open-plotters` after
+  Rust changes; uv otherwise reuses the cached path-source build.
 - Python >= 3.11; the extension is abi3-py311 (GIL-enabled interpreters only —
   free-threaded builds like Homebrew's python3.15 cannot load it; uv's managed
   interpreters work).
@@ -24,5 +25,5 @@ uv run pytest              # tests
 
 ## Validation
 
-`uv sync` + `uv run pytest` green; `uv run plotters-data render column -o /tmp/c.svg`
+`uv sync --reinstall-package open-plotters` + `uv run pytest` green; `uv run plotters-data render column -o /tmp/c.svg`
 produces an SVG.

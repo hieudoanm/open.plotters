@@ -1,6 +1,6 @@
 use crate::model::ChartSpec;
 use crate::render::{begin, extent, finish, scale, validate_size};
-use crate::svg::{fmt_num, mix_color};
+use crate::svg::{fmt_num, hex_color, mix_color};
 
 pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
     validate_size(spec)?;
@@ -58,12 +58,21 @@ pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
     let low = data
         .min_color
         .as_deref()
-        .unwrap_or(if spec.theme == crate::model::ThemeName::Dark {
-            "#1d2939"
-        } else {
-            "#f2f4f7"
+        .map(hex_color)
+        .transpose()?
+        .unwrap_or_else(|| {
+            if spec.theme == crate::model::ThemeName::Dark {
+                "#1d2939".to_string()
+            } else {
+                "#f2f4f7".to_string()
+            }
         });
-    let high = data.max_color.as_deref().unwrap_or("#2563eb");
+    let high = data
+        .max_color
+        .as_deref()
+        .map(hex_color)
+        .transpose()?
+        .unwrap_or_else(|| "#2563eb".to_string());
     for (row_index, row) in data.rows.iter().enumerate() {
         let y = top + row_index as f64 * cell_h;
         svg.text(
@@ -80,7 +89,7 @@ pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
             } else {
                 scale(*value, min, max, 0.0, 1.0)
             };
-            let fill = mix_color(low, high, normalized);
+            let fill = mix_color(&low, &high, normalized);
             let x = left + column_index as f64 * cell_w;
             svg.rect(x + 1.0, y + 1.0, cell_w - 2.0, cell_h - 2.0, &fill, 3.0);
             if cell_w > 38.0 && cell_h > 22.0 {
@@ -115,7 +124,7 @@ pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
     let gradient_x = spec.width as f64 - gradient_w - 30.0;
     let gradient_y = spec.height as f64 - 16.0;
     for step in 0..20 {
-        let color = mix_color(low, high, step as f64 / 19.0);
+        let color = mix_color(&low, &high, step as f64 / 19.0);
         svg.rect(
             gradient_x + step as f64 * gradient_w / 20.0,
             gradient_y - 7.0,

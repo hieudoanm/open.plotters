@@ -1,4 +1,4 @@
-use plot::{ChartKind, example_chart, map_catalog, render_json};
+use plot::{ChartKind, ChartSpec, example_chart, map_catalog, render, render_json};
 
 #[test]
 fn examples_validate_against_declared_kind() {
@@ -21,7 +21,109 @@ fn examples_validate_against_declared_kind() {
     ] {
         let example = example_chart(kind.as_str()).unwrap();
         assert_eq!(example["type"].as_str().unwrap(), kind.as_str());
+        let output = render_json(&example.to_string()).unwrap();
+        let lowercase = output.svg.to_lowercase();
+        assert!(!lowercase.contains("<script"));
+        assert!(!lowercase.contains("onload="));
+        assert!(!lowercase.contains(":hover"));
+        assert!(!lowercase.contains("transition:"));
     }
+}
+
+#[test]
+fn chart_kind_aliases_are_accepted_in_specs() {
+    let cases = [
+        (
+            r#"{"type":"doughnut","values":[{"label":"a","value":1}]}"#,
+            "donut",
+        ),
+        (
+            r#"{"type":"horizontal_bar","values":[{"label":"a","value":1}]}"#,
+            "bar",
+        ),
+        (
+            r#"{"type":"hemicycle","parties":[{"party":"A","seats":1,"color":"red"}]}"#,
+            "parliament",
+        ),
+    ];
+    for (input, kind) in cases {
+        let output = render_json(input).unwrap();
+        assert_eq!(output.kind, kind);
+    }
+}
+
+#[test]
+fn extreme_finite_numeric_ranges_do_not_emit_non_finite_coordinates() {
+    let input = r#"{
+      "type":"line",
+      "series":[{"name":"a","points":[
+        {"x":-1e308,"y":-1e308},{"x":1e308,"y":1e308}
+      ]}]
+    }"#;
+    let output = render_json(input).unwrap();
+    let lowercase = output.svg.to_ascii_lowercase();
+    assert!(!lowercase.contains("nan"));
+    assert!(!lowercase.contains("inf"));
+}
+
+#[test]
+fn non_finite_numeric_values_are_rejected() {
+    let mut xy: ChartSpec = serde_json::from_value(serde_json::json!({
+        "type":"line",
+        "series":[{"name":"a","points":[{"x":1,"y":2},{"x":2,"y":3}]}]
+    }))
+    .unwrap();
+    xy.series[0].points[0].x = f64::NAN;
+    assert!(render(&xy).unwrap_err().contains("finite"));
+
+    let mut categorical: ChartSpec = serde_json::from_value(serde_json::json!({
+        "type":"column",
+        "values":[{"label":"a","value":2}]
+    }))
+    .unwrap();
+    categorical.values[0].value = f64::INFINITY;
+    assert!(render(&categorical).unwrap_err().contains("finite"));
+
+    let mut distribution: ChartSpec = serde_json::from_value(serde_json::json!({
+        "type":"histogram",
+        "series":[{"name":"a","values":[1,2,3]}]
+    }))
+    .unwrap();
+    distribution.series[0].values[1] = f64::NAN;
+    assert!(render(&distribution).unwrap_err().contains("finite"));
+
+    let mut map: ChartSpec = serde_json::from_value(serde_json::json!({
+        "type":"map",
+        "map":{"code":"world","regions":[{"id":"US","value":1}]}
+    }))
+    .unwrap();
+    map.map.as_mut().unwrap().regions[0].value = Some(f64::INFINITY);
+    assert!(render(&map).unwrap_err().contains("finite"));
+}
+
+#[test]
+fn bubble_sizes_must_be_finite_and_non_negative() {
+    let mut spec: ChartSpec = serde_json::from_value(serde_json::json!({
+        "type":"bubble",
+        "series":[{"name":"a","points":[{"x":1,"y":2,"size":4}]}]
+    }))
+    .unwrap();
+    spec.series[0].points[0].size = Some(-1.0);
+    let error = render(&spec).unwrap_err();
+    assert!(error.contains("non-negative"), "{error}");
+
+    spec.series[0].points[0].size = Some(f64::NAN);
+    assert!(render(&spec).unwrap_err().contains("finite"));
+}
+
+#[test]
+fn short_hex_colors_receive_alpha_in_filled_xy_charts() {
+    let input = r##"{
+      "type":"area",
+      "series":[{"name":"a","color":"#abc","points":[{"x":1,"y":2},{"x":2,"y":3}]}]
+    }"##;
+    let output = render_json(input).unwrap();
+    assert!(output.svg.contains("#aabbcc33"), "{}", output.svg);
 }
 
 #[test]
@@ -38,6 +140,46 @@ fn validation_rejects_bad_heatmap_shape() {
 fn validation_rejects_negative_pie_values() {
     let input = r#"{"type":"pie","values":[{"label":"a","value":2},{"label":"b","value":-1}]}"#;
     assert!(render_json(input).is_err());
+}
+
+#[test]
+fn validation_rejects_unsafe_color_strings() {
+    let inputs = [
+        r#"{"type":"column","values":[{"label":"a","value":2,"color":"red\" onload=\"alert(1)"}]}"#,
+        r#"{"type":"line","series":[{"name":"a","color":"red\" onload=\"alert(1)","points":[{"x":1,"y":2},{"x":2,"y":3}]}]}"#,
+        r#"{"type":"heatmap","heatmap":{"columns":["a"],"rows":[{"label":"x","values":[1]}],"max_color":"url(https://evil.example)"}}"#,
+        r#"{"type":"parliament","parties":[{"party":"A","seats":1,"color":"red;fill:url(x)"}]} "#,
+        r#"{"type":"column","values":[{"label":"a","value":2,"color":"url&#x28https://evil.example"}]}"#,
+    ];
+    for input in inputs {
+        let error = render_json(input).unwrap_err();
+        assert!(error.contains("invalid color"), "{input}: {error}");
+    }
+}
+
+#[test]
+fn interpolation_colors_must_be_hexadecimal() {
+    let inputs = [
+        r#"{"type":"heatmap","heatmap":{"columns":["a"],"rows":[{"label":"x","values":[1]}],"max_color":"red"}}"#,
+        r#"{"type":"map","map":{"code":"world","min_color":"red","regions":[{"id":"US","value":1}]}}"#,
+    ];
+    for input in inputs {
+        let error = render_json(input).unwrap_err();
+        assert!(error.contains("hexadecimal"), "{input}: {error}");
+    }
+}
+
+#[test]
+fn legislative_seat_totals_are_checked_before_counting() {
+    let input = r#"{
+      "type":"parliament",
+      "parties":[
+        {"party":"A","seats":4294967295,"color":"red"},
+        {"party":"B","seats":4294967295,"color":"blue"}
+      ]
+    }"#;
+    let error = render_json(input).unwrap_err();
+    assert!(error.contains("at most 2000 seats"), "{error}");
 }
 
 #[test]
@@ -83,6 +225,25 @@ fn variant_only_usa_map_defaults_to_hexagon() {
     let output = render_json(input).unwrap();
     assert!(output.svg.contains("data-state=\"CA\""));
     assert!(output.svg.contains(".state[data-state=\"CA\"] .tile"));
+    assert!(!output.svg.contains(":hover"));
+    assert!(!output.svg.contains("transition:"));
+}
+
+#[test]
+fn amcharts_credit_is_preserved_in_embedded_maps() {
+    let input = r#"{"type":"map","map":{"code":"ecu","regions":[]}}"#;
+    let output = render_json(input).unwrap();
+    assert!(output.svg.contains("amcharts-credit"));
+    assert!(output.svg.contains("https://www.amcharts.com/svg-maps/"));
+}
+
+#[test]
+fn amcharts_xlink_namespace_is_preserved() {
+    let input = r#"{"type":"map","map":{"code":"ecu","regions":[]}}"#;
+    let output = render_json(input).unwrap();
+    if output.svg.contains("xlink:href") {
+        assert!(output.svg.contains("xmlns:xlink="));
+    }
 }
 
 #[test]
@@ -141,6 +302,8 @@ fn every_embedded_map_asset_renders() {
                 )
             });
             assert!(output.svg.contains("plotters-map-content"));
+            assert!(!output.svg.contains(":hover"));
+            assert!(!output.svg.contains("transition:"));
             count += 1;
         }
     }

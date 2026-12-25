@@ -2,7 +2,7 @@
   "name": "@open.plotters/workspace",
   "version": "0.0.1",
   "private": true,
-  "description": "OpenPlotters — open-source charting library (Rust core + WASM + docs site)",
+  "description": "OpenPlotters — open-source charting library (Rust core + WASM/Python + docs site)",
   "license": "MIT",
   "author": {
     "name": "hieudoanm",
@@ -19,7 +19,7 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "data:sync": "uv sync --directory packages/data",
+    "data:sync": "uv sync --frozen --reinstall-package open-plotters --directory packages/data",
     "data:test": "uv run --directory packages/data pytest",
     "format": "turbo run format",
     "prepare": "husky || true"

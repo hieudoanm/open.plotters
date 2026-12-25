@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getDocPages } from '../docs';
 import { DOC_SECTIONS, sectionLabel } from '../sections';
 
@@ -44,6 +44,31 @@ describe('getDocPages', () => {
     const page = pages.find((p) => p.slug === 'getting-started/quickstart');
     expect(page?.html).toContain('/docs/concepts/chart-spec/');
     expect(page?.html).toContain('/docs/guides/chart-types/');
+  });
+
+  it('decodes entities in TOC text and heading anchors', () => {
+    const page = pages.find((p) => p.slug === 'guides/python-api');
+    const heading = page?.toc.find((item) =>
+      item.text.startsWith('render(spec:')
+    );
+    expect(heading?.text).toBe('render(spec: dict | str) -> dict');
+    expect(heading?.id).not.toContain('gt');
+  });
+
+  it('prefixes root-relative links with the Pages base path in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.resetModules();
+    try {
+      const { getDocPages: getProductionDocPages } = await import('../docs');
+      const unprefixed = getProductionDocPages().flatMap((page) =>
+        (page.html.match(/href="\/(?!open\.plotters\/)[^"]*"/g) ?? []).map(
+          (href) => `${page.slug}: ${href}`
+        )
+      );
+      expect(unprefixed).toEqual([]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('sorts pages by file path', () => {

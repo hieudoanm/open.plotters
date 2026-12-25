@@ -20,6 +20,11 @@ pnpm --filter @open.plotters/wasm build:wasm
 
 # Landing site
 pnpm --filter @open.plotters/landing dev
+
+# Python consumer
+cd packages/data
+uv sync --reinstall-package open-plotters
+uv run pytest
 ```
 
 ## Ground rules
@@ -30,7 +35,8 @@ pnpm --filter @open.plotters/landing dev
 - **Determinism**: `plotters-core` must stay pure — no I/O, clocks or
   randomness in the render path. The same spec renders byte-identical SVG.
 - **WASM contract**: exports return JSON strings; keep the
-  `render`/`render_diagnostic`/`chart_types`/`example_chart` surface stable.
+  `render`/`render_diagnostic`/`chart_types`/`example_chart`/`map_catalog`
+  surface stable. The Python package mirrors the same contract with dicts.
 - **Landing**: `output: "export"` stays; follow the shared molecule
   conventions in `packages/landing/AGENTS.md`.
 - **Commits**: Conventional Commits (`feat:`, `fix:`, `docs:`, …) — enforced
