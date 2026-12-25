@@ -8,10 +8,10 @@ Inter type, dense layouts.
   JSON schema explainer, build-pipeline section and CTA.
 - `/playground/` — hub linking to three focused renderers:
   `/playground/charts/` (the twelve essential kinds),
-  `/playground/legislation/` (parliament/congress) and `/playground/maps/`
-  (geographic charts).
-- Each playground — chart-type buttons, live SVG preview and editable JSON
-  spec; WASM initializes client-side before any export is called.
+  `/playground/legislation/` (hemicycle/opposing benches) and
+  `/playground/maps/` (geographic charts).
+- Each playground — chart-type tabs above a full-width live SVG preview of
+  built-in examples; WASM initializes client-side before any export is called.
 - `/docs/` — sidebar nav, TOC, prev/next, full-text search.
 
 Charts themselves are renderer output, not themed UI — the spec's `theme`

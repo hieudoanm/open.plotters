@@ -33,18 +33,22 @@ apart.
 
 ## Special charts
 
-| Kind         | Payload                                            | Notes                                        |
-| ------------ | -------------------------------------------------- | -------------------------------------------- |
-| `heatmap`    | `heatmap.columns` + `heatmap.rows[{label,values}]` | Color-scaled matrix (`heat_map`).            |
-| `map`        | `map.code` + `map.regions[{id,value?,color?}]`     | Outline or hexagon cartogram (`choropleth`). |
-| `parliament` | `parties[{party,seats,color,abbreviation?}]`       | Hemicycle, one dot per seat (`hemicycle`).   |
-| `congress`   | `parties[{party,seats,color,abbreviation?}]`       | Congressional hemicycle semantics/example.   |
+| Kind               | Payload                                                  | Notes                                                            |
+| ------------------ | -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `heatmap`          | `heatmap.columns` + `heatmap.rows[{label,values}]`       | Color-scaled matrix (`heat_map`).                                |
+| `map`              | `map.code` + `map.regions[{id,value?,color?}]`           | Outline or hexagon cartogram (`choropleth`).                     |
+| `hemicycle`        | `parties[{party,seats,color,abbreviation?}]`             | Semicircular chamber, one dot per seat (`semicircle`).           |
+| `opposing_benches` | `parties[{party,seats,color,abbreviation?,government?}]` | Westminster-style government/opposition benches (`westminster`). |
+
+For `opposing_benches`, parties with `"government": true` are placed on the
+government bench and all others on the opposition bench. When no party declares
+the flag, the largest party is treated as the government side.
 
 ## Aliases
 
 `ChartKind::parse` accepts `horizontal_bar`, `vertical_bar`, `doughnut`,
-`box_plot`, `heat_map`, `spider`, `choropleth` and `hemicycle` in addition to
-the canonical names above.
+`box_plot`, `heat_map`, `spider`, `choropleth`, `semicircle` and `westminster`
+in addition to the canonical names above.
 
 ## Picking a kind
 
@@ -54,4 +58,4 @@ the canonical names above.
 - Two numeric variables → `scatter`; three → `bubble`
 - Matrix of values → `heatmap`; multivariate profile → `radar`
 - Regional numeric or categorical values → `map`
-- Legislative seat allocation → `parliament` / `congress`
+- Legislative seat allocation → `hemicycle` / `opposing_benches`

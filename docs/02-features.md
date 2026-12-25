@@ -7,10 +7,11 @@
 - Distribution: `histogram`, `boxplot`
 - Multivariate/grid: `radar`, `heatmap`
 - Geographic: `map`
-- Assembly: `parliament`, `congress`
+- Assembly: `hemicycle`, `opposing_benches`
 
 Aliases accepted by `ChartKind::parse`: `horizontal_bar`, `vertical_bar`,
-`doughnut`, `box_plot`, `heat_map`, `spider`, `choropleth`, `hemicycle`.
+`doughnut`, `box_plot`, `heat_map`, `spider`, `choropleth`, `semicircle`,
+`westminster`.
 
 ## Spec format
 

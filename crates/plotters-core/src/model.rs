@@ -19,8 +19,8 @@ pub enum ChartKind {
     Heatmap,
     Radar,
     Map,
-    Parliament,
-    Congress,
+    Hemicycle,
+    OpposingBenches,
 }
 
 impl<'de> Deserialize<'de> for ChartKind {
@@ -50,8 +50,8 @@ impl ChartKind {
             Self::Heatmap => "heatmap",
             Self::Radar => "radar",
             Self::Map => "map",
-            Self::Parliament => "parliament",
-            Self::Congress => "congress",
+            Self::Hemicycle => "hemicycle",
+            Self::OpposingBenches => "opposing_benches",
         }
     }
 
@@ -70,8 +70,8 @@ impl ChartKind {
             "heatmap" | "heat_map" => Some(Self::Heatmap),
             "radar" | "spider" => Some(Self::Radar),
             "map" | "choropleth" => Some(Self::Map),
-            "parliament" | "hemicycle" => Some(Self::Parliament),
-            "congress" => Some(Self::Congress),
+            "hemicycle" | "semicircle" => Some(Self::Hemicycle),
+            "opposing_benches" | "opposing-benches" | "westminster" => Some(Self::OpposingBenches),
             _ => None,
         }
     }
@@ -227,6 +227,8 @@ pub struct PartySeats {
     pub abbreviation: Option<String>,
     pub seats: u32,
     pub color: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub government: Option<bool>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -328,16 +330,16 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "map.code + map.regions[{id,value,color}]",
         ),
         (
-            Parliament,
-            "Parliament",
-            "One dot per legislative seat in a hemicycle.",
+            Hemicycle,
+            "Hemicycle",
+            "One dot per legislative seat in a semicircular chamber layout.",
             "parties[{party,seats,color}]",
         ),
         (
-            Congress,
-            "Congress",
-            "Legislative seat apportionment for congressional chambers.",
-            "parties[{party,seats,color}]",
+            OpposingBenches,
+            "Opposing benches",
+            "Government and opposition benches in a Westminster-style chamber.",
+            "parties[{party,seats,color,government?}]",
         ),
     ]
     .into_iter()

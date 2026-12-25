@@ -26,15 +26,30 @@ const TYPES = [
     basic: true,
   },
   {
-    kind: 'parliament',
-    title: 'Parliament',
+    kind: 'hemicycle',
+    title: 'Hemicycle',
     description: 'Seats.',
+    data: 'parties',
+    basic: false,
+  },
+  {
+    kind: 'opposing_benches',
+    title: 'Opposing benches',
+    description: 'Benches.',
     data: 'parties',
     basic: false,
   },
 ];
 
-const EXAMPLE = JSON.stringify({ type: 'line', series: [{ points: [] }] });
+const LINE_EXAMPLE = JSON.stringify({
+  type: 'line',
+  series: [{ points: [] }],
+});
+const HEMICYCLE_EXAMPLE = JSON.stringify({ type: 'hemicycle', parties: [] });
+const BENCHES_EXAMPLE = JSON.stringify({
+  type: 'opposing_benches',
+  parties: [],
+});
 const OK = JSON.stringify({
   ok: true,
   output: {
@@ -49,33 +64,39 @@ describe('Playground', () => {
   beforeEach(() => {
     wasm.init.mockReset().mockResolvedValue(undefined);
     wasm.chart_types.mockReset().mockReturnValue(JSON.stringify(TYPES));
-    wasm.example_chart.mockReset().mockReturnValue(EXAMPLE);
+    wasm.example_chart.mockReset().mockReturnValue(LINE_EXAMPLE);
     wasm.render_diagnostic.mockReset().mockReturnValue(OK);
   });
 
-  it('loads wasm, lists chart types and renders the first basic example', async () => {
+  it('loads wasm, shows chart tabs and renders the first basic example', async () => {
     render(<Playground scope="basic" />);
-    expect(await screen.findByText('Line')).toBeInTheDocument();
-    expect(screen.queryByText('Parliament')).not.toBeInTheDocument();
+    const tab = await screen.findByRole('tab', { name: 'Line' });
+    expect(
+      screen.getByRole('tablist', { name: 'Chart types' })
+    ).toContainElement(tab);
+    expect(tab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('tab', { name: 'Hemicycle' })).toBeNull();
     await waitFor(() =>
-      expect(wasm.render_diagnostic).toHaveBeenCalledWith(
-        JSON.stringify(JSON.parse(EXAMPLE), null, 2)
-      )
+      expect(wasm.render_diagnostic).toHaveBeenCalledWith(LINE_EXAMPLE)
     );
     await waitFor(() => expect(document.querySelector('svg')).not.toBeNull());
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByText(/Chart spec/)).toBeNull();
   });
 
-  it('switches chart kind and updates the spec', async () => {
+  it('switches tabs and renders that kind with built-in mock data', async () => {
     wasm.example_chart.mockImplementation((kind: string) =>
-      kind === 'parliament' ? JSON.stringify({ type: 'parliament' }) : EXAMPLE
+      kind === 'opposing_benches' ? BENCHES_EXAMPLE : HEMICYCLE_EXAMPLE
     );
     render(<Playground scope="assembly" />);
-    const tab = await screen.findByRole('button', { name: 'Parliament' });
-    fireEvent.click(tab);
+    expect(
+      await screen.findByRole('tab', { name: 'Hemicycle' })
+    ).toHaveAttribute('aria-selected', 'true');
+    const benchesTab = screen.getByRole('tab', { name: 'Opposing benches' });
+    fireEvent.click(benchesTab);
+    expect(benchesTab).toHaveAttribute('aria-selected', 'true');
     await waitFor(() =>
-      expect(
-        (screen.getByRole('textbox') as HTMLTextAreaElement).value
-      ).toContain('parliament')
+      expect(wasm.render_diagnostic).toHaveBeenLastCalledWith(BENCHES_EXAMPLE)
     );
   });
 
@@ -84,17 +105,26 @@ describe('Playground', () => {
       JSON.stringify({ ok: false, error: 'bad spec' })
     );
     render(<Playground scope="basic" />);
-    await screen.findByText('Line');
+    await screen.findByRole('tab', { name: 'Line' });
     expect(await screen.findByText('bad spec')).toBeInTheDocument();
   });
 
-  it('shows an error when the spec JSON is invalid for the renderer', async () => {
+  it('shows an error when the renderer throws', async () => {
     wasm.render_diagnostic.mockImplementation(() => {
       throw new Error('wasm exploded');
     });
     render(<Playground scope="basic" />);
-    await screen.findByText('Line');
+    await screen.findByRole('tab', { name: 'Line' });
     expect(await screen.findByText(/wasm exploded/)).toBeInTheDocument();
+  });
+
+  it('shows an error when no built-in example exists', async () => {
+    wasm.example_chart.mockReturnValue(null);
+    render(<Playground scope="basic" />);
+    await screen.findByRole('tab', { name: 'Line' });
+    expect(
+      await screen.findByText('No built-in example exists for line.')
+    ).toBeInTheDocument();
   });
 
   it('reports wasm load failure', async () => {
@@ -105,25 +135,18 @@ describe('Playground', () => {
     expect(await screen.findByText(/no wasm/)).toBeInTheDocument();
   });
 
-  it('re-renders on textarea edit', async () => {
-    render(<Playground scope="basic" />);
-    const area = await screen.findByRole('textbox');
-    await waitFor(() => expect(wasm.render_diagnostic).toHaveBeenCalled());
-    wasm.render_diagnostic.mockClear();
-    fireEvent.change(area, { target: { value: '{"type":"line"}' } });
-    expect(wasm.render_diagnostic).toHaveBeenCalledWith('{"type":"line"}');
-  });
-
   it('assembly scope lists only assembly kinds', async () => {
     render(<Playground scope="assembly" />);
-    expect(await screen.findByText('Parliament')).toBeInTheDocument();
+    expect(await screen.findByText('Hemicycle')).toBeInTheDocument();
+    expect(screen.getByText('Opposing benches')).toBeInTheDocument();
     expect(screen.queryByText('Line')).not.toBeInTheDocument();
   });
 
   it('basic scope hides non-basic kinds', async () => {
     render(<Playground scope="basic" />);
     await screen.findByText('Line');
-    expect(screen.queryByText('Parliament')).not.toBeInTheDocument();
+    expect(screen.queryByText('Hemicycle')).not.toBeInTheDocument();
+    expect(screen.queryByText('Opposing benches')).not.toBeInTheDocument();
   });
 
   it('assembly scope excludes map kinds', async () => {
@@ -140,7 +163,7 @@ describe('Playground', () => {
       ])
     );
     render(<Playground scope="assembly" />);
-    expect(await screen.findByText('Parliament')).toBeInTheDocument();
+    expect(await screen.findByText('Hemicycle')).toBeInTheDocument();
     expect(screen.queryByText('Map')).not.toBeInTheDocument();
   });
 
@@ -164,8 +187,8 @@ describe('Playground', () => {
         },
       ])
     );
-    wasm.example_chart.mockImplementation((k: string) =>
-      k === 'map' ? JSON.stringify({ type: 'map' }) : EXAMPLE
+    wasm.example_chart.mockImplementation((kind: string) =>
+      kind === 'map' ? JSON.stringify({ type: 'map' }) : LINE_EXAMPLE
     );
     render(<Playground scope="maps" />);
     expect(await screen.findByText('Map')).toBeInTheDocument();

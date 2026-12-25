@@ -6,7 +6,14 @@ from plotters_data.cli import main
 
 def test_chart_types_lists_all_kinds():
     kinds = {info["kind"] for info in plotters.chart_types()}
-    assert {"line", "column", "pie", "map", "parliament", "congress"} <= kinds
+    assert {
+        "line",
+        "column",
+        "pie",
+        "map",
+        "hemicycle",
+        "opposing_benches",
+    } <= kinds
 
 
 def test_render_example_produces_svg(tmp_path):

@@ -11,7 +11,8 @@ native Rust crate, Python, or the browser via WebAssembly.
 ## Features
 
 - **Fifteen chart types** — line, area, bar, column, pie, donut, scatter,
-  bubble, histogram, boxplot, heatmap, radar, map, parliament and congress.
+  bubble, histogram, boxplot, heatmap, radar, map, hemicycle and
+  opposing_benches.
 - **One JSON spec** — `type`, `theme`, labels and series in, one
   self-contained `<svg>` document out. No canvas, no DOM required.
 - **Runs anywhere** — pure Rust core compiles to native and

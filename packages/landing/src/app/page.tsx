@@ -35,8 +35,8 @@ const FEATURES: Feature[] = [
   },
   {
     icon: PiBank,
-    title: 'Parliament and congress',
-    body: 'Hemicycle charts allocate one dot per seat and make party strength, coalition size and majority thresholds visible.',
+    title: 'Legislative layouts',
+    body: 'Hemicycle and opposing-bench charts allocate one dot per seat and make party strength, coalition size and majority thresholds visible.',
   },
   {
     icon: PiCpu,
@@ -62,11 +62,11 @@ const FEATURES: Feature[] = [
 
 const SCHEMA_LINES = [
   '{',
-  '  "type": "parliament",',
+  '  "type": "opposing_benches",',
   '  "theme": "dark",',
   '  "title": "UK House of Commons",',
   '  "parties": [',
-  '    { "party": "Labour", "seats": 412, "color": "#ef4444" },',
+  '    { "party": "Labour", "seats": 412, "color": "#ef4444", "government": true },',
   '    { "party": "Conservative", "seats": 121, "color": "#3b82f6" }',
   '  ]',
   '}',
@@ -100,31 +100,74 @@ const HeroPreview: FC = () => (
           viewBox="0 0 260 170"
           className="h-auto w-full max-w-64"
           role="img"
-          aria-label="Stylized parliament chart preview">
+          aria-label="Stylized opposing-bench chart preview">
           <rect width="260" height="170" rx="18" fill="#101828" />
-          {Array.from({ length: 76 }, (_, index) => {
-            const row = Math.floor(index / 19);
-            const column = index % 19;
-            const angle = Math.PI - (column / 18) * Math.PI;
-            const radius = 38 + row * 20;
-            const x = 130 + Math.cos(angle) * radius;
-            const y = 148 - Math.sin(angle) * radius;
-            const color =
-              index < 43 ? '#ef4444' : index < 58 ? '#3b82f6' : '#f59e0b';
-            return <circle key={index} cx={x} cy={y} r="4.5" fill={color} />;
+          <text x="14" y="19" fill="#98a2b3" fontSize="7">
+            government
+          </text>
+          {Array.from({ length: 36 }, (_, index) => {
+            const row = index % 3;
+            const column = Math.floor(index / 3);
+            return (
+              <circle
+                key={`government-${index}`}
+                cx={26 + column * 18}
+                cy={30 + row * 17}
+                r="5"
+                fill="#ef4444"
+              />
+            );
           })}
+          <line
+            x1="18"
+            y1="84"
+            x2="242"
+            y2="84"
+            stroke="#344054"
+            strokeWidth="1"
+          />
           <text
-            x="130"
-            y="145"
+            x="113"
+            y="89"
             textAnchor="middle"
             fill="#f2f4f7"
-            fontSize="20"
+            fontSize="15"
             fontWeight="700">
-            76
+            72
           </text>
-          <text x="130" y="162" textAnchor="middle" fill="#98a2b3" fontSize="9">
+          <text x="132" y="89" fill="#98a2b3" fontSize="7">
             seats
           </text>
+          <rect
+            x="222"
+            y="76"
+            width="22"
+            height="12"
+            rx="3"
+            fill="#1d2939"
+            stroke="#667085"
+          />
+          <text x="233" y="99" textAnchor="middle" fill="#98a2b3" fontSize="7">
+            speaker
+          </text>
+          <text x="14" y="103" fill="#98a2b3" fontSize="7">
+            opposition
+          </text>
+          {Array.from({ length: 36 }, (_, index) => {
+            const row = index % 3;
+            const column = Math.floor(index / 3);
+            const color =
+              column < 5 ? '#3b82f6' : column < 9 ? '#f59e0b' : '#64748b';
+            return (
+              <circle
+                key={`opposition-${index}`}
+                cx={26 + column * 18}
+                cy={112 + row * 17}
+                r="5"
+                fill={color}
+              />
+            );
+          })}
         </svg>
       </div>
     </div>

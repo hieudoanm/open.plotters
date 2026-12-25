@@ -15,7 +15,7 @@ const ChartsPlaygroundPage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="Essential charts."
-          description="Pick a chart type, then edit the JSON spec — every preview is rendered locally by the Rust core compiled to WebAssembly."
+          description="Switch between chart-type tabs to compare built-in examples — every preview is rendered locally by the Rust core compiled to WebAssembly."
         />
       </div>
     </section>

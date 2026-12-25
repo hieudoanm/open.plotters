@@ -25,7 +25,7 @@ describe('HomePage', () => {
       screen.getByRole('heading', { name: 'Ready to render charts locally?' })
     ).toBeInTheDocument();
     expect(screen.getByText('Twelve essential charts')).toBeInTheDocument();
-    expect(screen.getByText('Parliament and congress')).toBeInTheDocument();
+    expect(screen.getByText('Legislative layouts')).toBeInTheDocument();
   });
 
   it('exposes canonical metadata', () => {

@@ -18,9 +18,9 @@ the browser via WebAssembly.
 ## Chart types
 
 Line, area, bar, column, pie, donut, scatter, bubble, histogram, boxplot,
-heatmap, radar, map, parliament and congress — fifteen kinds sharing one JSON
-spec format with light and dark themes. The map kind renders regional values on
-a 226-entry embedded atlas of outline and hexagon maps.
+heatmap, radar, map, hemicycle and opposing_benches — fifteen kinds sharing one
+JSON spec format with light and dark themes. The map kind renders regional
+values on a 226-entry embedded atlas of outline and hexagon maps.
 
 ## Links
 

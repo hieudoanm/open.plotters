@@ -33,7 +33,8 @@ dimensions, outline assets and hexagon variants.
 - `Series` — XY points and/or numeric samples, depending on the chart kind.
 - `CategoryValue` — labelled values for bar, column, pie and donut charts.
 - `MapData` / `MapRegionValue` — map selection, variant and regional fills.
-- `PartySeats` — party name, seat count, color and optional abbreviation.
+- `PartySeats` — party name, seat count, color, optional abbreviation and
+  optional government-bench flag for `opposing_benches`.
 - `ThemeName` — `light` / `dark`.
 - `RenderOutput` — `{ kind, width, height, svg }`.
 

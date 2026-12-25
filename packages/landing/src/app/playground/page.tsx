@@ -6,7 +6,7 @@ import { PiBank, PiChartLineUp, PiMapTrifold } from 'react-icons/pi';
 export const metadata: Metadata = {
   title: 'Playground',
   description:
-    'Render OpenPlotters charts live in your browser — pick a chart family, edit the JSON spec, and see the SVG update instantly via WebAssembly.',
+    'Render OpenPlotters charts live in your browser — pick a chart family, switch chart-type tabs, and compare built-in examples via WebAssembly.',
   alternates: { canonical: '/playground/' },
 };
 
@@ -29,7 +29,7 @@ const SECTIONS: PlaygroundCard[] = [
     href: '/playground/legislation/',
     title: 'Legislation',
     description:
-      'Parliament and congress hemicycles — one dot per seat, party strength and majority thresholds at a glance.',
+      'Hemicycle and opposing-bench legislative charts — one dot per seat, party strength and majority thresholds at a glance.',
     icon: PiBank,
   },
   {
@@ -47,7 +47,7 @@ const PlaygroundPage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="Chart playground."
-          description="Every chart below is rendered in your browser by @open.plotters/wasm — the same Rust core that powers the crate, compiled to WebAssembly. Pick a family, then edit the JSON spec."
+          description="Every chart below is rendered in your browser by @open.plotters/wasm — the same Rust core that powers the crate, compiled to WebAssembly. Pick a family, then switch chart-type tabs."
         />
       </div>
     </section>

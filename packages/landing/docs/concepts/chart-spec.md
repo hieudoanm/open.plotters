@@ -25,7 +25,7 @@ specs stay forward-compatible as the engine grows.
 | Multivariate | radar                       | `labels` + `series[].values` |
 | Grid         | heatmap                     | `heatmap`                    |
 | Geographic   | map                         | `map`                        |
-| Assembly     | parliament, congress        | `parties`                    |
+| Assembly     | hemicycle, opposing_benches | `parties`                    |
 
 See [chart types](../guides/chart-types.md) for the exact shape each kind
 expects — the engine validates required fields and returns a diagnostic
@@ -44,17 +44,18 @@ interpolation endpoints (`min_color`/`max_color`) must be hexadecimal `#rgb` or
 
 `ChartKind::parse` accepts common synonyms so specs written for other tools
 still load: `horizontal_bar`, `vertical_bar`, `doughnut`, `box_plot`,
-`heat_map`, `spider` (radar), `choropleth` (map) and `hemicycle` (parliament).
+`heat_map`, `spider` (radar), `choropleth` (map), `semicircle` (hemicycle) and
+`westminster` (opposing benches).
 
 ## Example
 
 ```json
 {
-  "type": "parliament",
+  "type": "opposing_benches",
   "theme": "dark",
   "title": "UK House of Commons",
   "parties": [
-    { "party": "Labour", "seats": 412, "color": "#ef4444" },
+    { "party": "Labour", "seats": 412, "color": "#ef4444", "government": true },
     { "party": "Conservative", "seats": 121, "color": "#3b82f6" }
   ]
 }
@@ -62,4 +63,4 @@ still load: `horizontal_bar`, `vertical_bar`, `doughnut`, `box_plot`,
 
 Render it in the
 [playground](https://hieudoanm.github.io/open.plotters/playground/) to see the
-hemicycle layout.
+opposing-bench layout.

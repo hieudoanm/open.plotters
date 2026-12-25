@@ -15,7 +15,7 @@ const MapsPlaygroundPage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="Map charts."
-          description="Pick regions by identifier, then color them explicitly or interpolate numeric values across the embedded outline and hexagon map variants."
+          description="Explore built-in regional coloring and numeric interpolation examples across the embedded outline and hexagon map variants."
         />
       </div>
     </section>

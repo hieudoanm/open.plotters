@@ -30,7 +30,7 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Heatmap => charts::heatmap::heatmap(spec),
         ChartKind::Radar => charts::radar::radar(spec),
         ChartKind::Map => charts::map::map(spec),
-        ChartKind::Parliament | ChartKind::Congress => charts::assembly::assembly(spec),
+        ChartKind::Hemicycle | ChartKind::OpposingBenches => charts::assembly::assembly(spec),
     }
 }
 
@@ -174,11 +174,11 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           }
         }"##
         }
-        ChartKind::Parliament => {
+        ChartKind::OpposingBenches => {
             r##"{
-          "type":"parliament","theme":"dark","title":"UK House of Commons",
+          "type":"opposing_benches","theme":"dark","title":"UK House of Commons",
           "parties":[
-            {"party":"Labour","abbreviation":"Lab","seats":412,"color":"#ef4444"},
+            {"party":"Labour","abbreviation":"Lab","seats":412,"color":"#ef4444","government":true},
             {"party":"Conservative","abbreviation":"Con","seats":121,"color":"#3b82f6"},
             {"party":"Liberal Democrats","abbreviation":"LD","seats":72,"color":"#f59e0b"},
             {"party":"Scottish National","abbreviation":"SNP","seats":9,"color":"#eab308"},
@@ -186,9 +186,9 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           ]
         }"##
         }
-        ChartKind::Congress => {
+        ChartKind::Hemicycle => {
             r##"{
-          "type":"congress","theme":"dark","title":"US House of Representatives",
+          "type":"hemicycle","theme":"dark","title":"US House of Representatives",
           "parties":[
             {"party":"Democrat","abbreviation":"D","seats":213,"color":"#3b82f6"},
             {"party":"Independent","abbreviation":"I","seats":2,"color":"#8b5cf6"},
@@ -236,8 +236,8 @@ mod tests {
     }
 
     #[test]
-    fn parliament_examples_have_correct_seat_count() {
-        let example = example_chart("parliament").unwrap();
+    fn opposing_benches_examples_have_correct_seat_count() {
+        let example = example_chart("opposing_benches").unwrap();
         let svg = render_json(&example.to_string()).unwrap().svg;
         let seats = example["parties"]
             .as_array()

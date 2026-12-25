@@ -11,7 +11,7 @@ byte-identical SVG on every platform.
 - Home: https://hieudoanm.github.io/open.plotters/
 - Playground hub: https://hieudoanm.github.io/open.plotters/playground/
 - Charts playground (12 essential kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
-- Legislation playground (parliament + congress): https://hieudoanm.github.io/open.plotters/playground/legislation/
+- Legislation playground (hemicycle + opposing benches): https://hieudoanm.github.io/open.plotters/playground/legislation/
 - Maps playground (outline + hexagon geographic charts): https://hieudoanm.github.io/open.plotters/playground/maps/
 
 ## Documentation
@@ -28,14 +28,14 @@ byte-identical SVG on every platform.
 - Chart specification: https://hieudoanm.github.io/open.plotters/docs/concepts/chart-spec/
   - Common fields (`type`, `theme`, `title`, `x_label`, `y_label`, `width`,
     `height`) plus per-kind payloads; kind aliases like `doughnut`, `spider`,
-    `choropleth`, `hemicycle`.
+    `choropleth`, `semicircle`, `westminster`.
 - Rendering model: https://hieudoanm.github.io/open.plotters/docs/concepts/rendering/
   - Parse → validate → layout → emit; pure functions, no clocks/randomness;
     self-contained SVG with no external runtime resources.
 - Chart types: https://hieudoanm.github.io/open.plotters/docs/guides/chart-types/
   - XY (line, area, scatter, bubble), categorical (bar, column, pie, donut),
     distributions (histogram, boxplot), multivariate radar, heatmap, map and
-    assembly charts (parliament, congress).
+    assembly charts (hemicycle, opposing benches).
 - WASM API: https://hieudoanm.github.io/open.plotters/docs/guides/wasm-api/
   - `init()`, `render`, `render_diagnostic`, `chart_types`, `example_chart`,
     `map_catalog`.

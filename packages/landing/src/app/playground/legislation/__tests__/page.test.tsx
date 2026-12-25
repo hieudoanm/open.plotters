@@ -17,7 +17,7 @@ describe('LegislationPlaygroundPage', () => {
       'assembly'
     );
     expect(
-      screen.getByRole('heading', { name: 'Assembly hemicycles.' })
+      screen.getByRole('heading', { name: 'Legislative chamber layouts.' })
     ).toBeInTheDocument();
   });
 

@@ -31,9 +31,16 @@ const TYPES = [
     basic: true,
   },
   {
-    kind: 'parliament',
-    title: 'Parliament',
+    kind: 'hemicycle',
+    title: 'Hemicycle',
     description: 'Seats.',
+    data: 'parties',
+    basic: false,
+  },
+  {
+    kind: 'opposing_benches',
+    title: 'Opposing benches',
+    description: 'Benches.',
     data: 'parties',
     basic: false,
   },
@@ -62,7 +69,7 @@ describe('ChartGallery', () => {
     expect(
       await screen.findByText('Twelve essential charts')
     ).toBeInTheDocument();
-    expect(screen.getByText('Parliament and congress')).toBeInTheDocument();
+    expect(screen.getByText('Legislative layouts')).toBeInTheDocument();
     expect(wasm.ensureWasm).toHaveBeenCalled();
   });
 
@@ -79,7 +86,7 @@ describe('ChartGallery', () => {
     ]);
     render(<ChartGallery />);
     const assemblyHeading = await screen.findByRole('heading', {
-      name: 'Parliament and congress',
+      name: 'Legislative layouts',
     });
     const assemblySection = assemblyHeading.parentElement
       ?.parentElement as HTMLElement;
@@ -98,10 +105,10 @@ describe('ChartGallery', () => {
 
   it('selects a chart type from the button row', async () => {
     render(<ChartGallery />);
-    const btn = await screen.findByRole('button', { name: 'Parliament' });
+    const btn = await screen.findByRole('button', { name: 'Hemicycle' });
     fireEvent.click(btn);
     await waitFor(() =>
-      expect(wasm.exampleSpec).toHaveBeenCalledWith('parliament')
+      expect(wasm.exampleSpec).toHaveBeenCalledWith('hemicycle')
     );
   });
 

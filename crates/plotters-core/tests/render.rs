@@ -16,8 +16,8 @@ fn examples_validate_against_declared_kind() {
         ChartKind::Heatmap,
         ChartKind::Radar,
         ChartKind::Map,
-        ChartKind::Parliament,
-        ChartKind::Congress,
+        ChartKind::Hemicycle,
+        ChartKind::OpposingBenches,
     ] {
         let example = example_chart(kind.as_str()).unwrap();
         assert_eq!(example["type"].as_str().unwrap(), kind.as_str());
@@ -42,13 +42,30 @@ fn chart_kind_aliases_are_accepted_in_specs() {
             "bar",
         ),
         (
-            r#"{"type":"hemicycle","parties":[{"party":"A","seats":1,"color":"red"}]}"#,
-            "parliament",
+            r#"{"type":"semicircle","parties":[{"party":"A","seats":1,"color":"red"}]}"#,
+            "hemicycle",
+        ),
+        (
+            r#"{"type":"westminster","parties":[{"party":"A","seats":1,"color":"red"}]}"#,
+            "opposing_benches",
         ),
     ];
     for (input, kind) in cases {
         let output = render_json(input).unwrap();
         assert_eq!(output.kind, kind);
+    }
+}
+
+#[test]
+fn removed_assembly_kind_names_are_rejected() {
+    for kind in ["parliament", "congress"] {
+        let input =
+            format!(r#"{{"type":"{kind}","parties":[{{"party":"A","seats":1,"color":"red"}}]}}"#);
+        assert!(
+            render_json(&input)
+                .unwrap_err()
+                .contains("unknown chart type")
+        );
     }
 }
 
@@ -148,7 +165,7 @@ fn validation_rejects_unsafe_color_strings() {
         r#"{"type":"column","values":[{"label":"a","value":2,"color":"red\" onload=\"alert(1)"}]}"#,
         r#"{"type":"line","series":[{"name":"a","color":"red\" onload=\"alert(1)","points":[{"x":1,"y":2},{"x":2,"y":3}]}]}"#,
         r#"{"type":"heatmap","heatmap":{"columns":["a"],"rows":[{"label":"x","values":[1]}],"max_color":"url(https://evil.example)"}}"#,
-        r#"{"type":"parliament","parties":[{"party":"A","seats":1,"color":"red;fill:url(x)"}]} "#,
+        r#"{"type":"opposing_benches","parties":[{"party":"A","seats":1,"color":"red;fill:url(x)"}]} "#,
         r#"{"type":"column","values":[{"label":"a","value":2,"color":"url&#x28https://evil.example"}]}"#,
     ];
     for input in inputs {
@@ -172,7 +189,7 @@ fn interpolation_colors_must_be_hexadecimal() {
 #[test]
 fn legislative_seat_totals_are_checked_before_counting() {
     let input = r#"{
-      "type":"parliament",
+      "type":"opposing_benches",
       "parties":[
         {"party":"A","seats":4294967295,"color":"red"},
         {"party":"B","seats":4294967295,"color":"blue"}
@@ -183,10 +200,44 @@ fn legislative_seat_totals_are_checked_before_counting() {
 }
 
 #[test]
-fn congress_alias_renders_hemicycle() {
-    let example = example_chart("congress").unwrap();
+fn legislative_charts_use_distinct_assembly_layouts() {
+    let benches = render_json(&example_chart("opposing_benches").unwrap().to_string()).unwrap();
+    let hemicycle = render_json(&example_chart("hemicycle").unwrap().to_string()).unwrap();
+
+    assert!(benches.svg.contains("id=\"opposing-benches-layout\""));
+    assert!(!benches.svg.contains("id=\"hemicycle-layout\""));
+    assert!(hemicycle.svg.contains("id=\"hemicycle-layout\""));
+    assert!(!hemicycle.svg.contains("id=\"opposing-benches-layout\""));
+    assert_ne!(benches.svg, hemicycle.svg);
+}
+
+#[test]
+fn hemicycle_renders_majority_threshold() {
+    let example = example_chart("hemicycle").unwrap();
     let output = render_json(&example.to_string()).unwrap();
     assert!(output.svg.contains("majority"));
+}
+
+#[test]
+fn hemicycle_party_order_runs_left_to_right() {
+    let input = r#"{
+      "type":"hemicycle",
+      "parties":[
+        {"party":"Left","seats":8,"color":"red"},
+        {"party":"Right","seats":8,"color":"blue"}
+      ]
+    }"#;
+    let output = render_json(input).unwrap();
+    let layout = output
+        .svg
+        .split("<g id=\"hemicycle-layout\">")
+        .nth(1)
+        .and_then(|rest| rest.split("</g>").next())
+        .unwrap();
+    assert!(
+        layout.find("fill=\"red\"").unwrap() < layout.find("fill=\"blue\"").unwrap(),
+        "{layout}"
+    );
 }
 
 #[test]

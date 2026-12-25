@@ -10,5 +10,5 @@
   in documentation.
 - As a maintainer, I want deterministic output so golden tests catch visual
   regressions.
-- As a visitor, I want the playground so I can try specs without installing
-  anything.
+- As a visitor, I want the playground so I can compare built-in chart examples
+  without installing anything.

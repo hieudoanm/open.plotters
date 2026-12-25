@@ -147,7 +147,8 @@ const ChartGallery: FC = () => {
   const mapPreviews = previews.filter((preview) => preview.info.kind === 'map');
   const assemblyPreviews = previews.filter(
     (preview) =>
-      preview.info.kind === 'parliament' || preview.info.kind === 'congress'
+      preview.info.kind === 'hemicycle' ||
+      preview.info.kind === 'opposing_benches'
   );
 
   const applyTheme = (theme: 'light' | 'dark') => {
@@ -324,11 +325,12 @@ const ChartGallery: FC = () => {
       <div>
         <div className="mb-8 max-w-2xl">
           <h3 className="text-base-content m-0 text-2xl font-bold">
-            Parliament and congress
+            Legislative layouts
           </h3>
           <p className="text-base-content/60 mt-2">
-            Hemicycle layout allocates one dot per seat, preserves party
-            ordering, and makes majority control readable at a glance.
+            Hemicycle and opposing-bench layouts allocate one dot per seat,
+            preserve party grouping, and make majority control readable at a
+            glance.
           </p>
         </div>
         <div className="grid gap-5 lg:grid-cols-2">
