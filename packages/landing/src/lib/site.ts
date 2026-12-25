@@ -1,6 +1,6 @@
-export const SITE_NAME = 'open.plotters';
+export const SITE_NAME = 'OpenPlotters';
 export const SITE_URL = 'https://hieudoanm.github.io/open.plotters/';
 export const GITHUB_URL = 'https://github.com/hieudoanm/open.plotters';
 export const SITE_DESCRIPTION =
-  'open.plotters is a Rust chart engine for WebAssembly and Python — deterministic SVG rendering for fifteen chart types, including maps and assembly hemicycles.';
+  'OpenPlotters is a Rust chart engine for WebAssembly and Python — deterministic SVG rendering for fifteen chart types, including maps and assembly hemicycles.';
 export const OG_IMAGE_URL = `${SITE_URL}og.png`;

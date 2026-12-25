@@ -21,8 +21,8 @@ const LOGO = `${BASE}/logo.svg`;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'open.plotters — Rust chart engine',
-    template: '%s — open.plotters',
+    default: 'OpenPlotters — Rust chart engine',
+    template: '%s — OpenPlotters',
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     type: 'website',
     locale: 'en_US',
-    title: 'open.plotters — Rust chart engine',
+    title: 'OpenPlotters — Rust chart engine',
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     images: [
@@ -53,13 +53,13 @@ export const metadata: Metadata = {
         url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
-        alt: 'open.plotters chart engine',
+        alt: 'OpenPlotters chart engine',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'open.plotters — Rust chart engine',
+    title: 'OpenPlotters — Rust chart engine',
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE_URL],
   },

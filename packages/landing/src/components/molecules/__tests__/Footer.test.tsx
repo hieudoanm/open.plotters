@@ -6,12 +6,12 @@ describe('Footer', () => {
   it('renders copyright, tagline and footer links', () => {
     render(
       <Footer
-        name="open.plotters"
+        name="OpenPlotters"
         tagline="Rust charts in WebAssembly"
         githubUrl="https://github.com/hieudoanm/open.plotters"
       />
     );
-    expect(screen.getByText(/open\.plotters/)).toBeInTheDocument();
+    expect(screen.getByText(/OpenPlotters/)).toBeInTheDocument();
     expect(screen.getByText('Rust charts in WebAssembly')).toBeInTheDocument();
     const github = screen.getByRole('link', { name: /GitHub/ });
     expect(github).toHaveAttribute(

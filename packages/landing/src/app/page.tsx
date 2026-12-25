@@ -135,7 +135,7 @@ const HomePage: NextPage = () => (
   <main>
     <Hero
       title="Charts computed in Rust. Rendered anywhere."
-      description="open.plotters is a small chart engine with validation, layout and SVG generation in Rust — compiled to WebAssembly for interactive browser rendering and exposed to Python through the same JSON API."
+      description="OpenPlotters is a small chart engine with validation, layout and SVG generation in Rust — compiled to WebAssembly for interactive browser rendering and exposed to Python through the same JSON API."
       primary={{ label: 'Try the live demo', href: '#demo' }}
       secondary={{ label: 'View on GitHub', href: GITHUB_URL, external: true }}
       stats={[

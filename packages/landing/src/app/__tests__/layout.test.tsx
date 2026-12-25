@@ -10,7 +10,7 @@ describe('RootLayout', () => {
       </RootLayout>
     );
     expect(screen.getByText('page body')).toBeInTheDocument();
-    expect(screen.getByText('open.plotters')).toBeInTheDocument();
+    expect(screen.getByText('OpenPlotters')).toBeInTheDocument();
     const scripts = document.querySelectorAll('script');
     const init = Array.from(scripts).find((s) =>
       s.textContent?.includes('open-plotters-theme')

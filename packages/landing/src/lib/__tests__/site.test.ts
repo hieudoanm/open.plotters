@@ -9,7 +9,7 @@ import {
 
 describe('site constants', () => {
   it('exposes the canonical site identity', () => {
-    expect(SITE_NAME).toBe('open.plotters');
+    expect(SITE_NAME).toBe('OpenPlotters');
     expect(SITE_URL).toBe('https://hieudoanm.github.io/open.plotters/');
     expect(GITHUB_URL).toBe('https://github.com/hieudoanm/open.plotters');
     expect(SITE_DESCRIPTION).toContain('WebAssembly');

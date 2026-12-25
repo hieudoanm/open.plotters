@@ -15,7 +15,7 @@ const groups: NavGroup[] = [
 const renderNavbar = (overrides = {}) =>
   render(
     <Navbar
-      name="open.plotters"
+      name="OpenPlotters"
       logoSrc="/logo.svg"
       links={[
         { label: 'Features', href: '/#features' },
@@ -30,7 +30,7 @@ const renderNavbar = (overrides = {}) =>
 describe('Navbar', () => {
   it('renders the brand, links and GitHub button', () => {
     const { container } = renderNavbar();
-    expect(screen.getByText('open.plotters')).toBeInTheDocument();
+    expect(screen.getByText('OpenPlotters')).toBeInTheDocument();
     expect(container.querySelector('img')).toHaveAttribute('src', '/logo.svg');
     expect(screen.getAllByText('Features').length).toBeGreaterThan(0);
     expect(screen.getAllByText('GitHub').length).toBeGreaterThan(0);
