@@ -1,6 +1,6 @@
 # plotters-data
 
-Data pipeline for [open.plotters](https://github.com/hieudoanm/open.plotters):
+Data pipeline for [OpenPlotters](https://github.com/hieudoanm/open.plotters):
 builds chart specs and renders SVGs through the `plotters` Python SDK
 (`crates/plotters-python`, a PyO3/maturin binding over `plotters-core`).
 
@@ -12,7 +12,8 @@ uv sync          # initial install; builds crates/plotters-python via maturin
 
 `open-plotters` is consumed as a uv path source pointing at
 `../../crates/plotters-python`, so Rust changes are picked up on the next
-`uv sync --reinstall-package open-plotters` (path-source builds are cached otherwise).
+`uv sync --reinstall-package open-plotters` (path-source builds are cached
+otherwise).
 
 ## CLI
 

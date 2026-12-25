@@ -1,8 +1,9 @@
 # plotters-core
 
-Pure Rust chart engine for [open.plotters](https://github.com/hieudoanm/open.plotters).
-The crate is published internally with library name `plot`: a JSON-compatible
-`ChartSpec` goes in and a deterministic, self-contained SVG document comes out.
+Pure Rust chart engine for
+[OpenPlotters](https://github.com/hieudoanm/open.plotters). The crate is
+published internally with library name `plot`: a JSON-compatible `ChartSpec`
+goes in and a deterministic, self-contained SVG document comes out.
 
 ## API
 
@@ -24,9 +25,9 @@ Useful metadata helpers:
 - SVG is emitted directly as a self-contained document with no external assets.
 - The world atlas under `assets/` is compressed into the crate by `build.rs`.
   The geometry is mirrored from the
-  [open.vectors](https://github.com/hieudoanm/open.vectors) atlas, which combines
-  original MapSVG exports with amCharts maps (CC BY 4.0). Embedded amCharts
-  credits are preserved in rendered output and must not be stripped.
+  [open.vectors](https://github.com/hieudoanm/open.vectors) atlas, which
+  combines original MapSVG exports with amCharts maps (CC BY 4.0). Embedded
+  amCharts credits are preserved in rendered output and must not be stripped.
 
 ## Validation
 

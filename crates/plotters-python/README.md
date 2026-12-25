@@ -1,8 +1,8 @@
 # plotters-python
 
-Python SDK for [open.plotters](https://github.com/hieudoanm/open.plotters) —
-PyO3 bindings over `plotters-core`, packaged with maturin as the `plotters`
-Python package (`plotters._core` extension + a dict-based wrapper in
+Python SDK for [OpenPlotters](https://github.com/hieudoanm/open.plotters) — PyO3
+bindings over `plotters-core`, packaged with maturin as the `plotters` Python
+package (`plotters._core` extension + a dict-based wrapper in
 `python/plotters/`).
 
 ## Build & install
