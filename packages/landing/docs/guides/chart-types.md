@@ -1,9 +1,9 @@
 # Chart types
 
-Twenty-four chart kinds ship with the engine. `chart_types()` enumerates them in
-Rust, WASM and Python with titles, descriptions and payload hints — the
+Twenty-seven chart kinds ship with the engine. `chart_types()` enumerates them
+in Rust, WASM and Python with titles, descriptions and payload hints — the
 playground and gallery are driven by that same list, so docs and UI never drift
-apart. Twenty-one kinds are general statistical charts; `map`, `hemicycle` and
+apart. Twenty-four kinds are general statistical charts; `map`, `hemicycle` and
 `opposing_benches` are specialized geographic and legislative kinds.
 
 ## XY charts
@@ -17,25 +17,29 @@ apart. Twenty-one kinds are general statistical charts; `map`, `hemicycle` and
 
 ## Single-series categorical charts
 
-| Kind     | Payload                        | Notes                                  |
-| -------- | ------------------------------ | -------------------------------------- |
-| `bar`    | `values[{label,value,color?}]` | Horizontal bars (`horizontal_bar`).    |
-| `column` | `values[{label,value,color?}]` | Vertical bars (`vertical_bar`).        |
-| `pie`    | `values[{label,value,color?}]` | Single-series proportions.             |
-| `donut`  | `values[{label,value,color?}]` | Pie with a hollow center (`doughnut`). |
+| Kind         | Payload                        | Notes                                                    |
+| ------------ | ------------------------------ | -------------------------------------------------------- |
+| `bar`        | `values[{label,value,color?}]` | Horizontal bars (`horizontal_bar`).                      |
+| `column`     | `values[{label,value,color?}]` | Vertical bars (`vertical_bar`).                          |
+| `lollipop`   | `values[{label,value,color?}]` | Thin stems with emphasized endpoint markers.             |
+| `pie`        | `values[{label,value,color?}]` | Single-series proportions.                               |
+| `donut`      | `values[{label,value,color?}]` | Pie with a hollow center (`doughnut`).                   |
+| `polar_area` | `values[{label,value,color?}]` | Equal-angle radial sectors; area encodes value (`rose`). |
 
 ## Multi-series categorical charts
 
 These kinds share `labels[]` plus `series[].values[]`; every series must have
-exactly one value per label. Negative values are supported, including in the
-stacked layouts.
+exactly one value per label. Negative values are supported in the grouped and
+stacked bar layouts. `streamgraph` requires non-negative values and at least two
+labels.
 
-| Kind             | Orientation | Arrangement                               |
-| ---------------- | ----------- | ----------------------------------------- |
-| `grouped_column` | vertical    | Series side by side (`clustered_column`). |
-| `stacked_column` | vertical    | Series accumulated into one column.       |
-| `grouped_bar`    | horizontal  | Series side by side (`clustered_bar`).    |
-| `stacked_bar`    | horizontal  | Series accumulated into one bar.          |
+| Kind             | Orientation | Arrangement                                      |
+| ---------------- | ----------- | ------------------------------------------------ |
+| `grouped_column` | vertical    | Series side by side (`clustered_column`).        |
+| `stacked_column` | vertical    | Series accumulated into one column.              |
+| `grouped_bar`    | horizontal  | Series side by side (`clustered_bar`).           |
+| `stacked_bar`    | horizontal  | Series accumulated into one bar.                 |
+| `streamgraph`    | horizontal  | Non-negative series flowing around a centerline. |
 
 ## Distribution charts
 
@@ -98,16 +102,18 @@ the flag, the largest party is treated as the government side.
 ## Aliases
 
 `ChartKind::parse` accepts `horizontal_bar`, `vertical_bar`, `clustered_column`,
-`clustered_bar`, `doughnut`, `box_plot`, `violin_plot`, `heat_map`, `spider`,
-`choropleth`, `semicircle`, `westminster` and `opposing-benches` in addition to
-the canonical names above.
+`clustered_bar`, `doughnut`, `stream_graph`, `stream`, `lollipop_chart`,
+`polar-area`, `rose`, `nightingale`, `box_plot`, `violin_plot`, `heat_map`,
+`spider`, `choropleth`, `semicircle`, `westminster` and `opposing-benches` in
+addition to the canonical names above.
 
 ## Picking a kind
 
 - Trend over an ordered domain → `line` or `area`
-- Compare one series across categories → `column` / `bar`
+- Compare one series across categories → `column` / `bar` / `lollipop`
+- Compare magnitudes radially → `polar_area`
 - Compare several series across shared categories → grouped or stacked
-  column/bar
+  column/bar; emphasize flowing composition over time → `streamgraph`
 - Static part-of-whole proportions → `pie` / `donut` / `treemap`
 - Contribution to a running total → `waterfall`; stage conversion → `funnel`
 - Single completion or health percentage → `gauge`

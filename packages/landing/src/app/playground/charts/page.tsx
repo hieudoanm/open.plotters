@@ -5,7 +5,7 @@ import SectionHead from '@/components/molecules/SectionHead';
 export const metadata: Metadata = {
   title: 'Charts playground',
   description:
-    'Render the 21 statistical OpenPlotters chart types live in your browser — XY, categorical, distribution, matrix, flow and part-to-whole charts.',
+    'Render the 24 statistical OpenPlotters chart types live in your browser — XY, categorical, distribution, matrix, flow and part-to-whole charts.',
   alternates: { canonical: '/playground/charts/' },
 };
 

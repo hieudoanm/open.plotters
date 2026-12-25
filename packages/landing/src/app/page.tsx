@@ -25,8 +25,8 @@ export const metadata: Metadata = {
 const FEATURES: Feature[] = [
   {
     icon: PiChartLineUp,
-    title: 'Twenty-one statistical charts',
-    body: 'Line, area, grouped and stacked bars, pie, donut, scatter, bubble, histogram, boxplot, violin, heatmap, radar, waterfall, funnel, gauge and treemap charts share one consistent JSON model.',
+    title: 'Twenty-four statistical charts',
+    body: 'Line, area, streamgraph, grouped and stacked bars, lollipop, pie, donut, polar area, scatter, bubble, histogram, boxplot, violin, heatmap, radar, waterfall, funnel, gauge and treemap charts share one consistent JSON model.',
   },
   {
     icon: PiMapTrifold,
@@ -74,7 +74,7 @@ const SCHEMA_LINES = [
 
 const BUILD_LINES = [
   '$ cargo test --workspace',
-  'test result: ok. 37 passed; 0 failed',
+  'test result: ok. 38 passed; 0 failed',
   '$ cargo build -p plotters-wasm --release --target wasm32-unknown-unknown',
   '   Finished `release` profile [optimized]',
   '$ wasm-bindgen --target web --out-dir pkg plotters_wasm.wasm',

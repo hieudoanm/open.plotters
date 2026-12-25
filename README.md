@@ -10,16 +10,17 @@ native Rust crate, Python, or the browser via WebAssembly.
 
 ## Features
 
-- **24 chart types** — XY, categorical, grouped/stacked, distribution,
-  matrix, flow, part-to-whole, geographic and legislative charts.
-- **One JSON spec** — `type`, `theme`, labels and series in, one
-  self-contained `<svg>` document out. No canvas, no DOM required.
+- **24 statistical chart types** — XY, categorical, grouped/stacked,
+  distribution, matrix, flow and part-to-whole charts, plus geographic maps and
+  legislative layouts.
+- **One JSON spec** — `type`, `theme`, labels and series in, one self-contained
+  `<svg>` document out. No canvas, no DOM required.
 - **Runs anywhere** — pure Rust core compiles to native and
   `wasm32-unknown-unknown`; output is byte-identical on every platform.
-- **Embedded world atlas** — a 226-entry atlas of outline and hexagon SVG
-  maps is compressed into the core for offline choropleth and region-coloring
-  charts. Country outlines expose first-level province/state/prefecture regions
-  through `map_regions`.
+- **Embedded world atlas** — a 226-entry atlas of outline and hexagon SVG maps
+  is compressed into the core for offline choropleth and region-coloring charts.
+  Country outlines expose first-level province/state/prefecture regions through
+  `map_regions`.
 - **WASM package** — `@open.plotters/wasm` exposes rendering, chart metadata,
   examples, map catalog and country-region discovery to JavaScript.
 - **Python SDK** — `open-plotters` exposes the same dict-based API through
@@ -108,8 +109,8 @@ map-data licensing terms before commercial redistribution.
 
 ## Documentation
 
-- [Docs site](https://hieudoanm.github.io/open.plotters/docs/) —
-  installation, quickstart, chart spec, rendering model, chart types, WASM,
-  Rust and Python API references.
+- [Docs site](https://hieudoanm.github.io/open.plotters/docs/) — installation,
+  quickstart, chart spec, rendering model, chart types, WASM, Rust and Python
+  API references.
 - `docs/` — numbered product/engineering specification.
 - Per-package conventions live in each package's `AGENTS.md`.

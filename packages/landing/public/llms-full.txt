@@ -10,7 +10,7 @@ byte-identical SVG on every platform.
 
 - Home: https://hieudoanm.github.io/open.plotters/
 - Playground hub: https://hieudoanm.github.io/open.plotters/playground/
-- Charts playground (21 statistical kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
+- Charts playground (24 statistical kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
 - Legislation playground (hemicycle + opposing benches): https://hieudoanm.github.io/open.plotters/playground/legislation/
 - Maps playground (outline subdivisions + hexagon cartograms): https://hieudoanm.github.io/open.plotters/playground/maps/
 
@@ -28,18 +28,18 @@ byte-identical SVG on every platform.
   - Minimal `column` chart spec in Rust, JavaScript and Python.
 - Chart specification: https://hieudoanm.github.io/open.plotters/docs/concepts/chart-spec/
   - Common fields (`type`, `theme`, `title`, `x_label`, `y_label`, `width`,
-    `height`) plus per-kind payloads; kind aliases like `doughnut`, `spider`,
-    `choropleth`, `semicircle`, `westminster`.
+    `height`) plus per-kind payloads; kind aliases like `doughnut`,
+    `stream_graph`, `rose`, `spider`, `choropleth`, `semicircle`, `westminster`.
 - Rendering model: https://hieudoanm.github.io/open.plotters/docs/concepts/rendering/
   - Parse → validate → layout → emit; pure functions, no clocks/randomness;
     self-contained SVG with no external runtime resources.
 - Chart types: https://hieudoanm.github.io/open.plotters/docs/guides/chart-types/
-  - XY (line, area, scatter, bubble), categorical (bar, column, pie, donut),
-    grouped/stacked categories (grouped_column, stacked_column, grouped_bar,
-    stacked_bar), distributions (histogram, boxplot, violin), matrix and
-    multivariate charts (heatmap, radar), flow and part-to-whole charts
-    (waterfall, funnel, gauge, treemap), map and assembly charts (hemicycle,
-    opposing benches).
+  - XY (line, area, scatter, bubble), categorical (bar, column, lollipop, pie,
+    donut, polar area), grouped/stacked categories (grouped_column,
+    stacked_column, grouped_bar, stacked_bar, streamgraph), distributions
+    (histogram, boxplot, violin), matrix and multivariate charts (heatmap,
+    radar), flow and part-to-whole charts (waterfall, funnel, gauge, treemap),
+    map and assembly charts (hemicycle, opposing benches).
   - `map_regions` exposes exact province/state/prefecture/cartogram region
     ids; `example_map` builds deterministic mock map specs from them.
 - WASM API: https://hieudoanm.github.io/open.plotters/docs/guides/wasm-api/

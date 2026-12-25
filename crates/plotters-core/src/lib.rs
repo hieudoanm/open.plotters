@@ -22,14 +22,17 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
     match spec.kind {
         ChartKind::Line => charts::xy::line(spec),
         ChartKind::Area => charts::xy::area_chart(spec),
+        ChartKind::Streamgraph => charts::streamgraph::streamgraph(spec),
         ChartKind::Bar => charts::categorical::bar(spec),
         ChartKind::Column => charts::categorical::column(spec),
+        ChartKind::Lollipop => charts::lollipop::lollipop(spec),
         ChartKind::GroupedColumn => charts::matrix::grouped_column(spec),
         ChartKind::StackedColumn => charts::matrix::stacked_column(spec),
         ChartKind::GroupedBar => charts::matrix::grouped_bar(spec),
         ChartKind::StackedBar => charts::matrix::stacked_bar(spec),
         ChartKind::Pie => charts::circular::circular(spec, false),
         ChartKind::Donut => charts::circular::circular(spec, true),
+        ChartKind::PolarArea => charts::polar_area::polar_area(spec),
         ChartKind::Scatter => charts::xy::scatter(spec),
         ChartKind::Bubble => charts::xy::bubble(spec),
         ChartKind::Histogram => charts::distribution::histogram(spec),
@@ -131,6 +134,18 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           "series":[{"name":"Revenue","color":"#34d399","points":[{"x":1,"y":18},{"x":2,"y":24},{"x":3,"y":21},{"x":4,"y":34},{"x":5,"y":42},{"x":6,"y":55},{"x":7,"y":49}]}]
         }"##
         }
+        ChartKind::Streamgraph => {
+            r##"{
+          "type":"streamgraph","theme":"dark","title":"Content consumption by format","x_label":"Month",
+          "labels":["Jan","Feb","Mar","Apr","May","Jun"],
+          "series":[
+            {"name":"Video","color":"#22d3ee","values":[22,28,35,44,52,58]},
+            {"name":"Audio","color":"#a78bfa","values":[16,19,25,29,34,39]},
+            {"name":"Articles","color":"#f472b6","values":[28,25,23,20,18,16]},
+            {"name":"Live","color":"#fbbf24","values":[4,7,11,15,20,26]}
+          ]
+        }"##
+        }
         ChartKind::Bar => {
             r##"{
           "type":"bar","theme":"dark","title":"Traffic by channel","x_label":"Visits",
@@ -146,6 +161,16 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           "values":[
             {"label":"Q1","value":42,"color":"#22d3ee"},{"label":"Q2","value":58,"color":"#a78bfa"},
             {"label":"Q3","value":49,"color":"#f472b6"},{"label":"Q4","value":74,"color":"#34d399"}
+          ]
+        }"##
+        }
+        ChartKind::Lollipop => {
+            r##"{
+          "type":"lollipop","theme":"dark","title":"Feature adoption","y_label":"Adoption (%)",
+          "values":[
+            {"label":"Analytics","value":68,"color":"#22d3ee"},{"label":"Automation","value":54,"color":"#a78bfa"},
+            {"label":"Integrations","value":76,"color":"#f472b6"},{"label":"Mobile","value":43,"color":"#fbbf24"},
+            {"label":"Reporting","value":61,"color":"#34d399"},{"label":"Security","value":82,"color":"#fb7185"}
           ]
         }"##
         }
@@ -208,6 +233,16 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           "values":[
             {"label":"Documents","value":128,"color":"#22d3ee"},{"label":"Media","value":342,"color":"#a78bfa"},
             {"label":"Applications","value":214,"color":"#f472b6"},{"label":"Backups","value":96,"color":"#fbbf24"},{"label":"Free","value":220,"color":"#475569"}
+          ]
+        }"##
+        }
+        ChartKind::PolarArea => {
+            r##"{
+          "type":"polar_area","theme":"dark","title":"Impact by initiative",
+          "values":[
+            {"label":"Research","value":42,"color":"#22d3ee"},{"label":"Design","value":68,"color":"#a78bfa"},
+            {"label":"Engineering","value":86,"color":"#f472b6"},{"label":"Marketing","value":57,"color":"#fbbf24"},
+            {"label":"Support","value":35,"color":"#34d399"}
           ]
         }"##
         }
@@ -359,9 +394,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn twenty_one_general_chart_types_are_registered() {
+    fn twenty_four_general_chart_types_are_registered() {
         let basic = chart_types().into_iter().filter(|item| item.basic).count();
-        assert_eq!(basic, 21);
+        assert_eq!(basic, 24);
     }
 
     #[test]

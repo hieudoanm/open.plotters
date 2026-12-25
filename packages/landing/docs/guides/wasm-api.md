@@ -32,9 +32,9 @@ Same render, but always returns diagnostic JSON: `{ ok: true, output }` or
 
 ### `chart_types(): string`
 
-JSON array of `{ kind, title, description, data, basic }` for all 24 chart
-types. `data` is a short payload-shape hint; `basic: false` marks map and
-assembly charts.
+JSON array of `{ kind, title, description, data, basic }` for all 27 chart
+types. `data` is a short payload-shape hint; `basic` is true for the 24 general
+statistical kinds and false for map and assembly charts.
 
 ### `example_chart(kind: string): string | null`
 

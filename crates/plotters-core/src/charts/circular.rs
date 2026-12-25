@@ -13,7 +13,7 @@ fn positive_total(spec: &ChartSpec) -> Result<f64, String> {
     Ok(total)
 }
 
-fn slice_path(cx: f64, cy: f64, outer: f64, inner: f64, start: f64, end: f64) -> String {
+pub(crate) fn slice_path(cx: f64, cy: f64, outer: f64, inner: f64, start: f64, end: f64) -> String {
     let large = if end - start > 180.0 { 1 } else { 0 };
     let (x1, y1) = polar(cx, cy, outer, start);
     let (x2, y2) = polar(cx, cy, outer, end);

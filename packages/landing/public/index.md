@@ -17,11 +17,13 @@ the browser via WebAssembly.
 
 ## Chart types
 
-Twenty-four kinds share one JSON spec format with light and dark themes:
+Twenty-four statistical kinds plus geographic and legislative charts share one
+JSON spec format with light and dark themes:
 
 - XY: line, area, scatter, bubble
-- Categorical: bar, column, pie, donut
-- Grouped and stacked: grouped_column, stacked_column, grouped_bar, stacked_bar
+- Categorical: bar, column, lollipop, pie, donut, polar_area
+- Grouped and stacked: grouped_column, stacked_column, grouped_bar, stacked_bar,
+  streamgraph
 - Distributions: histogram, boxplot, violin
 - Matrix and multivariate: heatmap, radar
 - Flow and part-to-whole: waterfall, funnel, gauge, treemap

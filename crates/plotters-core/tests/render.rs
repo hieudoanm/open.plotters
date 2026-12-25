@@ -5,8 +5,8 @@ use plot::{
 
 #[test]
 fn examples_validate_against_declared_kind() {
-    assert_eq!(chart_types().len(), 24);
-    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 21);
+    assert_eq!(chart_types().len(), 27);
+    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 24);
     for item in chart_types() {
         let example = example_chart(&item.kind).unwrap();
         assert_eq!(example["type"].as_str().unwrap(), item.kind);
@@ -37,6 +37,18 @@ fn chart_kind_aliases_are_accepted_in_specs() {
         (
             r#"{"type":"westminster","parties":[{"party":"A","seats":1,"color":"red"}]}"#,
             "opposing_benches",
+        ),
+        (
+            r#"{"type":"stream_graph","labels":["a","b"],"series":[{"name":"s","values":[1,2]}]}"#,
+            "streamgraph",
+        ),
+        (
+            r#"{"type":"lollipop_chart","values":[{"label":"a","value":1}]}"#,
+            "lollipop",
+        ),
+        (
+            r#"{"type":"rose","values":[{"label":"a","value":1}]}"#,
+            "polar_area",
         ),
     ];
     for (input, kind) in cases {
@@ -271,11 +283,54 @@ fn added_chart_validation_is_explicit() {
             "identical",
         ),
         (r#"{"type":"waterfall","values":[]}"#, "values[]"),
+        (
+            r#"{"type":"streamgraph","labels":["a","b"],"series":[{"name":"s","values":[1,-2]}]}"#,
+            "negative",
+        ),
+        (
+            r#"{"type":"streamgraph","labels":["a","b"],"series":[{"name":"s","values":[1]}]}"#,
+            "match labels[] length",
+        ),
+        (
+            r#"{"type":"polar_area","values":[{"label":"a","value":2},{"label":"b","value":-1}]}"#,
+            "negative",
+        ),
+        (r#"{"type":"lollipop","values":[]}"#, "values[]"),
     ];
     for (input, expected) in cases {
         let error = render_json(input).unwrap_err();
         assert!(error.contains(expected), "{input}: {error}");
     }
+}
+
+#[test]
+fn added_chart_types_render_distinct_marks() {
+    let streamgraph = render_json(&example_chart("streamgraph").unwrap().to_string()).unwrap();
+    assert!(streamgraph.svg.contains(" C "), "{}", streamgraph.svg);
+    assert!(streamgraph.svg.contains("stroke-dasharray"));
+    for path in streamgraph.svg.split("<path").skip(1) {
+        let coordinates = path
+            .split('"')
+            .nth(1)
+            .unwrap()
+            .split_whitespace()
+            .filter_map(|token| token.parse::<f64>().ok())
+            .collect::<Vec<_>>();
+        for y in coordinates.iter().skip(1).step_by(2) {
+            assert!(
+                (50.0..=352.0).contains(y),
+                "streamgraph y coordinate {y} escaped the plot area"
+            );
+        }
+    }
+
+    let polar_area = render_json(&example_chart("polar_area").unwrap().to_string()).unwrap();
+    assert!(polar_area.svg.contains("<path"), "{}", polar_area.svg);
+    assert!(polar_area.svg.contains("max</text>"), "{}", polar_area.svg);
+
+    let lollipop = render_json(&example_chart("lollipop").unwrap().to_string()).unwrap();
+    assert!(lollipop.svg.contains("<line"), "{}", lollipop.svg);
+    assert!(lollipop.svg.contains("<circle"), "{}", lollipop.svg);
 }
 
 #[test]

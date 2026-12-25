@@ -8,14 +8,17 @@ pub const DEFAULT_HEIGHT: u32 = 420;
 pub enum ChartKind {
     Line,
     Area,
+    Streamgraph,
     Bar,
     Column,
+    Lollipop,
     GroupedColumn,
     StackedColumn,
     GroupedBar,
     StackedBar,
     Pie,
     Donut,
+    PolarArea,
     Scatter,
     Bubble,
     Histogram,
@@ -48,14 +51,17 @@ impl ChartKind {
         match self {
             Self::Line => "line",
             Self::Area => "area",
+            Self::Streamgraph => "streamgraph",
             Self::Bar => "bar",
             Self::Column => "column",
+            Self::Lollipop => "lollipop",
             Self::GroupedColumn => "grouped_column",
             Self::StackedColumn => "stacked_column",
             Self::GroupedBar => "grouped_bar",
             Self::StackedBar => "stacked_bar",
             Self::Pie => "pie",
             Self::Donut => "donut",
+            Self::PolarArea => "polar_area",
             Self::Scatter => "scatter",
             Self::Bubble => "bubble",
             Self::Histogram => "histogram",
@@ -77,14 +83,17 @@ impl ChartKind {
         match value.trim().to_ascii_lowercase().as_str() {
             "line" => Some(Self::Line),
             "area" => Some(Self::Area),
+            "streamgraph" | "stream_graph" | "stream" => Some(Self::Streamgraph),
             "bar" | "horizontal_bar" => Some(Self::Bar),
             "column" | "vertical_bar" => Some(Self::Column),
+            "lollipop" | "lollipop_chart" => Some(Self::Lollipop),
             "grouped_column" | "clustered_column" => Some(Self::GroupedColumn),
             "stacked_column" => Some(Self::StackedColumn),
             "grouped_bar" | "clustered_bar" => Some(Self::GroupedBar),
             "stacked_bar" => Some(Self::StackedBar),
             "pie" => Some(Self::Pie),
             "donut" | "doughnut" => Some(Self::Donut),
+            "polar_area" | "polar-area" | "rose" | "nightingale" => Some(Self::PolarArea),
             "scatter" => Some(Self::Scatter),
             "bubble" => Some(Self::Bubble),
             "histogram" => Some(Self::Histogram),
@@ -108,14 +117,17 @@ impl ChartKind {
             self,
             Self::Line
                 | Self::Area
+                | Self::Streamgraph
                 | Self::Bar
                 | Self::Column
+                | Self::Lollipop
                 | Self::GroupedColumn
                 | Self::StackedColumn
                 | Self::GroupedBar
                 | Self::StackedBar
                 | Self::Pie
                 | Self::Donut
+                | Self::PolarArea
                 | Self::Scatter
                 | Self::Bubble
                 | Self::Histogram
@@ -300,6 +312,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "series[].points[{x,y}]",
         ),
         (
+            Streamgraph,
+            "Streamgraph",
+            "Stacked ordered series as a flowing, centrally balanced stream.",
+            "labels + series[].values[]",
+        ),
+        (
             Bar,
             "Bar",
             "Horizontal categorical comparison.",
@@ -309,6 +327,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             Column,
             "Column",
             "Vertical categorical comparison.",
+            "values[{label,value}]",
+        ),
+        (
+            Lollipop,
+            "Lollipop",
+            "Categorical comparison with thin stems and emphasized endpoint markers.",
             "values[{label,value}]",
         ),
         (
@@ -345,6 +369,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             Donut,
             "Donut",
             "Part-to-whole proportions with a center total.",
+            "values[{label,value}]",
+        ),
+        (
+            PolarArea,
+            "Polar area",
+            "Categorical magnitudes as equal-angle radial sectors.",
             "values[{label,value}]",
         ),
         (

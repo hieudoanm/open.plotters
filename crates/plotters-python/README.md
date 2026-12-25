@@ -48,7 +48,7 @@ if d["ok"]:
 else:
     print(d["error"])
 
-plotters.chart_types()                  # metadata for all 24 kinds
+plotters.chart_types()                  # metadata for all 27 kinds
 plotters.example_chart("line")          # built-in example spec or None
 plotters.map_catalog()                  # embedded SVG map metadata
 plotters.map_regions("can")             # province/state ids and labels or None
@@ -62,6 +62,7 @@ parsed into Python dicts by the wrapper.
 
 - `src/lib.rs` — `plotters._core`: PyO3 functions, JSON-string FFI boundary.
 - `python/plotters/__init__.py` — `render`/`render_diagnostic`/`chart_types`/
-  `example_chart`/`map_catalog`/`map_regions`/`example_map`: dict-based Python API.
+  `example_chart`/`map_catalog`/`map_regions`/`example_map`: dict-based Python
+  API.
 - The `extension-module` cargo feature is enabled only for maturin builds so
   `cargo build/test --workspace` still links libpython for tests.
