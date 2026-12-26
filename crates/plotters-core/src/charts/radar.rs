@@ -51,12 +51,12 @@ pub fn radar(spec: &ChartSpec) -> Result<String, String> {
             .collect();
         let mut path = polyline_path(&points);
         path.push_str(" Z");
-        svg.path(&path, "none", Some((theme.grid, 1.0)));
+        svg.path(&path, "none", Some((&theme.grid, 1.0)));
     }
     for (index, label) in spec.labels.iter().enumerate() {
         let angle = angle_at(index);
         let (x2, y2) = polar(cx, cy, radius, angle);
-        svg.line(cx, cy, x2, y2, theme.grid, 1.0);
+        svg.line(cx, cy, x2, y2, &theme.grid, 1.0);
         let (lx, ly) = polar(cx, cy, radius + 18.0, angle);
         let anchor = if lx < cx - 4.0 {
             "end"
@@ -65,10 +65,10 @@ pub fn radar(spec: &ChartSpec) -> Result<String, String> {
         } else {
             "middle"
         };
-        svg.text(lx, ly + 4.0, label, 11.0, theme.muted, anchor);
+        svg.text(lx, ly + 4.0, label, 11.0, &theme.muted, anchor);
     }
     for (series_index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, series_index)?;
+        let color = series_color(series, series_index, &spec.palette)?;
         let points: Vec<(f64, f64)> = series
             .values
             .iter()
@@ -94,7 +94,7 @@ pub fn radar(spec: &ChartSpec) -> Result<String, String> {
         cy + radius + 30.0,
         &format!("max {}", fmt_num(max)),
         10.5,
-        theme.muted,
+        &theme.muted,
         "middle",
     );
     if legend {
@@ -103,10 +103,10 @@ pub fn radar(spec: &ChartSpec) -> Result<String, String> {
             .iter()
             .enumerate()
             .map(|(index, series)| {
-                series_color(series, index).map(|color| (series.name.clone(), color))
+                series_color(series, index, &spec.palette).map(|color| (series.name.clone(), color))
             })
             .collect::<Result<_, _>>()?;
-        draw_legend(&mut svg, theme, spec.width, spec.height, &entries);
+        draw_legend(&mut svg, &theme, spec.width, spec.height, &entries);
     }
     Ok(finish(spec, svg))
 }

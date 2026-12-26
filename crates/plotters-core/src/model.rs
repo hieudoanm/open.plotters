@@ -151,6 +151,22 @@ pub enum ThemeName {
     Dark,
 }
 
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct ThemeColors {
+    #[serde(default)]
+    pub background: Option<String>,
+    #[serde(default)]
+    pub foreground: Option<String>,
+    #[serde(default)]
+    pub muted: Option<String>,
+    #[serde(default)]
+    pub grid: Option<String>,
+    #[serde(default)]
+    pub axis: Option<String>,
+    #[serde(default)]
+    pub panel: Option<String>,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct ChartSpec {
     #[serde(rename = "type")]
@@ -161,6 +177,10 @@ pub struct ChartSpec {
     pub height: u32,
     #[serde(default)]
     pub theme: ThemeName,
+    #[serde(default)]
+    pub palette: Vec<String>,
+    #[serde(default)]
+    pub colors: Option<ThemeColors>,
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]

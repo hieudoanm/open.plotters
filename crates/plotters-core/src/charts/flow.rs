@@ -28,13 +28,13 @@ pub fn waterfall(spec: &ChartSpec) -> Result<String, String> {
     let area = cartesian_area(spec, spec.show_legend);
     for tick in ticks(min, max, 5) {
         let y = scale(tick, min, max, area.bottom(), area.y);
-        svg.line(area.x, y, area.right(), y, theme.grid, 1.0);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
         svg.text(
             area.x - 8.0,
             y + 4.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }
@@ -43,10 +43,10 @@ pub fn waterfall(spec: &ChartSpec) -> Result<String, String> {
         area.bottom(),
         area.right(),
         area.bottom(),
-        theme.axis,
+        &theme.axis,
         1.2,
     );
-    svg.line(area.x, area.y, area.x, area.bottom(), theme.axis, 1.2);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
     let band = area.width / spec.values.len() as f64;
     let bar_width = (band * 0.68).min(72.0);
     let mut previous: Option<(f64, f64)> = None;
@@ -57,7 +57,7 @@ pub fn waterfall(spec: &ChartSpec) -> Result<String, String> {
         let y1 = scale(start, min, max, area.bottom(), area.y);
         let y2 = scale(end, min, max, area.bottom(), area.y);
         if let Some((previous_right, previous_y)) = previous {
-            svg.dashed_line(previous_right, previous_y, x, y1, theme.axis, 1.0, "3 3");
+            svg.dashed_line(previous_right, previous_y, x, y1, &theme.axis, 1.0, "3 3");
         }
         let color = match value.color.as_deref() {
             Some(color) => crate::svg::css_color(color)?,
@@ -77,7 +77,7 @@ pub fn waterfall(spec: &ChartSpec) -> Result<String, String> {
             y1.min(y2) - 5.0,
             &fmt_num(value.value),
             10.5,
-            theme.muted,
+            &theme.muted,
             "middle",
         );
         if spec.values.len() > 7 {
@@ -86,7 +86,7 @@ pub fn waterfall(spec: &ChartSpec) -> Result<String, String> {
                 area.bottom() + 16.0,
                 &value.label,
                 10.5,
-                theme.muted,
+                &theme.muted,
                 "end",
                 -35.0,
             );
@@ -96,7 +96,7 @@ pub fn waterfall(spec: &ChartSpec) -> Result<String, String> {
                 area.bottom() + 19.0,
                 &value.label,
                 11.0,
-                theme.muted,
+                &theme.muted,
                 "middle",
             );
         }
@@ -108,7 +108,7 @@ pub fn waterfall(spec: &ChartSpec) -> Result<String, String> {
             area.y + area.height / 2.0,
             label,
             12.0,
-            theme.muted,
+            &theme.muted,
             "middle",
             -90.0,
         );
@@ -116,7 +116,7 @@ pub fn waterfall(spec: &ChartSpec) -> Result<String, String> {
     if spec.show_legend {
         draw_legend(
             &mut svg,
-            theme,
+            &theme,
             spec.width,
             spec.height,
             &[
@@ -173,8 +173,8 @@ pub fn funnel(spec: &ChartSpec) -> Result<String, String> {
             coord(cx - next_width / 2.0),
             coord(bottom_y)
         );
-        let color = color_or_default(value.color.as_deref(), index)?;
-        svg.path(&d, &color, Some((theme.background, 1.0)));
+        let color = color_or_default(value.color.as_deref(), index, &spec.palette)?;
+        svg.path(&d, &color, Some((&theme.background, 1.0)));
         if height >= 20.0 && width >= 34.0 {
             svg.bold_text(
                 cx,
@@ -193,7 +193,7 @@ pub fn funnel(spec: &ChartSpec) -> Result<String, String> {
             y + height * 0.42,
             &value.label,
             11.5,
-            theme.foreground,
+            &theme.foreground,
             "start",
         );
         svg.text(
@@ -201,7 +201,7 @@ pub fn funnel(spec: &ChartSpec) -> Result<String, String> {
             y + height * 0.42,
             &format!("{} · {:.0}%", fmt_num(value.value), percent),
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }

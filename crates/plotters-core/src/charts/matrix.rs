@@ -52,16 +52,16 @@ fn matrix_extent(spec: &ChartSpec, stacked: bool) -> Result<(f64, f64), String> 
     Ok(include_zero(min, max))
 }
 
-fn vertical_grid(svg: &mut Svg, theme: Theme, area: PlotArea, min: f64, max: f64) {
+fn vertical_grid(svg: &mut Svg, theme: &Theme, area: PlotArea, min: f64, max: f64) {
     for tick in ticks(min, max, 5) {
         let y = scale(tick, min, max, area.bottom(), area.y);
-        svg.line(area.x, y, area.right(), y, theme.grid, 1.0);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
         svg.text(
             area.x - 8.0,
             y + 4.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }
@@ -70,22 +70,22 @@ fn vertical_grid(svg: &mut Svg, theme: Theme, area: PlotArea, min: f64, max: f64
         area.bottom(),
         area.right(),
         area.bottom(),
-        theme.axis,
+        &theme.axis,
         1.2,
     );
-    svg.line(area.x, area.y, area.x, area.bottom(), theme.axis, 1.2);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
 }
 
-fn horizontal_grid(svg: &mut Svg, theme: Theme, area: PlotArea, min: f64, max: f64) {
+fn horizontal_grid(svg: &mut Svg, theme: &Theme, area: PlotArea, min: f64, max: f64) {
     for tick in ticks(min, max, 5) {
         let x = scale(tick, min, max, area.x, area.right());
-        svg.line(x, area.y, x, area.bottom(), theme.grid, 1.0);
+        svg.line(x, area.y, x, area.bottom(), &theme.grid, 1.0);
         svg.text(
             x,
             area.bottom() + 18.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "middle",
         );
     }
@@ -94,13 +94,13 @@ fn horizontal_grid(svg: &mut Svg, theme: Theme, area: PlotArea, min: f64, max: f
         area.bottom(),
         area.right(),
         area.bottom(),
-        theme.axis,
+        &theme.axis,
         1.2,
     );
-    svg.line(area.x, area.y, area.x, area.bottom(), theme.axis, 1.2);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
 }
 
-fn vertical_labels(svg: &mut Svg, theme: Theme, area: PlotArea, labels: &[String]) {
+fn vertical_labels(svg: &mut Svg, theme: &Theme, area: PlotArea, labels: &[String]) {
     let band = area.width / labels.len() as f64;
     for (index, label) in labels.iter().enumerate() {
         let x = area.x + band * (index as f64 + 0.5);
@@ -110,25 +110,25 @@ fn vertical_labels(svg: &mut Svg, theme: Theme, area: PlotArea, labels: &[String
                 area.bottom() + 16.0,
                 label,
                 10.5,
-                theme.muted,
+                &theme.muted,
                 "end",
                 -35.0,
             );
         } else {
-            svg.text(x, area.bottom() + 19.0, label, 11.0, theme.muted, "middle");
+            svg.text(x, area.bottom() + 19.0, label, 11.0, &theme.muted, "middle");
         }
     }
 }
 
-fn horizontal_labels(svg: &mut Svg, theme: Theme, area: PlotArea, labels: &[String]) {
+fn horizontal_labels(svg: &mut Svg, theme: &Theme, area: PlotArea, labels: &[String]) {
     let band = area.height / labels.len() as f64;
     for (index, label) in labels.iter().enumerate() {
         let y = area.y + band * (index as f64 + 0.5);
-        svg.text(area.x - 9.0, y + 4.0, label, 11.0, theme.muted, "end");
+        svg.text(area.x - 9.0, y + 4.0, label, 11.0, &theme.muted, "end");
     }
 }
 
-fn legend(spec: &ChartSpec, svg: &mut Svg, theme: Theme) -> Result<(), String> {
+fn legend(spec: &ChartSpec, svg: &mut Svg, theme: &Theme) -> Result<(), String> {
     if !spec.show_legend {
         return Ok(());
     }
@@ -137,7 +137,7 @@ fn legend(spec: &ChartSpec, svg: &mut Svg, theme: Theme) -> Result<(), String> {
         .iter()
         .enumerate()
         .map(|(index, series)| {
-            series_color(series, index).map(|color| (series.name.clone(), color))
+            series_color(series, index, &spec.palette).map(|color| (series.name.clone(), color))
         })
         .collect::<Result<_, _>>()?;
     draw_legend(svg, theme, spec.width, spec.height, &entries);
@@ -164,7 +164,7 @@ fn grouped_vertical(
                 + series_index as f64 * (group_width / spec.series.len() as f64)
                 + (group_width / spec.series.len() as f64 - bar_width) / 2.0;
             let value_y = scale(value, min, max, area.bottom(), area.y);
-            let color = series_color(series, series_index)?;
+            let color = series_color(series, series_index, &spec.palette)?;
             svg.rect(
                 x,
                 value_y.min(zero_y),
@@ -209,7 +209,7 @@ fn stacked_vertical(
             };
             let y1 = scale(start, min, max, area.bottom(), area.y);
             let y2 = scale(end, min, max, area.bottom(), area.y);
-            let color = series_color(series, series_index)?;
+            let color = series_color(series, series_index, &spec.palette)?;
             svg.rect(
                 x,
                 y1.min(y2),
@@ -243,7 +243,7 @@ fn grouped_horizontal(
                 + series_index as f64 * (group_height / spec.series.len() as f64)
                 + (group_height / spec.series.len() as f64 - bar_height) / 2.0;
             let value_x = scale(value, min, max, area.x, area.right());
-            let color = series_color(series, series_index)?;
+            let color = series_color(series, series_index, &spec.palette)?;
             svg.rect(
                 value_x.min(zero_x),
                 y,
@@ -288,7 +288,7 @@ fn stacked_horizontal(
             };
             let x1 = scale(start, min, max, area.x, area.right());
             let x2 = scale(end, min, max, area.x, area.right());
-            let color = series_color(series, series_index)?;
+            let color = series_color(series, series_index, &spec.palette)?;
             svg.rect(
                 x1.min(x2),
                 y,
@@ -313,20 +313,20 @@ fn render_matrix(
     let (mut svg, theme) = begin(spec);
     let mut area = cartesian_area(spec, spec.show_legend);
     if vertical {
-        vertical_grid(&mut svg, theme, area, min, max);
+        vertical_grid(&mut svg, &theme, area, min, max);
         if stacked {
             stacked_vertical(spec, &mut svg, area, min, max)?;
         } else {
             grouped_vertical(spec, &mut svg, area, min, max)?;
         }
-        vertical_labels(&mut svg, theme, area, &spec.labels);
+        vertical_labels(&mut svg, &theme, area, &spec.labels);
         if let Some(label) = &spec.y_label {
             svg.rotated_text(
                 18.0,
                 area.y + area.height / 2.0,
                 label,
                 12.0,
-                theme.muted,
+                &theme.muted,
                 "middle",
                 -90.0,
             );
@@ -334,25 +334,25 @@ fn render_matrix(
     } else {
         area.x += 54.0;
         area.width = (area.width - 54.0).max(40.0);
-        horizontal_grid(&mut svg, theme, area, min, max);
+        horizontal_grid(&mut svg, &theme, area, min, max);
         if stacked {
             stacked_horizontal(spec, &mut svg, area, min, max)?;
         } else {
             grouped_horizontal(spec, &mut svg, area, min, max)?;
         }
-        horizontal_labels(&mut svg, theme, area, &spec.labels);
+        horizontal_labels(&mut svg, &theme, area, &spec.labels);
         if let Some(label) = &spec.x_label {
             svg.text(
                 area.x + area.width / 2.0,
                 spec.height as f64 - 30.0,
                 label,
                 12.0,
-                theme.muted,
+                &theme.muted,
                 "middle",
             );
         }
     }
-    legend(spec, &mut svg, theme)?;
+    legend(spec, &mut svg, &theme)?;
     Ok(finish(spec, svg))
 }
 

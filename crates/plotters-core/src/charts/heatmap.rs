@@ -80,7 +80,7 @@ pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
             y + cell_h / 2.0 + 4.0,
             &row.label,
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
         for (column_index, value) in row.values.iter().enumerate() {
@@ -98,7 +98,7 @@ pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
                     y + cell_h / 2.0 + 4.0,
                     &fmt_num(*value),
                     10.0,
-                    theme.foreground,
+                    &theme.foreground,
                     "middle",
                 );
             }
@@ -112,12 +112,12 @@ pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
                 top + height + 14.0,
                 label,
                 10.0,
-                theme.muted,
+                &theme.muted,
                 "end",
                 -35.0,
             );
         } else {
-            svg.text(x, top + height + 18.0, label, 10.5, theme.muted, "middle");
+            svg.text(x, top + height + 18.0, label, 10.5, &theme.muted, "middle");
         }
     }
     let gradient_w = 110.0;
@@ -139,7 +139,7 @@ pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
         gradient_y - 11.0,
         &fmt_num(min),
         9.5,
-        theme.muted,
+        &theme.muted,
         "start",
     );
     svg.text(
@@ -147,7 +147,7 @@ pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
         gradient_y - 11.0,
         &fmt_num(max),
         9.5,
-        theme.muted,
+        &theme.muted,
         "end",
     );
     Ok(finish(spec, svg))

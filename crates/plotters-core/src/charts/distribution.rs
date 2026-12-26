@@ -59,13 +59,13 @@ pub fn histogram(spec: &ChartSpec) -> Result<String, String> {
     let area = cartesian_area(spec, legend);
     for tick in ticks(y_min, y_max, 5) {
         let y = scale(tick, y_min, y_max, area.bottom(), area.y);
-        svg.line(area.x, y, area.right(), y, theme.grid, 1.0);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
         svg.text(
             area.x - 8.0,
             y + 4.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }
@@ -76,7 +76,7 @@ pub fn histogram(spec: &ChartSpec) -> Result<String, String> {
             area.bottom() + 18.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "middle",
         );
     }
@@ -85,10 +85,10 @@ pub fn histogram(spec: &ChartSpec) -> Result<String, String> {
         area.bottom(),
         area.right(),
         area.bottom(),
-        theme.axis,
+        &theme.axis,
         1.2,
     );
-    svg.line(area.x, area.y, area.x, area.bottom(), theme.axis, 1.2);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
     let bin_width = area.width / bins as f64;
     let series_width = bin_width * 0.82 / datasets.len() as f64;
     for bin in 0..bins {
@@ -99,7 +99,7 @@ pub fn histogram(spec: &ChartSpec) -> Result<String, String> {
                 + bin_width * 0.09
                 + series_index as f64 * series_width;
             let y = scale(count, y_min, y_max, area.bottom(), area.y);
-            let color = series_color(&spec.series[series_index], series_index)?;
+            let color = series_color(&spec.series[series_index], series_index, &spec.palette)?;
             svg.rect(x, y, series_width.max(1.0), area.bottom() - y, &color, 2.0);
         }
     }
@@ -109,10 +109,10 @@ pub fn histogram(spec: &ChartSpec) -> Result<String, String> {
             .iter()
             .enumerate()
             .map(|(index, series)| {
-                series_color(series, index).map(|color| (series.name.clone(), color))
+                series_color(series, index, &spec.palette).map(|color| (series.name.clone(), color))
             })
             .collect::<Result<_, _>>()?;
-        draw_legend(&mut svg, theme, spec.width, spec.height, &entries);
+        draw_legend(&mut svg, &theme, spec.width, spec.height, &entries);
     }
     Ok(finish(spec, svg))
 }
@@ -162,13 +162,13 @@ pub fn boxplot(spec: &ChartSpec) -> Result<String, String> {
     let area = cartesian_area(spec, false);
     for tick in ticks(min, max, 5) {
         let y = scale(tick, min, max, area.bottom(), area.y);
-        svg.line(area.x, y, area.right(), y, theme.grid, 1.0);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
         svg.text(
             area.x - 8.0,
             y + 4.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }
@@ -177,10 +177,10 @@ pub fn boxplot(spec: &ChartSpec) -> Result<String, String> {
         area.bottom(),
         area.right(),
         area.bottom(),
-        theme.axis,
+        &theme.axis,
         1.2,
     );
-    svg.line(area.x, area.y, area.x, area.bottom(), theme.axis, 1.2);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
     let band = area.width / all_stats.len() as f64;
     let box_width = (band * 0.44).min(72.0);
     for (index, item) in all_stats.iter().enumerate() {
@@ -191,6 +191,7 @@ pub fn boxplot(spec: &ChartSpec) -> Result<String, String> {
                 .get(index)
                 .and_then(|series| series.color.as_deref()),
             index,
+            &spec.palette,
         )?;
         svg.line(x, y(item.min), x, y(item.max), &color, 1.6);
         svg.line(
@@ -236,12 +237,12 @@ pub fn boxplot(spec: &ChartSpec) -> Result<String, String> {
                 area.bottom() + 16.0,
                 name,
                 10.5,
-                theme.muted,
+                &theme.muted,
                 "end",
                 -35.0,
             );
         } else {
-            svg.text(x, area.bottom() + 19.0, name, 11.0, theme.muted, "middle");
+            svg.text(x, area.bottom() + 19.0, name, 11.0, &theme.muted, "middle");
         }
     }
     Ok(finish(spec, svg))
@@ -261,13 +262,13 @@ pub fn violin(spec: &ChartSpec) -> Result<String, String> {
     let area = cartesian_area(spec, false);
     for tick in ticks(min, max, 5) {
         let y = scale(tick, min, max, area.bottom(), area.y);
-        svg.line(area.x, y, area.right(), y, theme.grid, 1.0);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
         svg.text(
             area.x - 8.0,
             y + 4.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }
@@ -276,10 +277,10 @@ pub fn violin(spec: &ChartSpec) -> Result<String, String> {
         area.bottom(),
         area.right(),
         area.bottom(),
-        theme.axis,
+        &theme.axis,
         1.2,
     );
-    svg.line(area.x, area.y, area.x, area.bottom(), theme.axis, 1.2);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
     let band = area.width / datasets.len() as f64;
     let max_half_width = (band * 0.36).min(72.0);
     let range = raw_max - raw_min;
@@ -330,7 +331,7 @@ pub fn violin(spec: &ChartSpec) -> Result<String, String> {
             d.push_str(&format!(" L {} {}", coord(*x), coord(*y)));
         }
         d.push_str(" Z");
-        let color = color_or_default(spec.series[index].color.as_deref(), index)?;
+        let color = color_or_default(spec.series[index].color.as_deref(), index, &spec.palette)?;
         svg.path(&d, &alpha_color(&color, "66"), Some((&color, 1.5)));
         let item_stats = stats(values.clone());
         let y = |value: f64| scale(value, min, max, area.bottom(), area.y);
@@ -347,7 +348,7 @@ pub fn violin(spec: &ChartSpec) -> Result<String, String> {
             y(item_stats.median),
             center_x + max_half_width * 0.34,
             y(item_stats.median),
-            theme.foreground,
+            &theme.foreground,
             1.5,
         );
         if datasets.len() > 5 {
@@ -356,7 +357,7 @@ pub fn violin(spec: &ChartSpec) -> Result<String, String> {
                 area.bottom() + 16.0,
                 &spec.series[index].name,
                 10.5,
-                theme.muted,
+                &theme.muted,
                 "end",
                 -35.0,
             );
@@ -366,7 +367,7 @@ pub fn violin(spec: &ChartSpec) -> Result<String, String> {
                 area.bottom() + 19.0,
                 &spec.series[index].name,
                 11.0,
-                theme.muted,
+                &theme.muted,
                 "middle",
             );
         }

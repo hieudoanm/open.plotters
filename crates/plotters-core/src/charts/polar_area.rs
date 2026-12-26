@@ -27,7 +27,7 @@ pub fn polar_area(spec: &ChartSpec) -> Result<String, String> {
         .max(30.0);
 
     for ring in 1..=3 {
-        svg.stroked_circle(cx, cy, radius * ring as f64 / 3.0, "none", theme.grid, 0.8);
+        svg.stroked_circle(cx, cy, radius * ring as f64 / 3.0, "none", &theme.grid, 0.8);
     }
 
     let sweep = 360.0 / spec.values.len() as f64;
@@ -35,7 +35,7 @@ pub fn polar_area(spec: &ChartSpec) -> Result<String, String> {
         if value.value <= 0.0 {
             continue;
         }
-        let color = color_or_default(value.color.as_deref(), index)?;
+        let color = color_or_default(value.color.as_deref(), index, &spec.palette)?;
         let fill = alpha_color(&color, "88");
         let slice_radius = radius * (value.value / max_value).sqrt();
         if spec.values.len() == 1 {
@@ -50,30 +50,30 @@ pub fn polar_area(spec: &ChartSpec) -> Result<String, String> {
         }
     }
 
-    svg.circle(cx, cy, radius * 0.12, theme.background);
+    svg.circle(cx, cy, radius * 0.12, &theme.background);
     svg.bold_text(
         cx,
         cy - 1.0,
         &fmt_num(max_value),
         14.0,
-        theme.foreground,
+        &theme.foreground,
         "middle",
     );
-    svg.text(cx, cy + 14.0, "max", 10.0, theme.muted, "middle");
+    svg.text(cx, cy + 14.0, "max", 10.0, &theme.muted, "middle");
 
     let legend_x = spec.width as f64 * 0.64;
     let rows = spec.values.len();
     let start_y = (cy - rows as f64 * 11.0).max(48.0);
     for (index, value) in spec.values.iter().enumerate() {
         let y = start_y + index as f64 * 23.0;
-        let color = color_or_default(value.color.as_deref(), index)?;
+        let color = color_or_default(value.color.as_deref(), index, &spec.palette)?;
         svg.circle(legend_x, y - 4.0, 5.0, &color);
         svg.text(
             legend_x + 12.0,
             y,
             &value.label,
             12.0,
-            theme.foreground,
+            &theme.foreground,
             "start",
         );
         svg.text(
@@ -81,7 +81,7 @@ pub fn polar_area(spec: &ChartSpec) -> Result<String, String> {
             y,
             &fmt_num(value.value),
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }

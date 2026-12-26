@@ -15,10 +15,33 @@ pub use maps::{
 };
 pub use model::{
     CategoryValue, ChartKind, ChartSpec, ChartTypeInfo, HeatmapData, HeatmapRow, MapData,
-    MapRegionValue, PartySeats, Point, RenderOutput, Series, ThemeName, chart_types,
+    MapRegionValue, PartySeats, Point, RenderOutput, Series, ThemeColors, ThemeName, chart_types,
 };
 
+fn validate_style(spec: &ChartSpec) -> Result<(), String> {
+    for color in &spec.palette {
+        svg::css_color(color)?;
+    }
+    if let Some(colors) = &spec.colors {
+        for value in [
+            colors.background.as_deref(),
+            colors.foreground.as_deref(),
+            colors.muted.as_deref(),
+            colors.grid.as_deref(),
+            colors.axis.as_deref(),
+            colors.panel.as_deref(),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            svg::css_color(value)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn render(spec: &ChartSpec) -> Result<String, String> {
+    validate_style(spec)?;
     match spec.kind {
         ChartKind::Line => charts::xy::line(spec),
         ChartKind::Area => charts::xy::area_chart(spec),
