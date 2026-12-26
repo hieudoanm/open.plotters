@@ -1197,3 +1197,441 @@ pub fn small_multiples(spec: &ChartSpec) -> Result<String, String> {
     }
     Ok(finish(spec, svg))
 }
+
+fn require_two_series(spec: &ChartSpec, what: &str) -> Result<(), String> {
+    if spec.series.len() != 2 {
+        return Err(format!("{what} charts require exactly two series"));
+    }
+    Ok(())
+}
+
+pub fn percent_bar(spec: &ChartSpec) -> Result<String, String> {
+    validate_matrix(spec, "percent bar")?;
+    require_non_negative(spec, "percent bar")?;
+    for index in 0..spec.labels.len() {
+        let total: f64 = spec.series.iter().map(|series| series.values[index]).sum();
+        if total <= 0.0 {
+            return Err("percent bar charts require a positive total for every label".into());
+        }
+    }
+    let (mut svg, theme) = begin(spec);
+    let mut area = cartesian_area(spec, spec.show_legend);
+    area.x += 54.0;
+    area.width = (area.width - 54.0).max(40.0);
+    for percent in [0.0, 25.0, 50.0, 75.0, 100.0] {
+        let x = scale(percent, 0.0, 100.0, area.x, area.right());
+        svg.line(x, area.y, x, area.bottom(), &theme.grid, 1.0);
+        svg.text(
+            x,
+            area.bottom() + 16.0,
+            &format!("{}%", crate::svg::fmt_num(percent)),
+            11.0,
+            &theme.muted,
+            "middle",
+        );
+    }
+    svg.line(
+        area.x,
+        area.bottom(),
+        area.right(),
+        area.bottom(),
+        &theme.axis,
+        1.2,
+    );
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
+    let band = area.height / spec.labels.len() as f64;
+    let bar_height = (band * 0.62).min(56.0);
+    for label_index in 0..spec.labels.len() {
+        let total: f64 = spec
+            .series
+            .iter()
+            .map(|series| series.values[label_index])
+            .sum();
+        let y = area.y + band * (label_index as f64 + 0.5) - bar_height / 2.0;
+        let mut running = 0.0;
+        for (series_index, series) in spec.series.iter().enumerate() {
+            let share = series.values[label_index] / total * 100.0;
+            if share <= 0.0 {
+                continue;
+            }
+            let x1 = scale(running, 0.0, 100.0, area.x, area.right());
+            let x2 = scale(running + share, 0.0, 100.0, area.x, area.right());
+            let color = series_color(series, series_index, &spec.palette)?;
+            svg.rect(x1, y, x2 - x1, bar_height, &color, 1.5);
+            running += share;
+        }
+    }
+    horizontal_labels(&mut svg, &theme, area, &spec.labels);
+    legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}
+
+fn range_pairs(spec: &ChartSpec, what: &str) -> Result<(f64, f64), String> {
+    validate_matrix(spec, what)?;
+    require_two_series(spec, what)?;
+    let mut min = f64::INFINITY;
+    let mut max = f64::NEG_INFINITY;
+    for index in 0..spec.labels.len() {
+        let low = spec.series[0].values[index].min(spec.series[1].values[index]);
+        let high = spec.series[0].values[index].max(spec.series[1].values[index]);
+        min = min.min(low);
+        max = max.max(high);
+    }
+    Ok(include_zero(min, max))
+}
+
+pub fn range_column(spec: &ChartSpec) -> Result<String, String> {
+    let (min, max) = range_pairs(spec, "range column")?;
+    let (mut svg, theme) = begin(spec);
+    let area = cartesian_area(spec, spec.show_legend);
+    vertical_grid(&mut svg, &theme, area, min, max);
+    let band = area.width / spec.labels.len() as f64;
+    let bar_width = (band * 0.45).min(48.0);
+    for index in 0..spec.labels.len() {
+        let low = spec.series[0].values[index].min(spec.series[1].values[index]);
+        let high = spec.series[0].values[index].max(spec.series[1].values[index]);
+        let x = area.x + band * (index as f64 + 0.5) - bar_width / 2.0;
+        let y_low = scale(low, min, max, area.bottom(), area.y);
+        let y_high = scale(high, min, max, area.bottom(), area.y);
+        let color = series_color(&spec.series[1], 1, &spec.palette)?;
+        svg.rect(x, y_high, bar_width, (y_low - y_high).max(1.0), &color, 2.0);
+    }
+    vertical_labels(&mut svg, &theme, area, &spec.labels);
+    legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}
+
+pub fn range_bar(spec: &ChartSpec) -> Result<String, String> {
+    let (min, max) = range_pairs(spec, "range bar")?;
+    let (mut svg, theme) = begin(spec);
+    let mut area = cartesian_area(spec, spec.show_legend);
+    area.x += 54.0;
+    area.width = (area.width - 54.0).max(40.0);
+    horizontal_grid(&mut svg, &theme, area, min, max);
+    let band = area.height / spec.labels.len() as f64;
+    let bar_height = (band * 0.45).min(40.0);
+    for index in 0..spec.labels.len() {
+        let low = spec.series[0].values[index].min(spec.series[1].values[index]);
+        let high = spec.series[0].values[index].max(spec.series[1].values[index]);
+        let y = area.y + band * (index as f64 + 0.5) - bar_height / 2.0;
+        let x_low = scale(low, min, max, area.x, area.right());
+        let x_high = scale(high, min, max, area.x, area.right());
+        let color = series_color(&spec.series[1], 1, &spec.palette)?;
+        svg.rect(x_low, y, (x_high - x_low).max(1.0), bar_height, &color, 2.0);
+    }
+    horizontal_labels(&mut svg, &theme, area, &spec.labels);
+    legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}
+
+pub fn difference_area(spec: &ChartSpec) -> Result<String, String> {
+    validate_matrix(spec, "difference area")?;
+    require_two_series(spec, "difference area")?;
+    let mut min = f64::INFINITY;
+    let mut max = f64::NEG_INFINITY;
+    for series in &spec.series {
+        for value in &series.values {
+            min = min.min(*value);
+            max = max.max(*value);
+        }
+    }
+    let (min, max) = include_zero(min, max);
+    let (mut svg, theme) = begin(spec);
+    let area = cartesian_area(spec, spec.show_legend);
+    vertical_grid(&mut svg, &theme, area, min, max);
+    let n = spec.labels.len();
+    let xs: Vec<f64> = (0..n)
+        .map(|index| {
+            if n == 1 {
+                area.x + area.width / 2.0
+            } else {
+                area.x + area.width * index as f64 / (n - 1) as f64
+            }
+        })
+        .collect();
+    let ys = |series_index: usize| -> Vec<f64> {
+        (0..n)
+            .map(|index| {
+                scale(
+                    spec.series[series_index].values[index],
+                    min,
+                    max,
+                    area.bottom(),
+                    area.y,
+                )
+            })
+            .collect()
+    };
+    let first = ys(0);
+    let second = ys(1);
+    let positive = series_color(&spec.series[0], 0, &spec.palette)?;
+    let negative = series_color(&spec.series[1], 1, &spec.palette)?;
+    // piecewise segments split at crossings; fill colored by sign of the difference
+    let mut knots: Vec<(f64, f64, f64)> = vec![(xs[0], first[0], second[0])];
+    for index in 1..n {
+        let diff_before = first[index - 1] - second[index - 1];
+        let diff_after = first[index] - second[index];
+        if diff_before * diff_after < 0.0 {
+            let t = diff_before / (diff_before - diff_after);
+            knots.push((
+                xs[index - 1] + (xs[index] - xs[index - 1]) * t,
+                first[index - 1] + (first[index] - first[index - 1]) * t,
+                second[index - 1] + (second[index] - second[index - 1]) * t,
+            ));
+        }
+        knots.push((xs[index], first[index], second[index]));
+    }
+    for window in knots.windows(2) {
+        let (x1, f1, s1) = window[0];
+        let (x2, f2, s2) = window[1];
+        let color = if f1 + f2 <= s1 + s2 {
+            &positive
+        } else {
+            &negative
+        };
+        let d = format!(
+            "M{},{}L{},{}L{},{}L{},{}Z",
+            crate::svg::coord(x1),
+            crate::svg::coord(f1),
+            crate::svg::coord(x2),
+            crate::svg::coord(f2),
+            crate::svg::coord(x2),
+            crate::svg::coord(s2),
+            crate::svg::coord(x1),
+            crate::svg::coord(s1),
+        );
+        svg.path(&d, &alpha_fill(color), None);
+    }
+    svg.path(
+        &polyline_path(
+            &xs.iter()
+                .copied()
+                .zip(first.iter().copied())
+                .collect::<Vec<_>>(),
+        ),
+        "none",
+        Some((&positive, 1.8)),
+    );
+    svg.path(
+        &polyline_path(
+            &xs.iter()
+                .copied()
+                .zip(second.iter().copied())
+                .collect::<Vec<_>>(),
+        ),
+        "none",
+        Some((&negative, 1.8)),
+    );
+    for (index, label) in spec.labels.iter().enumerate() {
+        if n <= 12 || index % 2 == 0 {
+            svg.text(
+                xs[index],
+                area.bottom() + 16.0,
+                label,
+                11.0,
+                &theme.muted,
+                "middle",
+            );
+        }
+    }
+    legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}
+
+fn alpha_fill(color: &str) -> String {
+    crate::svg::alpha_color(color, "55")
+}
+
+pub fn bar_in_bar(spec: &ChartSpec) -> Result<String, String> {
+    validate_matrix(spec, "bar in bar")?;
+    require_two_series(spec, "bar in bar")?;
+    require_non_negative(spec, "bar in bar")?;
+    let (_, max) = matrix_extent(spec, false)?;
+    let (mut svg, theme) = begin(spec);
+    let mut area = cartesian_area(spec, spec.show_legend);
+    area.x += 54.0;
+    area.width = (area.width - 54.0).max(40.0);
+    horizontal_grid(&mut svg, &theme, area, 0.0, max);
+    let band = area.height / spec.labels.len() as f64;
+    let outer_height = (band * 0.62).min(44.0);
+    let inner_height = outer_height * 0.45;
+    for index in 0..spec.labels.len() {
+        let center = area.y + band * (index as f64 + 0.5);
+        let outer = spec.series[0].values[index];
+        let inner = spec.series[1].values[index];
+        let outer_color = series_color(&spec.series[0], 0, &spec.palette)?;
+        let inner_color = series_color(&spec.series[1], 1, &spec.palette)?;
+        let outer_x = scale(outer, 0.0, max, area.x, area.right());
+        let inner_x = scale(inner, 0.0, max, area.x, area.right());
+        svg.rect(
+            area.x,
+            center - outer_height / 2.0,
+            (outer_x - area.x).max(0.0),
+            outer_height,
+            &outer_color,
+            2.0,
+        );
+        svg.rect(
+            area.x,
+            center - inner_height / 2.0,
+            (inner_x - area.x).max(0.0),
+            inner_height,
+            &inner_color,
+            2.0,
+        );
+    }
+    horizontal_labels(&mut svg, &theme, area, &spec.labels);
+    legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}
+
+pub fn bump(spec: &ChartSpec) -> Result<String, String> {
+    validate_matrix(spec, "bump")?;
+    for series in &spec.series {
+        if series.values.iter().any(|value| !value.is_finite()) {
+            return Err("bump chart values must be finite numbers".into());
+        }
+    }
+    let (mut svg, theme) = begin(spec);
+    let mut area = cartesian_area(spec, spec.show_legend);
+    area.width = (area.width - 110.0).max(40.0);
+    let ranks = spec.series.len();
+    let n = spec.labels.len();
+    let xs: Vec<f64> = (0..n)
+        .map(|index| {
+            if n == 1 {
+                area.x + area.width / 2.0
+            } else {
+                area.x + area.width * index as f64 / (n - 1) as f64
+            }
+        })
+        .collect();
+    let y_for = |rank: usize| -> f64 {
+        if ranks == 1 {
+            area.y + area.height / 2.0
+        } else {
+            area.y + area.height * (rank - 1) as f64 / (ranks - 1) as f64
+        }
+    };
+    for rank in 1..=ranks {
+        let y = y_for(rank);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
+        svg.text(
+            area.x - 8.0,
+            y + 4.0,
+            &format!("{rank}"),
+            11.0,
+            &theme.muted,
+            "end",
+        );
+    }
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
+    // rank per label: rank 1 = highest value
+    for (series_index, series) in spec.series.iter().enumerate() {
+        let color = series_color(series, series_index, &spec.palette)?;
+        let mut points: Vec<(f64, f64)> = Vec::new();
+        for label_index in 0..n {
+            let mut rank = 1usize;
+            for (other_index, other) in spec.series.iter().enumerate() {
+                let higher = other.values[label_index] > series.values[label_index];
+                let tied_ahead = other.values[label_index] == series.values[label_index]
+                    && other_index < series_index;
+                if higher || tied_ahead {
+                    rank += 1;
+                }
+            }
+            points.push((xs[label_index], y_for(rank)));
+        }
+        svg.path(&polyline_path(&points), "none", Some((&color, 2.0)));
+        for point in &points {
+            svg.circle(point.0, point.1, 3.0, &color);
+        }
+        if let Some(last) = points.last() {
+            svg.text(
+                last.0 + 8.0,
+                last.1 + 4.0,
+                &series.name,
+                11.0,
+                &theme.muted,
+                "start",
+            );
+        }
+    }
+    for (index, label) in spec.labels.iter().enumerate() {
+        svg.text(
+            xs[index],
+            area.bottom() + 16.0,
+            label,
+            11.0,
+            &theme.muted,
+            "middle",
+        );
+    }
+    Ok(finish(spec, svg))
+}
+
+pub fn splom(spec: &ChartSpec) -> Result<String, String> {
+    validate_matrix(spec, "splom")?;
+    let dimensions = spec.labels.len();
+    if dimensions < 2 {
+        return Err("splom charts require at least two labels[] dimensions".into());
+    }
+    let (mut svg, theme) = begin(spec);
+    let top = if spec.title.is_some() { 54.0 } else { 24.0 };
+    let bottom = if spec.show_legend && !spec.series.is_empty() {
+        46.0
+    } else {
+        24.0
+    };
+    let size = (spec.height as f64 - top - bottom).min(spec.width as f64 - 48.0);
+    let origin_x = (spec.width as f64 - size) / 2.0;
+    let origin_y = top;
+    let cell = size / dimensions as f64;
+    // per-dimension extents across all series
+    let mut extents: Vec<(f64, f64)> = Vec::new();
+    for dim in 0..dimensions {
+        let mut min = f64::INFINITY;
+        let mut max = f64::NEG_INFINITY;
+        for series in &spec.series {
+            min = min.min(series.values[dim]);
+            max = max.max(series.values[dim]);
+        }
+        let (min, max) = pad_range(min, max);
+        extents.push((min, max));
+    }
+    for row in 0..dimensions {
+        for column in 0..dimensions {
+            let x = origin_x + cell * column as f64;
+            let y = origin_y + cell * row as f64;
+            svg.stroked_rect(
+                x + 1.0,
+                y + 1.0,
+                cell - 2.0,
+                cell - 2.0,
+                "none",
+                &theme.grid,
+            );
+            if row == column {
+                svg.text(
+                    x + cell / 2.0,
+                    y + cell / 2.0 + 4.0,
+                    &spec.labels[row],
+                    11.0,
+                    &theme.muted,
+                    "middle",
+                );
+                continue;
+            }
+            let (x_min, x_max) = extents[column];
+            let (y_min, y_max) = extents[row];
+            for (series_index, series) in spec.series.iter().enumerate() {
+                let color = series_color(series, series_index, &spec.palette)?;
+                let px = scale(series.values[column], x_min, x_max, x + 4.0, x + cell - 4.0);
+                let py = scale(series.values[row], y_min, y_max, y + cell - 4.0, y + 4.0);
+                svg.circle(px, py, 2.2, &color);
+            }
+        }
+    }
+    legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}

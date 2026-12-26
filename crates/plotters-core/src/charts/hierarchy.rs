@@ -687,3 +687,198 @@ pub fn tree(spec: &ChartSpec) -> Result<String, String> {
     }
     Ok(finish(spec, svg))
 }
+
+pub fn word_cloud(spec: &ChartSpec) -> Result<String, String> {
+    crate::render::validate_size(spec)?;
+    crate::render::require_values(spec, "word cloud")?;
+    for entry in &spec.values {
+        if !entry.value.is_finite() || entry.value <= 0.0 {
+            return Err("word cloud values must be positive finite numbers".into());
+        }
+    }
+    let (mut svg, theme) = begin(spec);
+    let mut entries: Vec<&crate::model::CategoryValue> = spec.values.iter().collect();
+    entries.sort_by(|a, b| b.value.total_cmp(&a.value));
+    let max = entries[0].value;
+    let cx = spec.width as f64 / 2.0;
+    let cy = spec.height as f64 / 2.0 + 6.0;
+    let bounds_x = spec.width as f64 - 20.0;
+    let bounds_y = spec.height as f64 - 40.0;
+    let mut placed: Vec<(f64, f64, f64, f64)> = Vec::new(); // x, y, w, h rectangles centered
+    for (index, entry) in entries.iter().enumerate() {
+        let size = 12.0 + 36.0 * (entry.value / max).sqrt();
+        let width = entry.label.chars().count() as f64 * size * 0.58;
+        let height = size;
+        let color = crate::svg::color_or_default(entry.color.as_deref(), index, &spec.palette)?;
+        // deterministic archimedean spiral search
+        let mut chosen: Option<(f64, f64)> = None;
+        let mut theta = 0.0_f64;
+        let mut radius = 0.0_f64;
+        for _ in 0..900 {
+            let x = cx + radius * theta.cos();
+            let y = cy + radius * theta.sin() * 0.72;
+            let fits = (x - width / 2.0) >= cx - bounds_x / 2.0
+                && (x + width / 2.0) <= cx + bounds_x / 2.0
+                && (y - height / 2.0) >= cy - bounds_y / 2.0
+                && (y + height / 2.0) <= cy + bounds_y / 2.0;
+            let collides = placed.iter().any(|(px, py, pw, ph)| {
+                (x - px).abs() < (width + pw) / 2.0 + 3.0
+                    && (y - py).abs() < (height + ph) / 2.0 + 1.5
+            });
+            if fits && !collides {
+                chosen = Some((x, y));
+                break;
+            }
+            theta += 0.35;
+            radius = 4.0 * theta;
+        }
+        let Some((x, y)) = chosen else {
+            continue;
+        };
+        placed.push((x, y, width, height));
+        let weight_size = size;
+        svg.bold_text(
+            x,
+            y + size * 0.34,
+            &entry.label,
+            weight_size,
+            &color,
+            "middle",
+        );
+    }
+    let _ = theme;
+    Ok(finish(spec, svg))
+}
+
+pub fn venn(spec: &ChartSpec) -> Result<String, String> {
+    crate::render::validate_size(spec)?;
+    crate::render::require_values(spec, "venn")?;
+    // labels encode membership: "A", "B", "A&B" — 2 or 3 distinct sets
+    let mut sets: Vec<String> = Vec::new();
+    let mut regions: Vec<(Vec<usize>, f64)> = Vec::new();
+    for entry in &spec.values {
+        if !entry.value.is_finite() || entry.value < 0.0 {
+            return Err("venn values must be non-negative finite numbers".into());
+        }
+        let mut members: Vec<usize> = Vec::new();
+        for part in entry.label.split('&') {
+            let name = part.trim();
+            if name.is_empty() {
+                return Err("venn labels must name sets joined with '&'".into());
+            }
+            let index = match sets.iter().position(|set| set == name) {
+                Some(index) => index,
+                None => {
+                    sets.push(name.to_string());
+                    sets.len() - 1
+                }
+            };
+            if members.contains(&index) {
+                return Err("venn labels must not repeat a set".into());
+            }
+            members.push(index);
+        }
+        members.sort_unstable();
+        regions.push((members, entry.value));
+    }
+    if !(2..=3).contains(&sets.len()) {
+        return Err("venn charts require two or three distinct sets".into());
+    }
+    let (mut svg, theme) = begin(spec);
+    let cx = spec.width as f64 / 2.0;
+    let cy = spec.height as f64 / 2.0 + 8.0;
+    let radius = (spec.width as f64).min(spec.height as f64) / 4.6;
+    let centers: Vec<(f64, f64)> = if sets.len() == 2 {
+        vec![(cx - radius * 0.62, cy), (cx + radius * 0.62, cy)]
+    } else {
+        vec![
+            (cx - radius * 0.58, cy - radius * 0.34),
+            (cx + radius * 0.58, cy - radius * 0.34),
+            (cx, cy + radius * 0.62),
+        ]
+    };
+    for (index, (x, y)) in centers.iter().enumerate() {
+        let color = crate::svg::color_at(index);
+        svg.stroked_circle(
+            *x,
+            *y,
+            radius,
+            &crate::svg::alpha_color(color, "3c"),
+            color,
+            1.5,
+        );
+    }
+    // region label positions: exclusive regions sit at circle centers pushed outward,
+    // pairwise overlaps at midpoint of the two centers, triple overlap at centroid
+    let mut totals = vec![0.0_f64; sets.len()];
+    for (members, value) in &regions {
+        for member in members {
+            totals[*member] += value;
+        }
+    }
+    for (index, name) in sets.iter().enumerate() {
+        let (x, y) = centers[index];
+        let outward = if sets.len() == 2 {
+            if index == 0 { -1.0 } else { 1.0 }
+        } else {
+            (x - cx).signum()
+        };
+        svg.bold_text(
+            x + outward * radius * 0.9,
+            y - radius * 0.52,
+            name,
+            13.0,
+            crate::svg::color_at(index),
+            "middle",
+        );
+        let _ = totals;
+    }
+    for (members, value) in &regions {
+        if *value <= 0.0 {
+            continue;
+        }
+        let (x, y) = if members.len() == sets.len() {
+            let sum_x: f64 = members.iter().map(|m| centers[*m].0).sum();
+            let sum_y: f64 = members.iter().map(|m| centers[*m].1).sum();
+            (sum_x / members.len() as f64, sum_y / members.len() as f64)
+        } else if members.len() == 1 {
+            let (x, y) = centers[members[0]];
+            let push = if sets.len() == 2 {
+                if members[0] == 0 { -1.0 } else { 1.0 }
+            } else {
+                0.0
+            };
+            let vertical = if sets.len() == 3 {
+                if members[0] == 2 { 0.7 } else { -0.5 }
+            } else {
+                0.0
+            };
+            (x + push * radius * 0.35, y + vertical * radius * 0.45)
+        } else {
+            // pairwise overlap: shift toward the pair centroid
+            let sum_x: f64 = members.iter().map(|m| centers[*m].0).sum();
+            let sum_y: f64 = members.iter().map(|m| centers[*m].1).sum();
+            let pair_x = sum_x / members.len() as f64;
+            let pair_y = sum_y / members.len() as f64;
+            if sets.len() == 3 {
+                let others: Vec<usize> = (0..sets.len()).filter(|m| !members.contains(m)).collect();
+                let away = centers[others[0]];
+                (
+                    pair_x + (pair_x - away.0) * 0.18,
+                    pair_y + (pair_y - away.1) * 0.18,
+                )
+            } else {
+                (pair_x, pair_y)
+            }
+        };
+        svg.text(
+            x,
+            y + 4.0,
+            &crate::svg::fmt_num(*value),
+            12.0,
+            &theme.foreground,
+            "middle",
+        );
+    }
+    Ok(finish(spec, svg))
+}

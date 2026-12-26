@@ -304,3 +304,145 @@ pub fn matrix_bubble(spec: &ChartSpec) -> Result<String, String> {
     );
     Ok(finish(spec, svg))
 }
+
+pub fn chord(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    let Some(data) = &spec.heatmap else {
+        return Err("chord charts require a heatmap object".into());
+    };
+    let n = data.rows.len();
+    if n < 2 {
+        return Err("chord charts require at least two heatmap rows".into());
+    }
+    if data.rows.iter().any(|row| row.values.len() != n) {
+        return Err("chord charts require a square heatmap matrix".into());
+    }
+    if data
+        .rows
+        .iter()
+        .flat_map(|row| row.values.iter())
+        .any(|value| !value.is_finite() || *value < 0.0)
+    {
+        return Err("chord values must be non-negative finite numbers".into());
+    }
+    let names: Vec<String> = data.rows.iter().map(|row| row.label.clone()).collect();
+    let mut flows: Vec<(usize, usize, f64)> = Vec::new();
+    for a in 0..n {
+        for b in (a + 1)..n {
+            let value = data.rows[a].values[b] + data.rows[b].values[a];
+            if value > 0.0 {
+                flows.push((a, b, value));
+            }
+        }
+    }
+    if flows.is_empty() {
+        return Err("chord charts require at least one positive flow".into());
+    }
+    let mut totals = vec![0.0; n];
+    for (a, b, value) in &flows {
+        totals[*a] += value;
+        totals[*b] += value;
+    }
+    let grand: f64 = totals.iter().sum();
+    let (mut svg, theme) = begin(spec);
+    let cx = spec.width as f64 / 2.0;
+    let cy = spec.height as f64 / 2.0 + 8.0;
+    let radius = (spec.width as f64).min(spec.height as f64) / 2.0 - 56.0;
+    let inner = radius - 14.0;
+    let gap = 0.02_f64;
+    let usable = std::f64::consts::TAU - gap * n as f64;
+    let mut arcs: Vec<(f64, f64)> = vec![(0.0, 0.0); n];
+    let mut angle = -std::f64::consts::FRAC_PI_2;
+    for (entity, total) in totals.iter().enumerate() {
+        let span = usable * total / grand;
+        arcs[entity] = (angle, angle + span);
+        angle += span + gap;
+    }
+    use crate::svg::{alpha_color, coord, polar, sector_path};
+    let colors: Vec<String> = (0..n)
+        .map(|index| crate::svg::color_at(index).to_string())
+        .collect();
+    for entity in 0..n {
+        let (start, end) = arcs[entity];
+        if end > start {
+            svg.path(
+                &sector_path(cx, cy, inner, radius, start, end),
+                &colors[entity],
+                None,
+            );
+        }
+    }
+    // subarc spans per flow endpoint, allocated in partner order within each entity arc
+    type PairSpans = ((f64, f64), (f64, f64));
+    let mut spans: std::collections::HashMap<(usize, usize), PairSpans> =
+        std::collections::HashMap::new();
+    let mut cursors: Vec<f64> = arcs.iter().map(|arc| arc.0).collect();
+    for (a, b, value) in &flows {
+        for entity in [*a, *b] {
+            let (start, end) = arcs[entity];
+            let subspan = (end - start) * value / totals[entity];
+            let entry = spans.entry((*a, *b)).or_insert(((0.0, 0.0), (0.0, 0.0)));
+            let slot = if entity == *a {
+                &mut entry.0
+            } else {
+                &mut entry.1
+            };
+            *slot = (cursors[entity], cursors[entity] + subspan);
+            cursors[entity] += subspan;
+        }
+    }
+    for (a, b, _) in &flows {
+        let Some((sa, sb)) = spans.get(&(*a, *b)) else {
+            continue;
+        };
+        let point = |radians: f64| polar(cx, cy, inner, radians.to_degrees());
+        let (a0, a1) = (point(sa.0), point(sa.1));
+        let (b0, b1) = (point(sb.0), point(sb.1));
+        let large_a = usize::from(sa.1 - sa.0 > std::f64::consts::PI);
+        let large_b = usize::from(sb.1 - sb.0 > std::f64::consts::PI);
+        let r = coord(inner);
+        let d = format!(
+            "M{},{}A{},{} 0 {} 1 {},{}Q{},{} {},{}A{},{} 0 {} 1 {},{}Q{},{} {},{}Z",
+            coord(a0.0),
+            coord(a0.1),
+            r,
+            r,
+            large_a,
+            coord(a1.0),
+            coord(a1.1),
+            coord(cx),
+            coord(cy),
+            coord(b0.0),
+            coord(b0.1),
+            r,
+            r,
+            large_b,
+            coord(b1.0),
+            coord(b1.1),
+            coord(cx),
+            coord(cy),
+            coord(a0.0),
+            coord(a0.1),
+        );
+        svg.path(&d, &alpha_color(&colors[*a], "88"), None);
+    }
+    for entity in 0..n {
+        let (start, end) = arcs[entity];
+        if end <= start {
+            continue;
+        }
+        let mid = (start + end) / 2.0;
+        let degrees = mid.to_degrees();
+        let (x, y) = polar(cx, cy, radius + 14.0, degrees);
+        let cosine = mid.cos();
+        let anchor = if cosine < -0.01 {
+            "end"
+        } else if cosine > 0.01 {
+            "start"
+        } else {
+            "middle"
+        };
+        svg.text(x, y + 4.0, &names[entity], 11.0, &theme.muted, anchor);
+    }
+    Ok(finish(spec, svg))
+}

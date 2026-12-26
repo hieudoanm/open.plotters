@@ -5,8 +5,8 @@ use plot::{
 
 #[test]
 fn examples_validate_against_declared_kind() {
-    assert_eq!(chart_types().len(), 63);
-    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 60);
+    assert_eq!(chart_types().len(), 75);
+    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 72);
     for item in chart_types() {
         let example = example_chart(&item.kind).unwrap();
         assert_eq!(example["type"].as_str().unwrap(), item.kind);
@@ -1025,7 +1025,7 @@ fn round_three_chart_kind_aliases_are_accepted() {
             "raincloud",
         ),
         (
-            r#"{"type":"node_link","values":[{"label":"a/b","value":1}]}"#,
+            r#"{"type":"tree_diagram","values":[{"label":"a/b","value":1}]}"#,
             "tree",
         ),
         (
@@ -1185,5 +1185,171 @@ fn round_three_charts_are_deterministic() {
         assert_eq!(first, second, "{kind} must be deterministic");
         assert!(!first.contains("NaN"), "{kind} emitted NaN");
         assert!(!first.contains("Infinity"), "{kind} emitted Infinity");
+    }
+}
+
+#[test]
+fn round_four_chart_kind_aliases_are_accepted() {
+    let cases = [
+        (
+            r#"{"type":"scatterplot_matrix","labels":["a","b"],"series":[{"name":"x","values":[1,2]}]}"#,
+            "splom",
+        ),
+        (
+            r#"{"type":"chord_diagram","heatmap":{"rows":[{"label":"a","values":[0,1]},{"label":"b","values":[1,0]}]}}"#,
+            "chord",
+        ),
+        (
+            r#"{"type":"arc_diagram","links":[{"source":"a","target":"b","value":1}]}"#,
+            "arc",
+        ),
+        (
+            r#"{"type":"node_link","links":[{"source":"a","target":"b","value":1}]}"#,
+            "network",
+        ),
+        (
+            r#"{"type":"tag_cloud","values":[{"label":"a","value":1}]}"#,
+            "word_cloud",
+        ),
+        (
+            r#"{"type":"venn_diagram","values":[{"label":"a","value":1},{"label":"b","value":1}]}"#,
+            "venn",
+        ),
+        (
+            r#"{"type":"bump_chart","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "bump",
+        ),
+        (
+            r#"{"type":"deviation_area","labels":["a"],"series":[{"name":"x","values":[1]},{"name":"y","values":[2]}]}"#,
+            "difference_area",
+        ),
+        (
+            r#"{"type":"nested_bar","labels":["a"],"series":[{"name":"x","values":[2]},{"name":"y","values":[1]}]}"#,
+            "bar_in_bar",
+        ),
+        (
+            r#"{"type":"floating_column","labels":["a"],"series":[{"name":"x","values":[1]},{"name":"y","values":[2]}]}"#,
+            "range_column",
+        ),
+        (
+            r#"{"type":"floating_bar","labels":["a"],"series":[{"name":"x","values":[1]},{"name":"y","values":[2]}]}"#,
+            "range_bar",
+        ),
+        (
+            r#"{"type":"normalized_bar","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "percent_bar",
+        ),
+    ];
+    for (spec, kind) in cases {
+        let output = render_json(spec).unwrap_or_else(|error| panic!("{kind}: {error}"));
+        assert_eq!(output.kind, kind);
+    }
+}
+
+#[test]
+fn round_four_chart_types_validate_their_payloads() {
+    let cases = [
+        (
+            r#"{"type":"splom","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "at least two",
+        ),
+        (
+            r#"{"type":"chord","heatmap":{"rows":[{"label":"a","values":[0,1]},{"label":"b","values":[1]}]}}"#,
+            "square",
+        ),
+        (
+            r#"{"type":"chord","heatmap":{"rows":[{"label":"a","values":[0,0]},{"label":"b","values":[0,0]}]}}"#,
+            "positive flow",
+        ),
+        (r#"{"type":"arc"}"#, "links[]"),
+        (r#"{"type":"network"}"#, "links[]"),
+        (
+            r#"{"type":"network","links":[{"source":"a","target":"a","value":1}]}"#,
+            "same node twice",
+        ),
+        (
+            r#"{"type":"word_cloud","values":[{"label":"a","value":-1}]}"#,
+            "positive",
+        ),
+        (
+            r#"{"type":"venn","values":[{"label":"a","value":1}]}"#,
+            "two or three distinct sets",
+        ),
+        (
+            r#"{"type":"venn","values":[{"label":"a","value":1},{"label":"b","value":1},{"label":"c","value":1},{"label":"d","value":1}]}"#,
+            "two or three distinct sets",
+        ),
+        (
+            r#"{"type":"difference_area","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "exactly two series",
+        ),
+        (
+            r#"{"type":"bar_in_bar","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "exactly two series",
+        ),
+        (
+            r#"{"type":"range_column","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "exactly two series",
+        ),
+        (
+            r#"{"type":"range_bar","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "exactly two series",
+        ),
+        (
+            r#"{"type":"percent_bar","labels":["a"],"series":[{"name":"x","values":[0]}]}"#,
+            "positive total",
+        ),
+    ];
+    for (spec, expected) in cases {
+        let error = render_json(spec).unwrap_err();
+        assert!(
+            error.contains(expected),
+            "{error} should contain {expected}"
+        );
+    }
+}
+
+#[test]
+fn round_four_chart_types_render_distinct_marks() {
+    let chord = render_json(&example_chart("chord").unwrap().to_string()).unwrap();
+    assert!(
+        chord.svg.matches("<path").count() >= 8,
+        "{}",
+        chord.svg.len()
+    );
+    let cloud = render_json(&example_chart("word_cloud").unwrap().to_string()).unwrap();
+    assert!(
+        cloud.svg.contains("performance") && cloud.svg.contains("embedded"),
+        "word cloud should place large and small words"
+    );
+    let venn = render_json(&example_chart("venn").unwrap().to_string()).unwrap();
+    assert_eq!(venn.svg.matches("<circle").count(), 3);
+    let bump = render_json(&example_chart("bump").unwrap().to_string()).unwrap();
+    assert!(bump.svg.matches("<circle").count() >= 16);
+    let network = render_json(&example_chart("network").unwrap().to_string()).unwrap();
+    assert!(network.svg.matches("<line").count() >= 8);
+}
+
+#[test]
+fn round_four_charts_are_deterministic() {
+    for kind in [
+        "splom",
+        "chord",
+        "arc",
+        "network",
+        "word_cloud",
+        "venn",
+        "bump",
+        "difference_area",
+        "bar_in_bar",
+        "range_column",
+        "range_bar",
+        "percent_bar",
+    ] {
+        let example = example_chart(kind).unwrap().to_string();
+        let first = render_json(&example).unwrap().svg;
+        let second = render_json(&example).unwrap().svg;
+        assert_eq!(first, second, "{kind} should be deterministic");
+        assert!(!first.contains("NaN"), "{kind} should not emit NaN");
     }
 }

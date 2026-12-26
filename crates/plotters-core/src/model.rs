@@ -63,6 +63,18 @@ pub enum ChartKind {
     Icicle,
     Tree,
     SmallMultiples,
+    Splom,
+    Chord,
+    Arc,
+    Network,
+    WordCloud,
+    Venn,
+    Bump,
+    DifferenceArea,
+    BarInBar,
+    RangeColumn,
+    RangeBar,
+    PercentBar,
     Gantt,
     Candlestick,
     Sankey,
@@ -145,6 +157,18 @@ impl ChartKind {
             Self::Icicle => "icicle",
             Self::Tree => "tree",
             Self::SmallMultiples => "small_multiples",
+            Self::Splom => "splom",
+            Self::Chord => "chord",
+            Self::Arc => "arc",
+            Self::Network => "network",
+            Self::WordCloud => "word_cloud",
+            Self::Venn => "venn",
+            Self::Bump => "bump",
+            Self::DifferenceArea => "difference_area",
+            Self::BarInBar => "bar_in_bar",
+            Self::RangeColumn => "range_column",
+            Self::RangeBar => "range_bar",
+            Self::PercentBar => "percent_bar",
             Self::Map => "map",
             Self::Hemicycle => "hemicycle",
             Self::OpposingBenches => "opposing_benches",
@@ -217,13 +241,25 @@ impl ChartKind {
             "gantt" | "gantt_chart" => Some(Self::Gantt),
             "candlestick" | "candles" | "ohlc" => Some(Self::Candlestick),
             "sankey" | "sankey_diagram" | "alluvial" => Some(Self::Sankey),
+            "splom" | "scatter_matrix" | "scatterplot_matrix" | "pairs" => Some(Self::Splom),
+            "chord" | "chord_diagram" => Some(Self::Chord),
+            "arc" | "arc_diagram" => Some(Self::Arc),
+            "network" | "node_link" | "graph" => Some(Self::Network),
+            "word_cloud" | "wordcloud" | "tag_cloud" => Some(Self::WordCloud),
+            "venn" | "venn_diagram" => Some(Self::Venn),
+            "bump" | "bump_chart" | "ranking" => Some(Self::Bump),
+            "difference_area" | "difference" | "deviation_area" => Some(Self::DifferenceArea),
+            "bar_in_bar" | "bar-in-bar" | "nested_bar" => Some(Self::BarInBar),
+            "range_column" | "floating_column" | "span_column" => Some(Self::RangeColumn),
+            "range_bar" | "floating_bar" | "span_bar" => Some(Self::RangeBar),
+            "percent_bar" | "percent_stacked_bar" | "normalized_bar" => Some(Self::PercentBar),
             "waterfall" => Some(Self::Waterfall),
             "funnel" => Some(Self::Funnel),
             "gauge" => Some(Self::Gauge),
             "treemap" => Some(Self::Treemap),
             "sunburst" => Some(Self::Sunburst),
             "icicle" | "partition" => Some(Self::Icicle),
-            "tree" | "tree_diagram" | "node_link" => Some(Self::Tree),
+            "tree" | "tree_diagram" => Some(Self::Tree),
             "small_multiples" | "trellis" | "small-multiples" | "facets" => {
                 Some(Self::SmallMultiples)
             }
@@ -291,6 +327,18 @@ impl ChartKind {
                 | Self::Icicle
                 | Self::Tree
                 | Self::SmallMultiples
+                | Self::Splom
+                | Self::Chord
+                | Self::Arc
+                | Self::Network
+                | Self::WordCloud
+                | Self::Venn
+                | Self::Bump
+                | Self::DifferenceArea
+                | Self::BarInBar
+                | Self::RangeColumn
+                | Self::RangeBar
+                | Self::PercentBar
                 | Self::MatrixBubble
                 | Self::QqPlot
                 | Self::Raincloud
@@ -584,6 +632,78 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             SmallMultiples,
             "Small multiples",
             "Trellis grid of per-series area panels on a shared scale.",
+            "labels + series[].values[]",
+        ),
+        (
+            Splom,
+            "SPLOM",
+            "Scatter plot matrix of pairwise variable panels.",
+            "labels + series[].values[]",
+        ),
+        (
+            Chord,
+            "Chord",
+            "Radial flow diagram of pairwise exchange magnitudes.",
+            "heatmap.rows[].values[]",
+        ),
+        (
+            Arc,
+            "Arc diagram",
+            "Nodes on a baseline connected by weighted arcs.",
+            "links[].source/target/value",
+        ),
+        (
+            Network,
+            "Network",
+            "Node-link diagram laid out on a circle by flow volume.",
+            "links[].source/target/value",
+        ),
+        (
+            WordCloud,
+            "Word cloud",
+            "Words sized by frequency in a deterministic spiral layout.",
+            "values[].value",
+        ),
+        (
+            Venn,
+            "Venn",
+            "Two- or three-set intersection diagram with region values.",
+            "values[].label (sets joined with &) + value",
+        ),
+        (
+            Bump,
+            "Bump",
+            "Ranking changes across time points.",
+            "labels + series[].values[]",
+        ),
+        (
+            DifferenceArea,
+            "Difference area",
+            "Deviation shading between two series split at crossings.",
+            "labels + series[2].values[]",
+        ),
+        (
+            BarInBar,
+            "Bar in bar",
+            "Nested bars comparing two magnitudes per category.",
+            "labels + series[2].values[]",
+        ),
+        (
+            RangeColumn,
+            "Range column",
+            "Floating vertical spans between lower and upper values.",
+            "labels + series[2].values[]",
+        ),
+        (
+            RangeBar,
+            "Range bar",
+            "Floating horizontal spans between lower and upper values.",
+            "labels + series[2].values[]",
+        ),
+        (
+            PercentBar,
+            "Percent bar",
+            "Horizontal 100%-normalized stacked bars.",
             "labels + series[].values[]",
         ),
         (

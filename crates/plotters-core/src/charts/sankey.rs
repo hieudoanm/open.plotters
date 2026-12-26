@@ -190,3 +190,163 @@ pub fn sankey(spec: &ChartSpec) -> Result<String, String> {
     }
     Ok(finish(spec, svg))
 }
+
+type LinkGraph = (Vec<String>, Vec<(usize, usize, f64)>);
+
+fn collect_links(spec: &ChartSpec, what: &str) -> Result<LinkGraph, String> {
+    validate_size(spec)?;
+    if spec.links.is_empty() {
+        return Err(format!("{what} charts require links[]"));
+    }
+    for link in &spec.links {
+        if link.source.trim().is_empty() || link.target.trim().is_empty() {
+            return Err(format!("{what} link source/target must not be empty"));
+        }
+        if link.source == link.target {
+            return Err(format!(
+                "{what} links must not reference the same node twice"
+            ));
+        }
+        if !link.value.is_finite() || link.value <= 0.0 {
+            return Err(format!(
+                "{what} link values must be positive finite numbers"
+            ));
+        }
+    }
+    let mut names: Vec<String> = Vec::new();
+    for link in &spec.links {
+        if !names.contains(&link.source) {
+            names.push(link.source.clone());
+        }
+        if !names.contains(&link.target) {
+            names.push(link.target.clone());
+        }
+    }
+    let index_of = |name: &str| names.iter().position(|n| n == name).unwrap();
+    let edges = spec
+        .links
+        .iter()
+        .map(|link| (index_of(&link.source), index_of(&link.target), link.value))
+        .collect();
+    Ok((names, edges))
+}
+
+pub fn arc(spec: &ChartSpec) -> Result<String, String> {
+    let (names, edges) = collect_links(spec, "arc")?;
+    let (mut svg, theme) = begin(spec);
+    let count = names.len();
+    let left = 48.0;
+    let right = spec.width as f64 - 48.0;
+    let baseline = spec.height as f64 - 56.0;
+    let xs: Vec<f64> = (0..count)
+        .map(|index| {
+            if count == 1 {
+                (left + right) / 2.0
+            } else {
+                left + (right - left) * index as f64 / (count - 1) as f64
+            }
+        })
+        .collect();
+    let max_value = edges
+        .iter()
+        .map(|(_, _, value)| *value)
+        .fold(0.0_f64, f64::max);
+    let max_width = xs
+        .windows(2)
+        .map(|w| w[1] - w[0])
+        .fold(f64::INFINITY, f64::min);
+    let mut sorted = edges.clone();
+    sorted.sort_by(|a, b| {
+        let span_a = (a.1 as isize - a.0 as isize).unsigned_abs();
+        let span_b = (b.1 as isize - b.0 as isize).unsigned_abs();
+        span_b.cmp(&span_a)
+    });
+    for (source, target, value) in &sorted {
+        let (x1, x2) = (xs[*source].min(xs[*target]), xs[*source].max(xs[*target]));
+        let radius = (x2 - x1) / 2.0;
+        let width = 1.0 + 5.0 * value / max_value;
+        let color = crate::svg::alpha_color(crate::svg::color_at(source % 12), "aa");
+        let d = format!(
+            "M{},{}A{},{} 0 0 1 {},{}",
+            crate::svg::coord(x1),
+            crate::svg::coord(baseline),
+            crate::svg::coord(radius),
+            crate::svg::coord(radius),
+            crate::svg::coord(x2),
+            crate::svg::coord(baseline),
+        );
+        svg.path(&d, "none", Some((&color, width)));
+    }
+    let _ = max_width;
+    for (index, name) in names.iter().enumerate() {
+        svg.circle(xs[index], baseline, 4.0, crate::svg::color_at(index % 12));
+        svg.text(
+            xs[index],
+            baseline + 18.0,
+            name,
+            11.0,
+            &theme.muted,
+            "middle",
+        );
+    }
+    Ok(finish(spec, svg))
+}
+
+pub fn network(spec: &ChartSpec) -> Result<String, String> {
+    let (names, edges) = collect_links(spec, "network")?;
+    let (mut svg, theme) = begin(spec);
+    let count = names.len();
+    let cx = spec.width as f64 / 2.0;
+    let cy = spec.height as f64 / 2.0 + 6.0;
+    let radius = (spec.width as f64).min(spec.height as f64) / 2.0 - 64.0;
+    // order nodes by descending total flow around the circle for a deterministic, legible layout
+    let mut weight = vec![0.0_f64; count];
+    for (source, target, value) in &edges {
+        weight[*source] += value;
+        weight[*target] += value;
+    }
+    let mut order: Vec<usize> = (0..count).collect();
+    order.sort_by(|a, b| weight[*b].total_cmp(&weight[*a]));
+    let mut position = vec![0usize; count];
+    for (slot, node) in order.iter().enumerate() {
+        position[*node] = slot;
+    }
+    let coords: Vec<(f64, f64)> = (0..count)
+        .map(|node| {
+            let angle = -90.0 + 360.0 * position[node] as f64 / count as f64;
+            crate::svg::polar(cx, cy, radius, angle)
+        })
+        .collect();
+    let max_value = edges
+        .iter()
+        .map(|(_, _, value)| *value)
+        .fold(0.0_f64, f64::max);
+    let max_weight = weight.iter().copied().fold(0.0_f64, f64::max);
+    for (source, target, value) in &edges {
+        let width = 0.8 + 4.2 * value / max_value;
+        svg.line(
+            coords[*source].0,
+            coords[*source].1,
+            coords[*target].0,
+            coords[*target].1,
+            &crate::svg::alpha_color(&theme.muted, "66"),
+            width,
+        );
+    }
+    for (node, name) in names.iter().enumerate() {
+        let (x, y) = coords[node];
+        let r = 4.0 + 9.0 * weight[node] / max_weight;
+        svg.circle(x, y, r, crate::svg::color_at(node % 12));
+        let angle = (-90.0 + 360.0 * position[node] as f64 / count as f64).to_radians();
+        let anchor = if angle.cos() < -0.01 {
+            "end"
+        } else if angle.cos() > 0.01 {
+            "start"
+        } else {
+            "middle"
+        };
+        let (lx, ly) = crate::svg::polar(cx, cy, radius + r + 8.0, angle.to_degrees());
+        svg.text(lx, ly + 4.0, name, 11.0, &theme.muted, anchor);
+    }
+    Ok(finish(spec, svg))
+}

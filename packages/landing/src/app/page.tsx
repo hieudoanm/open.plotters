@@ -25,8 +25,8 @@ export const metadata: Metadata = {
 const FEATURES: Feature[] = [
   {
     icon: PiChartLineUp,
-    title: 'Sixty statistical charts',
-    body: 'Line, area, step line, scatter, bubble, categorical, radial, grouped and stacked bars, distribution, density, multivariate, flow and part-to-whole charts — sixty kinds sharing one consistent JSON model.',
+    title: 'Seventy-two statistical charts',
+    body: 'Line, area, step line, scatter, bubble, categorical, radial, grouped and stacked bars, distribution, density, multivariate, flow and part-to-whole charts — seventy-two kinds sharing one consistent JSON model.',
   },
   {
     icon: PiMapTrifold,
@@ -182,7 +182,7 @@ const HomePage: NextPage = () => (
       primary={{ label: 'Try the live demo', href: '#demo' }}
       secondary={{ label: 'View on GitHub', href: GITHUB_URL, external: true }}
       stats={[
-        { value: '60', label: 'chart types' },
+        { value: '72', label: 'chart types' },
         { value: '226', label: 'embedded maps' },
         { value: '0', label: 'server calls' },
       ]}>

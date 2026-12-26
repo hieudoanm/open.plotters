@@ -1,24 +1,25 @@
 # 02 — Features
 
-## Chart kinds (63)
+## Chart kinds (75)
 
-Sixty general statistical kinds:
+Seventy-two general statistical kinds:
 
 - XY: `line`, `area`, `step_line`, `stem`, `connected_scatter`, `scatter`,
   `bubble`, `hexbin`
 - Categorical/radial: `bar`, `column`, `lollipop`, `dot_plot`, `pareto`, `pie`,
   `donut`, `polar_area`, `radial_bar`, `radial_column`, `waffle`,
-  `packed_bubble`
+  `packed_bubble`, `word_cloud`, `venn`
 - Grouped/stacked categories: `grouped_column`, `stacked_column`,
-  `percent_column`, `grouped_bar`, `stacked_bar`, `streamgraph`, `stacked_area`,
-  `percent_area`, `range_area`, `small_multiples`, `population_pyramid`,
-  `bullet`
+  `percent_column`, `grouped_bar`, `stacked_bar`, `percent_bar`, `streamgraph`,
+  `stacked_area`, `percent_area`, `range_area`, `small_multiples`,
+  `population_pyramid`, `bullet`, `bump`, `difference_area`, `bar_in_bar`,
+  `range_column`, `range_bar`
 - Distribution: `histogram`, `boxplot`, `violin`, `strip_plot`, `beeswarm`,
   `density`, `ridgeline`, `ecdf`, `qq_plot`, `raincloud`
 - Multivariate/grid: `radar`, `heatmap`, `matrix_bubble`, `dumbbell`, `slope`,
-  `parallel_coordinates`, `horizon`
+  `parallel_coordinates`, `horizon`, `splom`, `chord`
 - Flow/part-to-whole: `waterfall`, `funnel`, `gauge`, `treemap`, `sunburst`,
-  `icicle`, `tree`, `marimekko`, `sankey`
+  `icicle`, `tree`, `marimekko`, `sankey`, `arc`, `network`
 - Timeline/financial: `gantt`, `candlestick`
 
 Specialized kinds:
@@ -41,7 +42,12 @@ Aliases accepted by `ChartKind::parse`: `horizontal_bar`, `vertical_bar`,
 `span_area`, `radial-column`, `circular_barplot`, `radial_barplot`,
 `packed-bubble`, `proportional_circles`, `qq`, `q-q`, `quantile_quantile`,
 `raincloud_plot`, `trellis`, `small-multiples`, `facets`, `tree_diagram`,
-`node_link`, `gantt_chart`, `candles`, `ohlc`, `sankey_diagram` and `alluvial`.
+`gantt_chart`, `candles`, `ohlc`, `sankey_diagram`, `alluvial`,
+`scatter_matrix`, `scatterplot_matrix`, `pairs`, `chord_diagram`, `arc_diagram`,
+`node_link`, `graph`, `wordcloud`, `tag_cloud`, `venn_diagram`, `bump_chart`,
+`ranking`, `difference`, `deviation_area`, `bar-in-bar`, `nested_bar`,
+`floating_column`, `span_column`, `floating_bar`, `span_bar`,
+`percent_stacked_bar` and `normalized_bar`.
 
 ## Spec format
 

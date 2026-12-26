@@ -35,6 +35,8 @@ apart. Sixty kinds are general statistical charts; `map`, `hemicycle` and
 | `waffle`        | `values[{label,value,color?}]` | 10×10 grid of unit squares showing proportions.          |
 | `radial_column` | `values[{label,value,color?}]` | Circular barplot radiating outward (`circular_barplot`). |
 | `packed_bubble` | `values[{label,value,color?}]` | Proportionally sized non-overlapping circles.            |
+| `word_cloud`    | `values[{label,value,color?}]` | Frequency-scaled words in a deterministic spiral.        |
+| `venn`          | `values[{label,value}]`        | Two/three-set overlaps; labels join sets with `&`.       |
 
 ## Multi-series categorical charts
 
@@ -63,6 +65,12 @@ labels.
 | `dumbbell`             | horizontal    | Paired range per category; exactly two series.            |
 | `slope`                | horizontal    | Slopegraph across ordered points (`slopegraph`).          |
 | `parallel_coordinates` | vertical axes | Multivariate normalized profiles (`parallel`).            |
+| `percent_bar`          | horizontal    | 100%-normalized stacked bars (`normalized_bar`).          |
+| `range_column`         | vertical      | Floating spans between two series (`floating_column`).    |
+| `range_bar`            | horizontal    | Floating spans between two series (`floating_bar`).       |
+| `difference_area`      | horizontal    | Sign-split deviation fill; exactly two series.            |
+| `bar_in_bar`           | horizontal    | Nested bars comparing two series (`nested_bar`).          |
+| `bump`                 | horizontal    | Rank changes across ordered points (`bump_chart`).        |
 
 ## Distribution charts
 
@@ -81,11 +89,13 @@ labels.
 
 ## Matrix and multivariate charts
 
-| Kind            | Payload                                            | Notes                                    |
-| --------------- | -------------------------------------------------- | ---------------------------------------- |
-| `heatmap`       | `heatmap.columns` + `heatmap.rows[{label,values}]` | Color-scaled matrix (`heat_map`).        |
-| `matrix_bubble` | `heatmap.columns` + `heatmap.rows[{label,values}]` | Balloon plot sized by value (`balloon`). |
-| `radar`         | `labels` + `series[].values[]`                     | One value per label (`spider`).          |
+| Kind            | Payload                                            | Notes                                            |
+| --------------- | -------------------------------------------------- | ------------------------------------------------ |
+| `heatmap`       | `heatmap.columns` + `heatmap.rows[{label,values}]` | Color-scaled matrix (`heat_map`).                |
+| `matrix_bubble` | `heatmap.columns` + `heatmap.rows[{label,values}]` | Balloon plot sized by value (`balloon`).         |
+| `radar`         | `labels` + `series[].values[]`                     | One value per label (`spider`).                  |
+| `splom`         | `labels` + `series[].values[]`                     | Scatter plot matrix across dimensions (`pairs`). |
+| `chord`         | `heatmap.rows[{label,values}]` square matrix       | Ribbons joining entity arcs (`chord_diagram`).   |
 
 ## Flow and part-to-whole charts
 
@@ -107,9 +117,11 @@ labels.
 
 ## Flow network charts
 
-| Kind     | Payload                        | Notes                                             |
-| -------- | ------------------------------ | ------------------------------------------------- |
-| `sankey` | `links[{source,target,value}]` | Weighted flow ribbons between nodes (`alluvial`). |
+| Kind      | Payload                        | Notes                                                   |
+| --------- | ------------------------------ | ------------------------------------------------------- |
+| `sankey`  | `links[{source,target,value}]` | Weighted flow ribbons between nodes (`alluvial`).       |
+| `arc`     | `links[{source,target,value}]` | Nodes on a baseline joined by arcs (`arc_diagram`).     |
+| `network` | `links[{source,target,value}]` | Circular node-link layout by flow volume (`node_link`). |
 
 Sankey links must form a directed acyclic graph — cyclic links are rejected with
 a diagnostic. Node columns are assigned by longest-path layering.
@@ -160,8 +172,18 @@ the flag, the largest party is treated as the government side.
 `stem_plot`, `hex_bin`, `hexagonal_binning`, `stacked-area`, `waffle_chart`,
 `isotype`, `tornado`, `butterfly`, `pyramid`, `mosaic`, `mekko`,
 `horizon_chart`, `percent_stacked_column`, `normalized_column`, `bullet_chart`,
-`bullet_graph`, `partition`, `balloon`, `balloon_plot` and `bubble_matrix` in
-addition to the canonical names above.
+`bullet_graph`, `partition`, `balloon`, `balloon_plot`, `bubble_matrix`,
+`trajectory`, `connected-scatter`, `percent_stacked_area`, `normalized_area`,
+`band`, `confidence_band`, `span_area`, `radial-column`, `circular_barplot`,
+`radial_barplot`, `packed-bubble`, `proportional_circles`, `qq`, `q-q`,
+`quantile_quantile`, `raincloud_plot`, `trellis`, `small-multiples`, `facets`,
+`tree_diagram`, `gantt_chart`, `candles`, `ohlc`, `sankey_diagram`, `alluvial`,
+`scatter_matrix`, `scatterplot_matrix`, `pairs`, `chord_diagram`, `arc_diagram`,
+`node_link`, `graph`, `wordcloud`, `tag_cloud`, `venn_diagram`, `bump_chart`,
+`ranking`, `difference`, `deviation_area`, `bar-in-bar`, `nested_bar`,
+`floating_column`, `span_column`, `floating_bar`, `span_bar`,
+`percent_stacked_bar` and `normalized_bar` in addition to the canonical names
+above.
 
 ## Picking a kind
 
@@ -170,17 +192,21 @@ addition to the canonical names above.
 - Compare one series across categories → `column` / `bar` / `lollipop` /
   `dot_plot`; prioritize contributors → `pareto`
 - Compare magnitudes radially → `polar_area`; progress toward a maximum per
-  category → `radial_bar`
+  category → `radial_bar`; text frequency emphasis → `word_cloud`; set overlap
+  sizes → `venn`
 - Compare several series across shared categories → grouped or stacked
   column/bar; emphasize flowing composition over time → `streamgraph`;
   part-to-whole composition over time → `stacked_area`; compare proportional mix
-  → `percent_column`
+  → `percent_column` / `percent_bar`; pairwise variable relationships → `splom`
 - Compare two groups per category back to back → `population_pyramid`; actual
   performance vs target → `bullet`; column width and height both meaningful →
   `marimekko`; dense rows of many overlapping series → `horizon`
 - Change between two paired values per category → `dumbbell`; rank change across
   ordered points → `slope`; continuous lower/upper bounds over a domain →
-  `range_area`; one panel per series → `small_multiples`
+  `range_area`; one panel per series → `small_multiples`; categorical min/max
+  spans → `range_column` / `range_bar`; deviation between two series →
+  `difference_area`; two nested magnitudes per category → `bar_in_bar`; ranking
+  over time → `bump`; proportional mix horizontally → `percent_bar`
 - Static part-of-whole proportions → `pie` / `donut` / `treemap` / `waffle` /
   `packed_bubble`; hierarchical proportions → `sunburst` / `icicle` / `tree`
 - Contribution to a running total → `waterfall`; stage conversion → `funnel`
@@ -195,6 +221,8 @@ addition to the canonical names above.
 - Matrix of values → `heatmap` or `matrix_bubble`; multivariate profile →
   `radar` or `parallel_coordinates`
 - Task schedules over time → `gantt`; price movement per period → `candlestick`
-- Flow quantities between stages or entities → `sankey`
+- Flow quantities between stages or entities → `sankey`; pairwise exchange
+  magnitudes → `chord`; relational structure on a baseline → `arc`; general
+  node-link relationships → `network`
 - Regional numeric or categorical values → `map`
 - Legislative seat allocation → `hemicycle` / `opposing_benches`

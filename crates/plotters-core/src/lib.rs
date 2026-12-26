@@ -54,6 +54,18 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::PercentArea => charts::matrix::percent_area(spec),
         ChartKind::RangeArea => charts::matrix::range_area(spec),
         ChartKind::SmallMultiples => charts::matrix::small_multiples(spec),
+        ChartKind::Splom => charts::matrix::splom(spec),
+        ChartKind::Chord => charts::heatmap::chord(spec),
+        ChartKind::Arc => charts::sankey::arc(spec),
+        ChartKind::Network => charts::sankey::network(spec),
+        ChartKind::WordCloud => charts::hierarchy::word_cloud(spec),
+        ChartKind::Venn => charts::hierarchy::venn(spec),
+        ChartKind::Bump => charts::matrix::bump(spec),
+        ChartKind::DifferenceArea => charts::matrix::difference_area(spec),
+        ChartKind::BarInBar => charts::matrix::bar_in_bar(spec),
+        ChartKind::RangeColumn => charts::matrix::range_column(spec),
+        ChartKind::RangeBar => charts::matrix::range_bar(spec),
+        ChartKind::PercentBar => charts::matrix::percent_bar(spec),
         ChartKind::PercentColumn => charts::matrix::percent_column(spec),
         ChartKind::PopulationPyramid => charts::matrix::population_pyramid(spec),
         ChartKind::Marimekko => charts::matrix::marimekko(spec),
@@ -300,6 +312,146 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
             {"name":"South","color":"#a78bfa","values":[18,16,17,15,18,21]},
             {"name":"East","color":"#f472b6","values":[8,11,15,18,17,22]},
             {"name":"West","color":"#fbbf24","values":[15,14,16,19,22,20]}
+          ]
+        }"##
+        }
+        ChartKind::Splom => {
+            r##"{
+          "type":"splom","theme":"dark","title":"Iris measurements",
+          "labels":["Sepal L","Sepal W","Petal L","Petal W"],
+          "series":[
+            {"name":"Setosa","color":"#22d3ee","values":[5.1,3.5,1.4,0.2]},
+            {"name":"Setosa 2","color":"#22d3ee","values":[4.9,3.0,1.4,0.2]},
+            {"name":"Versicolor","color":"#a78bfa","values":[7.0,3.2,4.7,1.4]},
+            {"name":"Versicolor 2","color":"#a78bfa","values":[6.4,3.2,4.5,1.5]},
+            {"name":"Virginica","color":"#f472b6","values":[6.3,3.3,6.0,2.5]},
+            {"name":"Virginica 2","color":"#f472b6","values":[5.8,2.7,5.1,1.9]}
+          ]
+        }"##
+        }
+        ChartKind::Chord => {
+            r##"{
+          "type":"chord","theme":"dark","title":"Migration flows",
+          "heatmap":{
+            "rows":[
+              {"label":"Asia","values":[0,12,8,5]},
+              {"label":"Europe","values":[10,0,6,7]},
+              {"label":"Africa","values":[7,9,0,3]},
+              {"label":"Americas","values":[6,8,4,0]}
+            ]
+          }
+        }"##
+        }
+        ChartKind::Arc => {
+            r##"{
+          "type":"arc","theme":"dark","title":"Citation network",
+          "links":[
+            {"source":"Alpha","target":"Beta","value":4},
+            {"source":"Beta","target":"Gamma","value":3},
+            {"source":"Alpha","target":"Gamma","value":2},
+            {"source":"Gamma","target":"Delta","value":5},
+            {"source":"Beta","target":"Delta","value":2},
+            {"source":"Alpha","target":"Delta","value":1},
+            {"source":"Epsilon","target":"Gamma","value":3}
+          ]
+        }"##
+        }
+        ChartKind::Network => {
+            r##"{
+          "type":"network","theme":"dark","title":"Trade relationships",
+          "links":[
+            {"source":"USA","target":"China","value":8},
+            {"source":"USA","target":"Germany","value":5},
+            {"source":"China","target":"Germany","value":6},
+            {"source":"USA","target":"Japan","value":4},
+            {"source":"China","target":"Japan","value":5},
+            {"source":"Germany","target":"Japan","value":3},
+            {"source":"USA","target":"Brazil","value":2},
+            {"source":"China","target":"Brazil","value":3}
+          ]
+        }"##
+        }
+        ChartKind::WordCloud => {
+            r##"{
+          "type":"word_cloud","theme":"dark","title":"Survey keywords",
+          "values":[
+            {"label":"performance","value":92},{"label":"usability","value":74},{"label":"rust","value":68},
+            {"label":"charts","value":61},{"label":"svg","value":52},{"label":"wasm","value":44},
+            {"label":"deterministic","value":36},{"label":"portable","value":30},{"label":"fast","value":26},
+            {"label":"embedded","value":20},{"label":"simple","value":16},{"label":"open","value":12}
+          ]
+        }"##
+        }
+        ChartKind::Venn => {
+            r##"{
+          "type":"venn","theme":"dark","title":"Language adoption",
+          "values":[
+            {"label":"Rust","value":48},{"label":"Python","value":62},{"label":"TypeScript","value":55},
+            {"label":"Rust&Python","value":18},{"label":"Rust&TypeScript","value":12},
+            {"label":"Python&TypeScript","value":24},{"label":"Rust&Python&TypeScript","value":8}
+          ]
+        }"##
+        }
+        ChartKind::Bump => {
+            r##"{
+          "type":"bump","theme":"dark","title":"Product ranking over time",
+          "labels":["Q1","Q2","Q3","Q4"],
+          "series":[
+            {"name":"Alpha","color":"#22d3ee","values":[42,58,49,74]},
+            {"name":"Beta","color":"#a78bfa","values":[58,49,62,55]},
+            {"name":"Gamma","color":"#f472b6","values":[35,44,58,49]},
+            {"name":"Delta","color":"#fbbf24","values":[49,35,42,40]}
+          ]
+        }"##
+        }
+        ChartKind::DifferenceArea => {
+            r##"{
+          "type":"difference_area","theme":"dark","title":"Revenue vs target",
+          "labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug"],
+          "series":[
+            {"name":"Actual","color":"#22d3ee","values":[42,58,49,74,68,82,77,91]},
+            {"name":"Target","color":"#a78bfa","values":[50,52,55,60,65,70,75,80]}
+          ]
+        }"##
+        }
+        ChartKind::BarInBar => {
+            r##"{
+          "type":"bar_in_bar","theme":"dark","title":"Revenue vs cost by region",
+          "labels":["North","South","East","West"],
+          "series":[
+            {"name":"Revenue","color":"#22d3ee","values":[82,64,91,58]},
+            {"name":"Cost","color":"#f472b6","values":[54,41,62,44]}
+          ]
+        }"##
+        }
+        ChartKind::RangeColumn => {
+            r##"{
+          "type":"range_column","theme":"dark","title":"Daily temperature range","y_label":"°C",
+          "labels":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+          "series":[
+            {"name":"Low","color":"#22d3ee","values":[8,10,7,9,12,14,11]},
+            {"name":"High","color":"#f472b6","values":[18,21,16,19,24,27,22]}
+          ]
+        }"##
+        }
+        ChartKind::RangeBar => {
+            r##"{
+          "type":"range_bar","theme":"dark","title":"Salary bands by level","x_label":"k$",
+          "labels":["Junior","Mid","Senior","Staff","Principal"],
+          "series":[
+            {"name":"Min","color":"#22d3ee","values":[55,75,105,135,165]},
+            {"name":"Max","color":"#f472b6","values":[85,115,150,185,225]}
+          ]
+        }"##
+        }
+        ChartKind::PercentBar => {
+            r##"{
+          "type":"percent_bar","theme":"dark","title":"Channel mix by segment",
+          "labels":["Enterprise","SMB","Startup"],
+          "series":[
+            {"name":"Organic","color":"#22d3ee","values":[40,55,70]},
+            {"name":"Paid","color":"#a78bfa","values":[35,30,18]},
+            {"name":"Referral","color":"#f472b6","values":[25,15,12]}
           ]
         }"##
         }
@@ -828,9 +980,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn sixty_general_chart_types_are_registered() {
+    fn seventy_two_general_chart_types_are_registered() {
         let basic = chart_types().into_iter().filter(|item| item.basic).count();
-        assert_eq!(basic, 60);
+        assert_eq!(basic, 72);
     }
 
     #[test]
