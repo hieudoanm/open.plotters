@@ -4,36 +4,36 @@ import SectionHead from '@/components/molecules/SectionHead';
 import { PiBank, PiChartLineUp, PiMapTrifold } from 'react-icons/pi';
 
 export const metadata: Metadata = {
-  title: 'Playground',
+  title: 'Gallery',
   description:
-    'Render OpenPlotters charts live in your browser — pick a chart family, switch chart-type tabs, and compare built-in examples via WebAssembly.',
-  alternates: { canonical: '/playground/' },
+    'Browse every OpenPlotters chart live in your browser — searchable galleries of statistical charts, assembly layouts and geographic maps rendered via WebAssembly.',
+  alternates: { canonical: '/gallery/' },
 };
 
-interface PlaygroundCard {
+interface GalleryCard {
   href: string;
   title: string;
   description: string;
   icon: typeof PiChartLineUp;
 }
 
-const SECTIONS: PlaygroundCard[] = [
+const SECTIONS: GalleryCard[] = [
   {
-    href: '/playground/charts/',
+    href: '/gallery/charts/',
     title: 'Charts',
     description:
       'Seventy-two statistical kinds — XY, categorical, distribution, matrix, flow and part-to-whole charts sharing one JSON model.',
     icon: PiChartLineUp,
   },
   {
-    href: '/playground/legislation/',
+    href: '/gallery/legislation/',
     title: 'Legislation',
     description:
       'Five assembly layouts — hemicycle, Westminster benches, horseshoe, seat grid and waffle, one mark per seat with party strength at a glance.',
     icon: PiBank,
   },
   {
-    href: '/playground/maps/',
+    href: '/gallery/maps/',
     title: 'Maps',
     description:
       'Browse every country outline in the embedded atlas as a live-rendered gallery — search, filter by continent, and inspect province, state and prefecture-level regions.',
@@ -41,13 +41,13 @@ const SECTIONS: PlaygroundCard[] = [
   },
 ];
 
-const PlaygroundPage: NextPage = () => (
+const GalleryPage: NextPage = () => (
   <main>
     <section className="pt-20 pb-10">
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
-          title="Chart playground."
-          description="Every chart below is rendered in your browser by @open.plotters/wasm — the same Rust core that powers the crate, compiled to WebAssembly. Pick a family, then switch chart-type tabs."
+          title="Chart gallery."
+          description="Everything below is rendered in your browser by @open.plotters/wasm — the same Rust core that powers the crate, compiled to WebAssembly. Pick a family, then search and filter the live galleries."
         />
       </div>
     </section>
@@ -58,16 +58,11 @@ const PlaygroundPage: NextPage = () => (
             key={href}
             href={href}
             className="card border-base-300 bg-base-100 hover:border-primary/60 group border p-6 no-underline transition-colors">
-            <div className="bg-primary/10 text-primary mb-4 flex h-11 w-11 items-center justify-center rounded-lg">
-              <Icon className="h-6 w-6" />
-            </div>
-            <h2 className="text-base-content m-0 text-lg font-semibold">
+            <Icon className="text-primary h-7 w-7" />
+            <h2 className="text-base-content mt-4 text-lg font-bold">
               {title}
             </h2>
-            <p className="text-base-content/60 mt-2 text-sm">{description}</p>
-            <span className="text-primary mt-4 inline-block text-sm font-semibold">
-              Open playground →
-            </span>
+            <p className="text-base-content/70 mt-2 text-sm">{description}</p>
           </Link>
         ))}
       </div>
@@ -75,4 +70,4 @@ const PlaygroundPage: NextPage = () => (
   </main>
 );
 
-export default PlaygroundPage;
+export default GalleryPage;

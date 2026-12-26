@@ -6,7 +6,7 @@
   subdivision-map discovery, tests
 - `plotters-wasm` bindings + `@open.plotters/wasm` package + `pkg/` build
 - `plotters-python` bindings + `packages/data` uv CLI/consumer test suite
-- Landing: home, playground, docs engine, SEO/GEO metadata
+- Landing: home, gallery, docs engine, SEO/GEO metadata
 - Repo plumbing: pnpm/turbo, husky, renovate, CI workflows
 
 ## Next

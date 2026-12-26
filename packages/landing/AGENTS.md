@@ -1,8 +1,8 @@
 # AGENTS.md — packages/landing
 
 Next.js 16 static-export site for OpenPlotters: marketing home, a live
-WASM-powered chart playground (`/playground/`), and a Markdown-driven docs
-section (`/docs/`). Deployed to GitHub Pages at
+WASM-powered chart galleries (`/gallery/`), and a Markdown-driven docs section
+(`/docs/`). Deployed to GitHub Pages at
 `https://hieudoanm.github.io/open.plotters/`.
 
 ## Commands
@@ -21,13 +21,14 @@ pnpm e2e:screenshots  # render out/ into screenshots/*.png
 
 ## Structure
 
-- `src/app/` — routes: `/`, `/playground/`, `/docs/[[...slug]]`, plus
+- `src/app/` — routes: `/`, `/gallery/`, `/docs/[[...slug]]`, plus
   `robots.ts`/`sitemap.ts`/`manifest.ts`/`api/search-index`
 - `src/components/molecules/` — shared Navbar/Hero/Features/CTA/Footer/
   Terminal/ThemeToggle/DocsSearch (shared contract with sibling `open.*`
   landings — pass content via props, do not fork)
-- `src/components/Playground.tsx` — client component that dynamic-imports
-  `@open.plotters/wasm` and renders charts live
+- `src/components/KindGallery.tsx` and `src/components/MapGallery.tsx` — client
+  components that dynamic-import `@open.plotters/wasm` and render searchable
+  live chart galleries
 - `src/lib/` — `docs.ts` (Markdown → HTML + search index), `site.ts`,
   `sections.ts`, `paths.ts`
 - `docs/` — documentation pages rendered by the docs engine

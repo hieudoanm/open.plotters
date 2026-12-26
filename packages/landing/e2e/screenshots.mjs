@@ -57,10 +57,10 @@ const DOC_PAGES = [
 
 const PAGES = [
   { path: '/', name: 'home' },
-  { path: '/playground/', name: 'playground' },
-  { path: '/playground/charts/', name: 'playground-charts' },
-  { path: '/playground/legislation/', name: 'playground-legislation' },
-  { path: '/playground/maps/', name: 'playground-maps' },
+  { path: '/gallery/', name: 'gallery' },
+  { path: '/gallery/charts/', name: 'gallery-charts' },
+  { path: '/gallery/legislation/', name: 'gallery-legislation' },
+  { path: '/gallery/maps/', name: 'gallery-maps' },
   ...DOC_PAGES.map((slug) => ({
     path: `/docs/${slug ? `${slug}/` : ''}`,
     name: slug ? `docs-${slug.replaceAll('/', '-')}` : 'docs',

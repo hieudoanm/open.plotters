@@ -73,7 +73,7 @@ The Python package exposes the same seven operations as dict-based functions:
 
 ## Landing
 
-`/` home, `/playground/` live renderers split into charts, legislation and maps
+`/` home, `/gallery/` live renderers split into charts, legislation and maps
 sections, `/docs/` documentation with search.
 
 ## Maps

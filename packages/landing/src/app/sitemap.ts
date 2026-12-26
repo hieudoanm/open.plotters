@@ -6,19 +6,19 @@ export const dynamic = 'force-static';
 
 const sitemap = (): MetadataRoute.Sitemap => [
   { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
-  { url: `${SITE_URL}playground/`, changeFrequency: 'weekly', priority: 0.9 },
+  { url: `${SITE_URL}gallery/`, changeFrequency: 'weekly', priority: 0.9 },
   {
-    url: `${SITE_URL}playground/charts/`,
+    url: `${SITE_URL}gallery/charts/`,
     changeFrequency: 'weekly',
     priority: 0.9,
   },
   {
-    url: `${SITE_URL}playground/legislation/`,
+    url: `${SITE_URL}gallery/legislation/`,
     changeFrequency: 'weekly',
     priority: 0.9,
   },
   {
-    url: `${SITE_URL}playground/maps/`,
+    url: `${SITE_URL}gallery/maps/`,
     changeFrequency: 'weekly',
     priority: 0.9,
   },

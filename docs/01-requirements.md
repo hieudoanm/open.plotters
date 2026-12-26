@@ -17,7 +17,7 @@
 - `wasm32-unknown-unknown` compatible: no threads, render-path I/O, clock or RNG
   in `plotters-core`
 - Minimal dependencies (serde/serde_json plus pure-Rust deflate in the core)
-- Fast enough for interactive chart switching in the playground
+- Fast enough for interactive chart switching in the gallery
 
 ## Platform
 

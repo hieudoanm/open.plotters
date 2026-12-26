@@ -75,4 +75,4 @@ encoding boundary is handled inside the `open-plotters` wrapper. See the
 - Learn the [chart specification](../concepts/chart-spec.md) fields.
 - Browse every kind in [chart types](../guides/chart-types.md).
 - Prototype interactively in the
-  [playground](https://hieudoanm.github.io/open.plotters/playground/).
+  [gallery](https://hieudoanm.github.io/open.plotters/gallery/).

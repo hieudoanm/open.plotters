@@ -107,7 +107,7 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
         name={SITE_NAME}
         logoSrc={LOGO}
         links={[
-          { label: 'Playground', href: '/playground/' },
+          { label: 'Gallery', href: '/gallery/' },
           { label: 'Docs', href: '/docs/' },
         ]}
         githubUrl={GITHUB_URL}

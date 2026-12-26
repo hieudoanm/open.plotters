@@ -24,7 +24,7 @@ output" workflows.
 
 `plotters-wasm` exposes the same core to JavaScript as `@open.plotters/wasm`.
 `plotters-python` exposes it to Python as `open-plotters`. `packages/landing`
-demonstrates it live in the browser playground, while `packages/data` provides a
+demonstrates it live in the browser gallery, while `packages/data` provides a
 small Python data pipeline and executable smoke tests.
 
 ## Non-goals

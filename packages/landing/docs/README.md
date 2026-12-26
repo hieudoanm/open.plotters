@@ -32,6 +32,6 @@ natively, in Python through `open-plotters`, and in the browser through the
 
 ## Live demo
 
-The [playground](https://hieudoanm.github.io/open.plotters/playground/) renders
-every built-in chart in your browser with no server calls — a good place to
-compare chart types and inspect atlas region ids before writing code.
+The [gallery](https://hieudoanm.github.io/open.plotters/gallery/) renders every
+built-in chart in your browser with no server calls — a good place to compare
+chart types and inspect atlas region ids before writing code.

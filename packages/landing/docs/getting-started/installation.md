@@ -37,7 +37,7 @@ if (result.ok) element.innerHTML = result.output.svg;
 ```
 
 The generated `pkg/` directory is gitignored — it is rebuilt before every
-deployment and before running the playground.
+deployment and before running the gallery.
 
 ## Python
 
@@ -60,9 +60,9 @@ dependency; run `cd packages/data && uv sync` to build and install it into that
 project's virtual environment. After changing the Rust core, refresh the cached
 path-source build with `uv sync --reinstall-package open-plotters`.
 
-## Playground
+## Gallery
 
 No install needed: the
-[playground](https://hieudoanm.github.io/open.plotters/playground/) runs the
-WASM build in your browser so you can compare built-in examples, inspect map
-region ids and see the SVG immediately.
+[gallery](https://hieudoanm.github.io/open.plotters/gallery/) runs the WASM
+build in your browser so you can compare built-in examples, inspect map region
+ids and see the SVG immediately.

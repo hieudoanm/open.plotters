@@ -114,6 +114,5 @@ grid) and `chamber_waffle` (seat waffle).
 }
 ```
 
-Render it in the
-[playground](https://hieudoanm.github.io/open.plotters/playground/) to see the
-opposing-bench layout.
+Render it in the [gallery](https://hieudoanm.github.io/open.plotters/gallery/)
+to see the opposing-bench layout.

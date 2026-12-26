@@ -9,10 +9,10 @@ byte-identical SVG on every platform.
 ## Pages
 
 - Home: https://hieudoanm.github.io/open.plotters/
-- Playground hub: https://hieudoanm.github.io/open.plotters/playground/
-- Charts playground (72 statistical kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
-- Legislation playground (five assembly layouts): https://hieudoanm.github.io/open.plotters/playground/legislation/
-- Maps gallery (searchable live-rendered outline maps, one card per country): https://hieudoanm.github.io/open.plotters/playground/maps/
+- Gallery hub: https://hieudoanm.github.io/open.plotters/gallery/
+- Charts gallery (72 statistical kinds): https://hieudoanm.github.io/open.plotters/gallery/charts/
+- Legislation gallery (five assembly layouts): https://hieudoanm.github.io/open.plotters/gallery/legislation/
+- Maps gallery (searchable live-rendered outline maps, one card per country): https://hieudoanm.github.io/open.plotters/gallery/maps/
 
 ## Documentation
 

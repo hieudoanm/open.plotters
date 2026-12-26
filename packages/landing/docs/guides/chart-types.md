@@ -2,7 +2,7 @@
 
 Seventy-eight chart kinds ship with the engine. `chart_types()` enumerates them
 in Rust, WASM and Python with titles, descriptions and payload hints — the
-playground and gallery are driven by that same list, so docs and UI never drift
+gallery and gallery are driven by that same list, so docs and UI never drift
 apart. Seventy-two kinds are general statistical charts; `map` is the geographic
 kind and `hemicycle`, `opposing_benches`, `horseshoe`, `seat_grid` and
 `seat_waffle` are the specialized legislative kinds.

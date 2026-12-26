@@ -4,7 +4,7 @@ Guidance for AI agents working in this repository.
 
 OpenPlotters is an open-source charting library: a JSON chart spec goes in, a
 self-contained SVG document comes out. Rust core + WebAssembly/Python bindings
-and a Next.js landing site with a live playground.
+and a Next.js landing site with live chart galleries.
 
 ## Structure
 
@@ -19,7 +19,7 @@ and a Next.js landing site with a live playground.
 - `packages/data/` — uv-managed Python consumer CLI and smoke tests. See its
   `AGENTS.md`.
 - `packages/landing/` — Next.js 16 static-export site → GitHub Pages at
-  `https://hieudoanm.github.io/open.plotters/` (home, `/playground/`, `/docs/`).
+  `https://hieudoanm.github.io/open.plotters/` (home, `/gallery/`, `/docs/`).
   See its `AGENTS.md`.
 - `docs/` — numbered product/engineering specification.
 - `assets/` — canonical branding SVGs + generated PNGs; `svg-to-png.sh` and

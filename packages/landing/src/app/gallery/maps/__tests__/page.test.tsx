@@ -18,6 +18,6 @@ describe('MapsGalleryPage', () => {
 
   it('sets page metadata', () => {
     expect(metadata.title).toBe('Maps gallery');
-    expect(metadata.alternates?.canonical).toBe('/playground/maps/');
+    expect(metadata.alternates?.canonical).toBe('/gallery/maps/');
   });
 });

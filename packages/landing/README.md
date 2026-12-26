@@ -1,7 +1,7 @@
 # @open.plotters/landing
 
 Next.js 16 static-export site for OpenPlotters — the open-source charting
-library. Routes: `/` (home), `/playground/` (live WASM chart renderer), `/docs/`
+library. Routes: `/` (home), `/gallery/` (live WASM chart galleries), `/docs/`
 (Markdown documentation).
 
 Deployed to GitHub Pages at `https://hieudoanm.github.io/open.plotters/`.
@@ -10,7 +10,7 @@ Deployed to GitHub Pages at `https://hieudoanm.github.io/open.plotters/`.
 
 ```bash
 pnpm install
-pnpm --filter @open.plotters/wasm build:wasm   # once — generates pkg/ for the playground
+pnpm --filter @open.plotters/wasm build:wasm   # once — generates pkg/ for the galleries
 pnpm dev
 pnpm build        # static export -> out/
 pnpm lint && pnpm typecheck && pnpm test:coverage

@@ -17,7 +17,7 @@
 ## Packages
 
 - `@open.plotters/wasm` — pnpm wrapper for `pkg/` (wasm-bindgen output).
-- `@open.plotters/landing` — Next.js static export; playground dynamic- imports
+- `@open.plotters/landing` — Next.js static export; gallery dynamic- imports
   the wasm package client-side.
 - `plotters-data` — uv-managed Python package/CLI used to validate the Python
   SDK from a consumer’s perspective.

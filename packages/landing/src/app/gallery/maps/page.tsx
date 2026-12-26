@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Maps gallery',
   description:
     'Every country outline in the embedded OpenPlotters atlas rendered live in your browser — search and filter the gallery, then inspect province and state-level regions.',
-  alternates: { canonical: '/playground/maps/' },
+  alternates: { canonical: '/gallery/maps/' },
 };
 
 const MapsGalleryPage: NextPage = () => (
