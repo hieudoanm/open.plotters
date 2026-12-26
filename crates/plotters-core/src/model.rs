@@ -390,10 +390,22 @@ pub enum ThemeName {
     Forest,
     Sunset,
     Colorblind,
+    OneDark,
+    Kanagawa,
+    Everforest,
+    Palenight,
+    GithubDark,
+    HighContrast,
+    Ft,
+    Economist,
+    Fivethirtyeight,
+    Excel,
+    Material,
+    Candy,
 }
 
 impl ThemeName {
-    pub const ALL: [ThemeName; 24] = [
+    pub const ALL: [ThemeName; 36] = [
         ThemeName::Light,
         ThemeName::Dark,
         ThemeName::Solarized,
@@ -418,6 +430,18 @@ impl ThemeName {
         ThemeName::Forest,
         ThemeName::Sunset,
         ThemeName::Colorblind,
+        ThemeName::OneDark,
+        ThemeName::Kanagawa,
+        ThemeName::Everforest,
+        ThemeName::Palenight,
+        ThemeName::GithubDark,
+        ThemeName::HighContrast,
+        ThemeName::Ft,
+        ThemeName::Economist,
+        ThemeName::Fivethirtyeight,
+        ThemeName::Excel,
+        ThemeName::Material,
+        ThemeName::Candy,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -446,6 +470,18 @@ impl ThemeName {
             ThemeName::Forest => "forest",
             ThemeName::Sunset => "sunset",
             ThemeName::Colorblind => "colorblind",
+            ThemeName::OneDark => "one_dark",
+            ThemeName::Kanagawa => "kanagawa",
+            ThemeName::Everforest => "everforest",
+            ThemeName::Palenight => "palenight",
+            ThemeName::GithubDark => "github_dark",
+            ThemeName::HighContrast => "high_contrast",
+            ThemeName::Ft => "ft",
+            ThemeName::Economist => "economist",
+            ThemeName::Fivethirtyeight => "fivethirtyeight",
+            ThemeName::Excel => "excel",
+            ThemeName::Material => "material",
+            ThemeName::Candy => "candy",
         }
     }
 
@@ -463,6 +499,11 @@ impl ThemeName {
                 | ThemeName::Monokai
                 | ThemeName::TokyoNight
                 | ThemeName::RosePine
+                | ThemeName::OneDark
+                | ThemeName::Kanagawa
+                | ThemeName::Everforest
+                | ThemeName::Palenight
+                | ThemeName::GithubDark
         )
     }
 }

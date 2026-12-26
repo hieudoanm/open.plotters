@@ -46,7 +46,7 @@ cannot break out of SVG attributes or embedded styles. Heatmap and choropleth
 interpolation endpoints (`min_color`/`max_color`) must be hexadecimal `#rgb` or
 `#rrggbb` colors.
 
-### `theme` — 24 built-in looks
+### `theme` — 36 built-in looks
 
 `theme` restyles both the chart chrome (canvas, text, gridlines, axes) and the
 data palette in one step:
@@ -77,18 +77,31 @@ data palette in one step:
 | `forest`          | Greens and earth tones on a light green-tinted canvas.        |
 | `sunset`          | Warm oranges, reds and purples on a peach canvas.             |
 | `colorblind`      | Okabe–Ito — the reference colorblind-safe palette.            |
+| `one_dark`        | Atom One Dark — the editor theme.                             |
+| `kanagawa`        | Kanagawa — Japanese-ink-inspired dark canvas.                 |
+| `everforest`      | Green-tinted dark forest canvas, soft palette.                |
+| `palenight`       | Material Palenight — deep indigo canvas.                      |
+| `github_dark`     | GitHub's dark canvas and accent palette.                      |
+| `high_contrast`   | Maximum ink separation for accessibility.                     |
+| `ft`              | Financial Times — pink paper, oxford blue and claret.         |
+| `economist`       | The Economist — signature red with blues and teals.           |
+| `fivethirtyeight` | The matplotlib classic — grey canvas, bold primaries.         |
+| `excel`           | Microsoft Office categorical palette.                         |
+| `material`        | Material Design colors on white.                              |
+| `candy`           | Playful sweet-shop colors on pink-tinted white.               |
 
 ```json
 { "type": "line", "theme": "retro", "series": [] }
 ```
 
-Renderers flip contrast-sensitive details on the nine dark themes (`dark`,
+Renderers flip contrast-sensitive details on the fourteen dark themes (`dark`,
 `solarized`, `neon`, `dracula`, `nord`, `gruvbox`, `monokai`, `tokyo_night`,
-`rose_pine`). A spec's own `palette` and `colors` always override the theme, and
-candlesticks keep their semantic green/red unless a palette is explicitly
-provided. The engine exposes the full theme metadata — names, dark flags, chrome
-colors and palettes — through `themes()` in Rust, WASM and Python for building
-theme pickers.
+`rose_pine`, `one_dark`, `kanagawa`, `everforest`, `palenight`, `github_dark`).
+A spec's own `palette` and `colors` always override the theme, and candlesticks
+keep their semantic green/red unless a palette is explicitly provided. The
+engine exposes the full theme metadata — names, dark flags, chrome colors and
+palettes — through `themes()` in Rust, WASM and Python for building theme
+pickers.
 
 ### `palette` — data colors
 

@@ -51,7 +51,7 @@ pub fn chart_types() -> JsValue {
     to_js(&plot::chart_types())
 }
 
-/// The twenty-four built-in themes: name, dark flag, chrome colors and palette.
+/// The thirty-six built-in themes: name, dark flag, chrome colors and palette.
 #[wasm_bindgen]
 pub fn themes() -> JsValue {
     to_js(&plot::themes())

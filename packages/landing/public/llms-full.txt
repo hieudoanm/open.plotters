@@ -32,7 +32,9 @@ byte-identical SVG on every platform.
     themes (light, dark, solarized, solarized_light, ggplot, tableau, seaborn,
     vivid, pastel, noir, corporate, retro, neon, dracula, nord, gruvbox,
     monokai, tokyo_night, rose_pine, catppuccin, ocean, forest, sunset,
-    colorblind) restyling chrome and data palette; optional
+    colorblind, one_dark, kanagawa, everforest, palenight, github_dark,
+    high_contrast, ft, economist, fivethirtyeight, excel, material, candy)
+    restyling chrome and data palette; optional
     `animation` adds declarative CSS-keyframe animation (draw-in lines,
     growing bars, staggered fade); kind aliases like `doughnut`,
     `stream_graph`, `rose`, `spider`, `choropleth`, `semicircle`, `westminster`.

@@ -1,4 +1,4 @@
-//! The twenty-four built-in themes: chart chrome colors plus a data palette each.
+//! The thirty-six built-in themes: chart chrome colors plus a data palette each.
 //!
 //! `light` and `dark` are the original pair — their data palette is the
 //! built-in default so existing specs render byte-identically. The other ten
@@ -98,6 +98,43 @@ const SUNSET_PALETTE: &[&str] = &[
 // Okabe–Ito — the reference colorblind-safe categorical palette.
 const COLORBLIND_PALETTE: &[&str] = &[
     "#e69f00", "#56b4e9", "#009e73", "#f0e442", "#0072b2", "#d55e00", "#cc79a7", "#000000",
+];
+
+const ONE_DARK_PALETTE: &[&str] = &[
+    "#61afef", "#e06c75", "#98c379", "#e5c07b", "#c678dd", "#56b6c2", "#d19a66", "#be5046",
+];
+const KANAGAWA_PALETTE: &[&str] = &[
+    "#7e9cd8", "#957fb8", "#98bb6c", "#e6c384", "#ffa066", "#c34043", "#7aa89f", "#d27e99",
+];
+const EVERFOREST_PALETTE: &[&str] = &[
+    "#7fbbb3", "#e67e80", "#a7c080", "#dbbc7f", "#83c092", "#d699b6", "#e69875", "#9da9a0",
+];
+const PALENIGHT_PALETTE: &[&str] = &[
+    "#82aaff", "#f07178", "#c3e88d", "#ffcb6b", "#c792ea", "#89ddff", "#ff869a", "#78b0e8",
+];
+const GITHUB_DARK_PALETTE: &[&str] = &[
+    "#58a6ff", "#f85149", "#3fb950", "#d29922", "#bc8cff", "#39c5cf", "#ff7b72", "#e3b341",
+];
+const HIGH_CONTRAST_PALETTE: &[&str] = &[
+    "#0000cc", "#cc0000", "#007700", "#9900cc", "#cc6600", "#009999", "#000000", "#cc0077",
+];
+const FT_PALETTE: &[&str] = &[
+    "#0f5499", "#990f3d", "#ff8833", "#0d7680", "#593380", "#006633", "#00a5dd", "#cc0000",
+];
+const ECONOMIST_PALETTE: &[&str] = &[
+    "#e3120b", "#006ba2", "#3ebcd2", "#379a8b", "#ebb434", "#9a607f", "#d1b07c", "#758d99",
+];
+const FIVETHIRTYEIGHT_PALETTE: &[&str] = &[
+    "#30a2da", "#fc4f30", "#e5ae10", "#6d904f", "#8b8b8b", "#17a398", "#c2571a", "#4c72b0",
+];
+const EXCEL_PALETTE: &[&str] = &[
+    "#4472c4", "#ed7d31", "#a5a5a5", "#ffc000", "#5b9bd5", "#70ad47", "#264478", "#9e480e",
+];
+const MATERIAL_PALETTE: &[&str] = &[
+    "#f44336", "#2196f3", "#4caf50", "#ff9800", "#9c27b0", "#00bcd4", "#e91e63", "#795548",
+];
+const CANDY_PALETTE: &[&str] = &[
+    "#ff4d8d", "#ffa62b", "#3ec1d3", "#a06cd5", "#ff6f59", "#43aa8b", "#f9c80e", "#f86624",
 ];
 
 pub fn theme_definition(name: ThemeName) -> ThemeDefinition {
@@ -241,6 +278,78 @@ pub fn theme_definition(name: ThemeName) -> ThemeDefinition {
                 "#ffffff", "#1a1a1a", "#555555", "#e5e5e5", "#999999", "#f7f7f7",
             ),
             palette: COLORBLIND_PALETTE,
+        },
+        ThemeName::OneDark => ThemeDefinition {
+            chrome: chrome(
+                "#282c34", "#abb2bf", "#5c6370", "#3e4451", "#5c6370", "#21252b",
+            ),
+            palette: ONE_DARK_PALETTE,
+        },
+        ThemeName::Kanagawa => ThemeDefinition {
+            chrome: chrome(
+                "#1f1f28", "#dcd7ba", "#727169", "#2a2a37", "#727169", "#2a2a37",
+            ),
+            palette: KANAGAWA_PALETTE,
+        },
+        ThemeName::Everforest => ThemeDefinition {
+            chrome: chrome(
+                "#2d353b", "#d3c6aa", "#859289", "#3d484f", "#859289", "#343f44",
+            ),
+            palette: EVERFOREST_PALETTE,
+        },
+        ThemeName::Palenight => ThemeDefinition {
+            chrome: chrome(
+                "#292d3e", "#a6accd", "#676e95", "#3b3f51", "#676e95", "#232635",
+            ),
+            palette: PALENIGHT_PALETTE,
+        },
+        ThemeName::GithubDark => ThemeDefinition {
+            chrome: chrome(
+                "#0d1117", "#e6edf3", "#7d8590", "#21262d", "#7d8590", "#161b22",
+            ),
+            palette: GITHUB_DARK_PALETTE,
+        },
+        ThemeName::HighContrast => ThemeDefinition {
+            chrome: chrome(
+                "#ffffff", "#000000", "#222222", "#b3b3b3", "#000000", "#f2f2f2",
+            ),
+            palette: HIGH_CONTRAST_PALETTE,
+        },
+        ThemeName::Ft => ThemeDefinition {
+            chrome: chrome(
+                "#fff1e5", "#33302e", "#66605c", "#e8d5c4", "#a89380", "#f7e6d5",
+            ),
+            palette: FT_PALETTE,
+        },
+        ThemeName::Economist => ThemeDefinition {
+            chrome: chrome(
+                "#ffffff", "#121212", "#4d4d4d", "#d9e7ec", "#8ba5b3", "#eef5f8",
+            ),
+            palette: ECONOMIST_PALETTE,
+        },
+        ThemeName::Fivethirtyeight => ThemeDefinition {
+            chrome: chrome(
+                "#f0f0f0", "#222222", "#555555", "#ffffff", "#999999", "#e5e5e5",
+            ),
+            palette: FIVETHIRTYEIGHT_PALETTE,
+        },
+        ThemeName::Excel => ThemeDefinition {
+            chrome: chrome(
+                "#ffffff", "#262626", "#595959", "#e0e0e0", "#8c8c8c", "#f4f4f4",
+            ),
+            palette: EXCEL_PALETTE,
+        },
+        ThemeName::Material => ThemeDefinition {
+            chrome: chrome(
+                "#ffffff", "#212121", "#616161", "#e0e0e0", "#9e9e9e", "#f5f5f5",
+            ),
+            palette: MATERIAL_PALETTE,
+        },
+        ThemeName::Candy => ThemeDefinition {
+            chrome: chrome(
+                "#fff5f7", "#4a2030", "#96536a", "#f5dbe4", "#c98ba1", "#fdebef",
+            ),
+            palette: CANDY_PALETTE,
         },
     }
 }

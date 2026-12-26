@@ -1567,10 +1567,10 @@ fn animation_background_rect_stays_static() {
 // ---- themes ----
 
 #[test]
-fn twenty_four_themes_are_registered() {
+fn thirty_six_themes_are_registered() {
     let themes = plot::themes();
     let list = themes.as_array().expect("array");
-    assert_eq!(list.len(), 24);
+    assert_eq!(list.len(), 36);
     for entry in list {
         assert!(entry["name"].is_string());
         assert!(entry["dark"].is_boolean());

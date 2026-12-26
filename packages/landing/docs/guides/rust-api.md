@@ -16,7 +16,7 @@ Parses JSON and renders in one call — the shortest path for CLI tools and test
 
 ### `themes() -> serde_json::Value`
 
-The twenty-four built-in themes — name, dark flag, chrome colors and data
+The thirty-six built-in themes — name, dark flag, chrome colors and data
 palette.
 
 ### `chart_types() -> Vec<ChartTypeInfo>` / `example_chart(kind)`

@@ -29,19 +29,22 @@ native Rust crate, Python, or the browser via WebAssembly.
   examples, map catalog and country-region discovery to JavaScript.
 - **Python SDK** — `open-plotters` exposes the same dict-based API through
   PyO3/maturin bindings; `packages/data` exercises it as a data pipeline.
-- **Twenty-four built-in themes** — `light`, `dark`, `solarized`,
-  `solarized_light`, `ggplot`, `tableau`, `seaborn`, `vivid`, `pastel`, `noir`,
-  `corporate`, `retro`, `neon`, `dracula`, `nord`, `gruvbox`, `monokai`,
-  `tokyo_night`, `rose_pine`, `catppuccin`, `ocean`, `forest`, `sunset` and
-  `colorblind` restyle both the chart chrome and the data palette; a spec's
-  own `palette`/`colors` always win.
+- **Thirty-six built-in themes** — from `light`/`dark` and the canonical
+  editor themes (`dracula`, `nord`, `gruvbox`, `monokai`, `tokyo_night`,
+  `rose_pine`, `one_dark`, `kanagawa`, `everforest`, `palenight`,
+  `github_dark`, both solarized flavors) to publication looks (`ggplot`,
+  `tableau`, `seaborn`, `ft`, `economist`, `fivethirtyeight`, `excel`,
+  `material`) and purpose-built palettes (`colorblind` carries Okabe–Ito,
+  `high_contrast` maximizes ink separation) — every theme restyles both the
+  chart chrome and the data palette; a spec's own `palette`/`colors` always
+  win.
 - **Deterministic** — no clocks, no randomness; golden-test friendly.
 - **Minimal dependencies** — the core crate uses serde for JSON and a small
   pure-Rust deflate implementation for embedded map assets.
 
 ## Themes
 
-One line chart rendered in each of the twenty-four built-in themes — the
+One line chart rendered in each of the thirty-six built-in themes — the
 series colors come from the theme palette, the chrome from the theme colors:
 
 | light | dark | solarized |
@@ -58,9 +61,17 @@ series colors come from the theme palette, the chrome from the theme colors:
 | **gruvbox** | **monokai** | **tokyo night** |
 | ![gruvbox theme](packages/data/figures/png/themes/gruvbox.png) | ![monokai theme](packages/data/figures/png/themes/monokai.png) | ![tokyo night theme](packages/data/figures/png/themes/tokyo_night.png) |
 | **rosé pine** | **catppuccin** | **ocean** |
-| ![rose pine theme](packages/data/figures/png/themes/rose_pine.png) | ![catppuccin theme](packages/data/figures/png/themes/catppuccin.png) | ![ocean theme](packages/data/figures/png/themes/ocean.png) |
+| ![rosé pine theme](packages/data/figures/png/themes/rose_pine.png) | ![catppuccin theme](packages/data/figures/png/themes/catppuccin.png) | ![ocean theme](packages/data/figures/png/themes/ocean.png) |
 | **forest** | **sunset** | **colorblind** |
 | ![forest theme](packages/data/figures/png/themes/forest.png) | ![sunset theme](packages/data/figures/png/themes/sunset.png) | ![colorblind theme](packages/data/figures/png/themes/colorblind.png) |
+| **one dark** | **kanagawa** | **everforest** |
+| ![one dark theme](packages/data/figures/png/themes/one_dark.png) | ![kanagawa theme](packages/data/figures/png/themes/kanagawa.png) | ![everforest theme](packages/data/figures/png/themes/everforest.png) |
+| **palenight** | **github dark** | **high contrast** |
+| ![palenight theme](packages/data/figures/png/themes/palenight.png) | ![github dark theme](packages/data/figures/png/themes/github_dark.png) | ![high contrast theme](packages/data/figures/png/themes/high_contrast.png) |
+| **ft** | **economist** | **fivethirtyeight** |
+| ![ft theme](packages/data/figures/png/themes/ft.png) | ![economist theme](packages/data/figures/png/themes/economist.png) | ![fivethirtyeight theme](packages/data/figures/png/themes/fivethirtyeight.png) |
+| **excel** | **material** | **candy** |
+| ![excel theme](packages/data/figures/png/themes/excel.png) | ![material theme](packages/data/figures/png/themes/material.png) | ![candy theme](packages/data/figures/png/themes/candy.png) |
 
 Pick one with `"theme": "retro"` in the spec; the engine exposes the full
 theme metadata through `themes()` in Rust, WASM and Python for building
