@@ -1,8 +1,9 @@
-//! The twelve built-in themes: chart chrome colors plus a data palette each.
+//! The twenty-four built-in themes: chart chrome colors plus a data palette each.
 //!
 //! `light` and `dark` are the original pair — their data palette is the
 //! built-in default so existing specs render byte-identically. The other ten
-//! are pre-existing named looks familiar from popular charting tools. A spec's
+//! are pre-existing named looks familiar from popular charting tools and
+//! editors. A spec's
 //! own `palette`/`colors` always override the theme.
 
 use crate::model::ThemeName;
@@ -62,6 +63,41 @@ const RETRO_PALETTE: &[&str] = &[
 ];
 const NEON_PALETTE: &[&str] = &[
     "#22d3ee", "#a3e635", "#f472b6", "#facc15", "#fb7185", "#818cf8", "#34d399", "#fb923c",
+];
+
+const DRACULA_PALETTE: &[&str] = &[
+    "#8be9fd", "#ff79c6", "#50fa7b", "#f1fa8c", "#bd93f9", "#ffb86c", "#ff5555", "#f8f8f2",
+];
+const NORD_PALETTE: &[&str] = &[
+    "#88c0d0", "#81a1c1", "#a3be8c", "#ebcb8b", "#d08770", "#bf616a", "#b48ead", "#5e81ac",
+];
+const GRUVBOX_PALETTE: &[&str] = &[
+    "#83a598", "#fb4934", "#b8bb26", "#fabd2f", "#d3869b", "#8ec07c", "#fe8019", "#b16286",
+];
+const MONOKAI_PALETTE: &[&str] = &[
+    "#66d9ef", "#f92672", "#a6e22e", "#e6db74", "#ae81ff", "#fd971f", "#a1efe4", "#f8f8f2",
+];
+const TOKYO_NIGHT_PALETTE: &[&str] = &[
+    "#7aa2f7", "#bb9af7", "#7dcfff", "#9ece6a", "#e0af68", "#ff9e64", "#f7768e", "#73daca",
+];
+const ROSE_PINE_PALETTE: &[&str] = &[
+    "#9ccfd8", "#eb6f92", "#f6c177", "#31748f", "#c4a7e7", "#ebbcba", "#e0def4", "#908caa",
+];
+const CATPPUCCIN_PALETTE: &[&str] = &[
+    "#1e66f5", "#d20f39", "#40a02b", "#fe640b", "#8839ef", "#179299", "#ea76cb", "#df8e1d",
+];
+const OCEAN_PALETTE: &[&str] = &[
+    "#0369a1", "#0891b2", "#0d9488", "#2563eb", "#f97316", "#14b8a6", "#6366f1", "#0284c7",
+];
+const FOREST_PALETTE: &[&str] = &[
+    "#166534", "#15803d", "#65a30d", "#92400e", "#0f766e", "#a16207", "#4d7c0f", "#854d0e",
+];
+const SUNSET_PALETTE: &[&str] = &[
+    "#ea580c", "#dc2626", "#d97706", "#c026d3", "#f97316", "#e11d48", "#9333ea", "#ca8a04",
+];
+// Okabe–Ito — the reference colorblind-safe categorical palette.
+const COLORBLIND_PALETTE: &[&str] = &[
+    "#e69f00", "#56b4e9", "#009e73", "#f0e442", "#0072b2", "#d55e00", "#cc79a7", "#000000",
 ];
 
 pub fn theme_definition(name: ThemeName) -> ThemeDefinition {
@@ -133,6 +169,78 @@ pub fn theme_definition(name: ThemeName) -> ThemeDefinition {
                 "#09090b", "#f4f4f5", "#a1a1aa", "#27272a", "#52525b", "#18181b",
             ),
             palette: NEON_PALETTE,
+        },
+        ThemeName::SolarizedLight => ThemeDefinition {
+            chrome: chrome(
+                "#fdf6e3", "#657b83", "#93a1a1", "#eee8d5", "#93a1a1", "#eee8d5",
+            ),
+            palette: SOLARIZED_PALETTE,
+        },
+        ThemeName::Dracula => ThemeDefinition {
+            chrome: chrome(
+                "#282a36", "#f8f8f2", "#6272a4", "#44475a", "#6272a4", "#21222c",
+            ),
+            palette: DRACULA_PALETTE,
+        },
+        ThemeName::Nord => ThemeDefinition {
+            chrome: chrome(
+                "#2e3440", "#d8dee9", "#4c566a", "#3b4252", "#4c566a", "#3b4252",
+            ),
+            palette: NORD_PALETTE,
+        },
+        ThemeName::Gruvbox => ThemeDefinition {
+            chrome: chrome(
+                "#282828", "#ebdbb2", "#928374", "#3c3836", "#a89984", "#3c3836",
+            ),
+            palette: GRUVBOX_PALETTE,
+        },
+        ThemeName::Monokai => ThemeDefinition {
+            chrome: chrome(
+                "#272822", "#f8f8f2", "#908e7f", "#3e3d32", "#75715e", "#3e3d32",
+            ),
+            palette: MONOKAI_PALETTE,
+        },
+        ThemeName::TokyoNight => ThemeDefinition {
+            chrome: chrome(
+                "#1a1b26", "#c0caf5", "#565f89", "#292e42", "#565f89", "#24283b",
+            ),
+            palette: TOKYO_NIGHT_PALETTE,
+        },
+        ThemeName::RosePine => ThemeDefinition {
+            chrome: chrome(
+                "#191724", "#e0def4", "#6e6a86", "#26233a", "#6e6a86", "#1f1d2e",
+            ),
+            palette: ROSE_PINE_PALETTE,
+        },
+        ThemeName::Catppuccin => ThemeDefinition {
+            chrome: chrome(
+                "#eff1f5", "#4c4f69", "#6c6f85", "#ccd0da", "#9ca0b0", "#e6e9ef",
+            ),
+            palette: CATPPUCCIN_PALETTE,
+        },
+        ThemeName::Ocean => ThemeDefinition {
+            chrome: chrome(
+                "#f4f9fc", "#0f3644", "#4b7a94", "#dbeaf2", "#7aa5b8", "#e8f2f8",
+            ),
+            palette: OCEAN_PALETTE,
+        },
+        ThemeName::Forest => ThemeDefinition {
+            chrome: chrome(
+                "#f5f9f4", "#1a2e1a", "#527a52", "#dcead9", "#87a987", "#eaf3e7",
+            ),
+            palette: FOREST_PALETTE,
+        },
+        ThemeName::Sunset => ThemeDefinition {
+            chrome: chrome(
+                "#fff7ed", "#3b2417", "#8a5a3b", "#f5e0cc", "#b98a63", "#fdeedd",
+            ),
+            palette: SUNSET_PALETTE,
+        },
+        ThemeName::Colorblind => ThemeDefinition {
+            chrome: chrome(
+                "#ffffff", "#1a1a1a", "#555555", "#e5e5e5", "#999999", "#f7f7f7",
+            ),
+            palette: COLORBLIND_PALETTE,
         },
     }
 }

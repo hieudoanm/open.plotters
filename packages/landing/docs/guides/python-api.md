@@ -33,8 +33,8 @@ useful for form validation and batch jobs.
 
 ### `themes() -> list[dict]`
 
-The twelve built-in themes — `name`, `dark`, chrome `colors` and data `palette`
-— for building theme pickers.
+The twenty-four built-in themes — `name`, `dark`, chrome `colors` and data
+`palette` — for building theme pickers.
 
 ### `chart_types() -> list[dict]`
 

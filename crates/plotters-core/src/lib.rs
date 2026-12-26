@@ -207,7 +207,7 @@ pub fn example_map(code: &str, variant: Option<&str>) -> Result<serde_json::Valu
     }))
 }
 
-/// The twelve built-in themes: name, dark flag, chrome colors and data
+/// The twenty-four built-in themes: name, dark flag, chrome colors and data
 /// palette — everything a consumer needs to render a theme picker.
 pub fn themes() -> serde_json::Value {
     serde_json::Value::Array(

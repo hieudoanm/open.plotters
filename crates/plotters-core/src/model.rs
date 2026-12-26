@@ -378,10 +378,22 @@ pub enum ThemeName {
     Corporate,
     Retro,
     Neon,
+    SolarizedLight,
+    Dracula,
+    Nord,
+    Gruvbox,
+    Monokai,
+    TokyoNight,
+    RosePine,
+    Catppuccin,
+    Ocean,
+    Forest,
+    Sunset,
+    Colorblind,
 }
 
 impl ThemeName {
-    pub const ALL: [ThemeName; 12] = [
+    pub const ALL: [ThemeName; 24] = [
         ThemeName::Light,
         ThemeName::Dark,
         ThemeName::Solarized,
@@ -394,6 +406,18 @@ impl ThemeName {
         ThemeName::Corporate,
         ThemeName::Retro,
         ThemeName::Neon,
+        ThemeName::SolarizedLight,
+        ThemeName::Dracula,
+        ThemeName::Nord,
+        ThemeName::Gruvbox,
+        ThemeName::Monokai,
+        ThemeName::TokyoNight,
+        ThemeName::RosePine,
+        ThemeName::Catppuccin,
+        ThemeName::Ocean,
+        ThemeName::Forest,
+        ThemeName::Sunset,
+        ThemeName::Colorblind,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -410,6 +434,18 @@ impl ThemeName {
             ThemeName::Corporate => "corporate",
             ThemeName::Retro => "retro",
             ThemeName::Neon => "neon",
+            ThemeName::SolarizedLight => "solarized_light",
+            ThemeName::Dracula => "dracula",
+            ThemeName::Nord => "nord",
+            ThemeName::Gruvbox => "gruvbox",
+            ThemeName::Monokai => "monokai",
+            ThemeName::TokyoNight => "tokyo_night",
+            ThemeName::RosePine => "rose_pine",
+            ThemeName::Catppuccin => "catppuccin",
+            ThemeName::Ocean => "ocean",
+            ThemeName::Forest => "forest",
+            ThemeName::Sunset => "sunset",
+            ThemeName::Colorblind => "colorblind",
         }
     }
 
@@ -418,7 +454,15 @@ impl ThemeName {
     pub fn is_dark(self) -> bool {
         matches!(
             self,
-            ThemeName::Dark | ThemeName::Solarized | ThemeName::Neon
+            ThemeName::Dark
+                | ThemeName::Solarized
+                | ThemeName::Neon
+                | ThemeName::Dracula
+                | ThemeName::Nord
+                | ThemeName::Gruvbox
+                | ThemeName::Monokai
+                | ThemeName::TokyoNight
+                | ThemeName::RosePine
         )
     }
 }

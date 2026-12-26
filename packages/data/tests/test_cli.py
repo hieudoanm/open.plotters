@@ -110,11 +110,14 @@ def test_themes_export():
     import plotters
 
     themes = plotters.themes()
-    assert len(themes) == 12
+    assert len(themes) == 24
     names = {t["name"] for t in themes}
     assert names == {
         "light", "dark", "solarized", "ggplot", "tableau", "seaborn",
         "vivid", "pastel", "noir", "corporate", "retro", "neon",
+        "solarized_light", "dracula", "nord", "gruvbox", "monokai",
+        "tokyo_night", "rose_pine", "catppuccin", "ocean", "forest",
+        "sunset", "colorblind",
     }
     for theme in themes:
         assert len(theme["palette"]) >= 6

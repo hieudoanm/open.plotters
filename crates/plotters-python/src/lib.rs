@@ -43,7 +43,7 @@ fn chart_types() -> PyResult<String> {
     to_json(&plot::chart_types())
 }
 
-/// JSON array of the twelve built-in themes (`name`, `dark`, `colors`,
+/// JSON array of the twenty-four built-in themes (`name`, `dark`, `colors`,
 /// `palette`), matching `themes()` in Rust and WASM.
 #[pyfunction]
 fn themes() -> PyResult<String> {

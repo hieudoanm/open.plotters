@@ -92,6 +92,6 @@ def example_map(code: str, variant: str | None = None) -> dict | None:
 
 
 def themes() -> list[dict]:
-    """The twelve built-in themes: ``name``, ``dark``, chrome ``colors`` and
+    """The twenty-four built-in themes: ``name``, ``dark``, chrome ``colors`` and
     data ``palette`` — everything needed to render a theme picker."""
     return _loads(_themes())

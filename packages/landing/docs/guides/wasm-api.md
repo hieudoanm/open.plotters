@@ -38,8 +38,8 @@ statistical kinds and false for map and assembly charts.
 
 ### `themes(): string`
 
-JSON array of the twelve built-in themes — `name`, `dark`, chrome `colors` and
-data `palette` — for building theme pickers.
+JSON array of the twenty-four built-in themes — `name`, `dark`, chrome `colors`
+and data `palette` — for building theme pickers.
 
 ### `example_chart(kind: string): string | null`
 

@@ -46,36 +46,49 @@ cannot break out of SVG attributes or embedded styles. Heatmap and choropleth
 interpolation endpoints (`min_color`/`max_color`) must be hexadecimal `#rgb` or
 `#rrggbb` colors.
 
-### `theme` — twelve built-in looks
+### `theme` — 24 built-in looks
 
 `theme` restyles both the chart chrome (canvas, text, gridlines, axes) and the
 data palette in one step:
 
-| Theme       | Look                                                          |
-| ----------- | ------------------------------------------------------------- |
-| `light`     | The default — white canvas, neutral chrome (default palette). |
-| `dark`      | Deep navy canvas for dark surfaces (default palette).         |
-| `solarized` | Solarized dark — teal canvas, Ethan Schoonover's accents.     |
-| `ggplot`    | The R look — grey panel canvas, white gridlines, hue palette. |
-| `tableau`   | Tableau 10 categorical palette on white.                      |
-| `seaborn`   | seaborn's darkgrid style — blue-grey canvas, deep palette.    |
-| `vivid`     | High-saturation palette on white.                             |
-| `pastel`    | Soft pastel palette, warm neutral chrome.                     |
-| `noir`      | Grayscale monochrome ink on white.                            |
-| `corporate` | Business navy/steel palette on a cool canvas.                 |
-| `retro`     | Vintage palette on warm paper.                                |
-| `neon`      | Fluorescent palette on near-black.                            |
+| Theme             | Look                                                          |
+| ----------------- | ------------------------------------------------------------- |
+| `light`           | The default — white canvas, neutral chrome (default palette). |
+| `dark`            | Deep navy canvas for dark surfaces (default palette).         |
+| `solarized`       | Solarized dark — teal canvas, Ethan Schoonover's accents.     |
+| `ggplot`          | The R look — grey panel canvas, white gridlines, hue palette. |
+| `tableau`         | Tableau 10 categorical palette on white.                      |
+| `seaborn`         | seaborn's darkgrid style — blue-grey canvas, deep palette.    |
+| `vivid`           | High-saturation palette on white.                             |
+| `pastel`          | Soft pastel palette, warm neutral chrome.                     |
+| `noir`            | Grayscale monochrome ink on white.                            |
+| `corporate`       | Business navy/steel palette on a cool canvas.                 |
+| `retro`           | Vintage palette on warm paper.                                |
+| `neon`            | Fluorescent palette on near-black.                            |
+| `solarized_light` | Solarized light — cream canvas, same accents.                 |
+| `dracula`         | The editor theme — purple-dark canvas, candy accents.         |
+| `nord`            | Arctic bluish-dark canvas, frost palette.                     |
+| `gruvbox`         | Warm retro dark canvas, groovy palette.                       |
+| `monokai`         | The editor theme — warm dark canvas, vivid accents.           |
+| `tokyo_night`     | Deep blue night canvas, cool neon accents.                    |
+| `rose_pine`       | Rosé Pine — muted purple-dark canvas, soft floral palette.    |
+| `catppuccin`      | Catppuccin Latte — soft light canvas, soothing palette.       |
+| `ocean`           | Aquatic blues with a coral accent on a cool light canvas.     |
+| `forest`          | Greens and earth tones on a light green-tinted canvas.        |
+| `sunset`          | Warm oranges, reds and purples on a peach canvas.             |
+| `colorblind`      | Okabe–Ito — the reference colorblind-safe palette.            |
 
 ```json
 { "type": "line", "theme": "retro", "series": [] }
 ```
 
-Renderers flip contrast-sensitive details on the dark themes (`dark`,
-`solarized`, `neon`). A spec's own `palette` and `colors` always override the
-theme, and candlesticks keep their semantic green/red unless a palette is
-explicitly provided. The engine exposes the full theme metadata — names, dark
-flags, chrome colors and palettes — through `themes()` in Rust, WASM and Python
-for building theme pickers.
+Renderers flip contrast-sensitive details on the nine dark themes (`dark`,
+`solarized`, `neon`, `dracula`, `nord`, `gruvbox`, `monokai`, `tokyo_night`,
+`rose_pine`). A spec's own `palette` and `colors` always override the theme, and
+candlesticks keep their semantic green/red unless a palette is explicitly
+provided. The engine exposes the full theme metadata — names, dark flags, chrome
+colors and palettes — through `themes()` in Rust, WASM and Python for building
+theme pickers.
 
 ### `palette` — data colors
 

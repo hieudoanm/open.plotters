@@ -29,28 +29,38 @@ native Rust crate, Python, or the browser via WebAssembly.
   examples, map catalog and country-region discovery to JavaScript.
 - **Python SDK** — `open-plotters` exposes the same dict-based API through
   PyO3/maturin bindings; `packages/data` exercises it as a data pipeline.
-- **Twelve built-in themes** — `light`, `dark`, `solarized`, `ggplot`,
-  `tableau`, `seaborn`, `vivid`, `pastel`, `noir`, `corporate`, `retro` and
-  `neon` restyle both the chart chrome and the data palette; a spec's own
-  `palette`/`colors` always win.
+- **Twenty-four built-in themes** — `light`, `dark`, `solarized`,
+  `solarized_light`, `ggplot`, `tableau`, `seaborn`, `vivid`, `pastel`, `noir`,
+  `corporate`, `retro`, `neon`, `dracula`, `nord`, `gruvbox`, `monokai`,
+  `tokyo_night`, `rose_pine`, `catppuccin`, `ocean`, `forest`, `sunset` and
+  `colorblind` restyle both the chart chrome and the data palette; a spec's
+  own `palette`/`colors` always win.
 - **Deterministic** — no clocks, no randomness; golden-test friendly.
 - **Minimal dependencies** — the core crate uses serde for JSON and a small
   pure-Rust deflate implementation for embedded map assets.
 
 ## Themes
 
-One line chart rendered in each of the twelve built-in themes — the series
-colors come from the theme palette, the chrome from the theme colors:
+One line chart rendered in each of the twenty-four built-in themes — the
+series colors come from the theme palette, the chrome from the theme colors:
 
 | light | dark | solarized |
 | --- | --- | --- |
 | ![light theme](packages/data/figures/png/themes/light.png) | ![dark theme](packages/data/figures/png/themes/dark.png) | ![solarized theme](packages/data/figures/png/themes/solarized.png) |
-| **ggplot** | **tableau** | **seaborn** |
-| ![ggplot theme](packages/data/figures/png/themes/ggplot.png) | ![tableau theme](packages/data/figures/png/themes/tableau.png) | ![seaborn theme](packages/data/figures/png/themes/seaborn.png) |
-| **vivid** | **pastel** | **noir** |
-| ![vivid theme](packages/data/figures/png/themes/vivid.png) | ![pastel theme](packages/data/figures/png/themes/pastel.png) | ![noir theme](packages/data/figures/png/themes/noir.png) |
-| **corporate** | **retro** | **neon** |
-| ![corporate theme](packages/data/figures/png/themes/corporate.png) | ![retro theme](packages/data/figures/png/themes/retro.png) | ![neon theme](packages/data/figures/png/themes/neon.png) |
+| **solarized light** | **ggplot** | **tableau** |
+| ![solarized light theme](packages/data/figures/png/themes/solarized_light.png) | ![ggplot theme](packages/data/figures/png/themes/ggplot.png) | ![tableau theme](packages/data/figures/png/themes/tableau.png) |
+| **seaborn** | **vivid** | **pastel** |
+| ![seaborn theme](packages/data/figures/png/themes/seaborn.png) | ![vivid theme](packages/data/figures/png/themes/vivid.png) | ![pastel theme](packages/data/figures/png/themes/pastel.png) |
+| **noir** | **corporate** | **retro** |
+| ![noir theme](packages/data/figures/png/themes/noir.png) | ![corporate theme](packages/data/figures/png/themes/corporate.png) | ![retro theme](packages/data/figures/png/themes/retro.png) |
+| **neon** | **dracula** | **nord** |
+| ![neon theme](packages/data/figures/png/themes/neon.png) | ![dracula theme](packages/data/figures/png/themes/dracula.png) | ![nord theme](packages/data/figures/png/themes/nord.png) |
+| **gruvbox** | **monokai** | **tokyo night** |
+| ![gruvbox theme](packages/data/figures/png/themes/gruvbox.png) | ![monokai theme](packages/data/figures/png/themes/monokai.png) | ![tokyo night theme](packages/data/figures/png/themes/tokyo_night.png) |
+| **rosé pine** | **catppuccin** | **ocean** |
+| ![rose pine theme](packages/data/figures/png/themes/rose_pine.png) | ![catppuccin theme](packages/data/figures/png/themes/catppuccin.png) | ![ocean theme](packages/data/figures/png/themes/ocean.png) |
+| **forest** | **sunset** | **colorblind** |
+| ![forest theme](packages/data/figures/png/themes/forest.png) | ![sunset theme](packages/data/figures/png/themes/sunset.png) | ![colorblind theme](packages/data/figures/png/themes/colorblind.png) |
 
 Pick one with `"theme": "retro"` in the spec; the engine exposes the full
 theme metadata through `themes()` in Rust, WASM and Python for building
