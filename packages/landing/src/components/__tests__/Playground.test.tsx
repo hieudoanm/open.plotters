@@ -6,9 +6,6 @@ const wasm = vi.hoisted(() => ({
   chart_types: vi.fn(),
   example_chart: vi.fn(),
   render_diagnostic: vi.fn(),
-  map_catalog: vi.fn(),
-  map_regions: vi.fn(),
-  example_map: vi.fn(),
 }));
 
 vi.mock('@open.plotters/wasm', () => ({
@@ -16,9 +13,6 @@ vi.mock('@open.plotters/wasm', () => ({
   chart_types: wasm.chart_types,
   example_chart: wasm.example_chart,
   render_diagnostic: wasm.render_diagnostic,
-  map_catalog: wasm.map_catalog,
-  map_regions: wasm.map_regions,
-  example_map: wasm.example_map,
 }));
 
 import Playground from '../Playground';
@@ -56,73 +50,6 @@ const BENCHES_EXAMPLE = JSON.stringify({
   type: 'opposing_benches',
   parties: [],
 });
-const MAP_CATALOG = [
-  {
-    code: 'world',
-    name: 'World',
-    region: 'World',
-    group: null,
-    file: 'world/world.svg',
-    width: 1000,
-    height: 500,
-    variants: [],
-  },
-  {
-    code: 'can',
-    name: 'Canada',
-    region: 'Americas',
-    group: 'North America',
-    file: 'americas/north-america/can.svg',
-    width: 792,
-    height: 1030,
-    variants: [
-      {
-        id: 'hexagon',
-        label: 'Hexagon',
-        file: 'hexagon/americas/can.svg',
-        width: 300,
-        height: 300,
-      },
-    ],
-  },
-  {
-    code: 'usa',
-    name: 'United States',
-    region: 'Americas',
-    group: 'North America',
-    file: 'americas/north-america/usa.svg',
-    width: 964,
-    height: 583,
-    variants: [
-      {
-        id: 'hexagon',
-        label: 'Hexagon',
-        file: 'hexagon/americas/usa.svg',
-        width: 364,
-        height: 198,
-      },
-    ],
-  },
-  {
-    code: 'mco',
-    name: 'Monaco',
-    region: 'Europe',
-    group: 'Western Europe',
-    file: null,
-    width: 0,
-    height: 0,
-    variants: [
-      {
-        id: 'hexagon',
-        label: 'Hexagon',
-        file: 'hexagon/europe/mco.svg',
-        width: 79,
-        height: 88,
-      },
-    ],
-  },
-];
-const MAP_EXAMPLE = JSON.stringify({ type: 'map', map: { code: 'world' } });
 const OK = JSON.stringify({
   ok: true,
   output: {
@@ -139,11 +66,6 @@ describe('Playground', () => {
     wasm.chart_types.mockReset().mockReturnValue(JSON.stringify(TYPES));
     wasm.example_chart.mockReset().mockReturnValue(LINE_EXAMPLE);
     wasm.render_diagnostic.mockReset().mockReturnValue(OK);
-    wasm.map_catalog.mockReset().mockReturnValue(JSON.stringify([]));
-    wasm.map_regions
-      .mockReset()
-      .mockReturnValue(JSON.stringify([{ id: 'CA-ON', label: 'Ontario' }]));
-    wasm.example_map.mockReset().mockReturnValue(MAP_EXAMPLE);
   });
 
   it('loads wasm, shows chart tabs and renders the first basic example', async () => {
@@ -243,76 +165,5 @@ describe('Playground', () => {
     render(<Playground scope="assembly" />);
     expect(await screen.findByText('Hemicycle')).toBeInTheDocument();
     expect(screen.queryByText('Map')).not.toBeInTheDocument();
-  });
-
-  it('maps scope shows an empty state when no map kind exists', async () => {
-    render(<Playground scope="maps" />);
-    expect(
-      await screen.findByText(/No map charts in this build/)
-    ).toBeInTheDocument();
-  });
-
-  it('maps scope renders country examples and switches geometry', async () => {
-    wasm.chart_types.mockReturnValue(
-      JSON.stringify([
-        ...TYPES,
-        {
-          kind: 'map',
-          title: 'Map',
-          description: 'Geo.',
-          data: 'regions',
-          basic: false,
-        },
-      ])
-    );
-    wasm.map_catalog.mockReturnValue(JSON.stringify(MAP_CATALOG));
-    wasm.example_map.mockImplementation((code: string) =>
-      JSON.stringify({ type: 'map', map: { code } })
-    );
-    render(<Playground scope="maps" />);
-    expect(await screen.findByRole('tab', { name: 'Map' })).toBeInTheDocument();
-    expect(screen.queryByText(/No map charts/)).not.toBeInTheDocument();
-    await waitFor(() =>
-      expect(wasm.example_map).toHaveBeenCalledWith('world', 'outline')
-    );
-    expect(wasm.map_regions).toHaveBeenCalledWith('world', 'outline');
-    expect(await screen.findByText('Inspect 1 region ids')).toBeInTheDocument();
-    expect(screen.getByText('CA-ON')).toBeInTheDocument();
-    expect(screen.getByText(/Ontario/)).toBeInTheDocument();
-
-    const countrySelect = screen.getByLabelText(/Country or region/i);
-    fireEvent.change(countrySelect, { target: { value: 'can' } });
-    await waitFor(() =>
-      expect(wasm.example_map).toHaveBeenLastCalledWith('can', 'outline')
-    );
-
-    const geometrySelect = screen.getByLabelText(/Geometry/i);
-    fireEvent.change(geometrySelect, { target: { value: 'hexagon' } });
-    await waitFor(() =>
-      expect(wasm.example_map).toHaveBeenLastCalledWith('can', 'hexagon')
-    );
-  });
-
-  it('maps scope defaults variant-only countries to their first variant', async () => {
-    wasm.chart_types.mockReturnValue(
-      JSON.stringify([
-        {
-          kind: 'map',
-          title: 'Map',
-          description: 'Geo.',
-          data: 'regions',
-          basic: false,
-        },
-      ])
-    );
-    wasm.map_catalog.mockReturnValue(JSON.stringify([MAP_CATALOG[3]]));
-    wasm.example_map.mockImplementation((code: string, variant: string) =>
-      JSON.stringify({ type: 'map', map: { code, variant } })
-    );
-    render(<Playground scope="maps" />);
-    await screen.findByRole('tab', { name: 'Map' });
-    await waitFor(() =>
-      expect(wasm.example_map).toHaveBeenCalledWith('mco', 'hexagon')
-    );
   });
 });

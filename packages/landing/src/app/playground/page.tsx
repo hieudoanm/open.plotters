@@ -36,7 +36,7 @@ const SECTIONS: PlaygroundCard[] = [
     href: '/playground/maps/',
     title: 'Maps',
     description:
-      'Render outline maps and hexagon cartograms from the embedded world atlas — including province, state and prefecture-level regions.',
+      'Browse every country outline in the embedded atlas as a live-rendered gallery — search, filter by continent, and inspect province, state and prefecture-level regions.',
     icon: PiMapTrifold,
   },
 ];

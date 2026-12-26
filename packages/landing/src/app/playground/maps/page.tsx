@@ -1,30 +1,30 @@
 import type { Metadata, NextPage } from 'next';
-import Playground from '@/components/Playground';
+import MapGallery from '@/components/MapGallery';
 import SectionHead from '@/components/molecules/SectionHead';
 
 export const metadata: Metadata = {
-  title: 'Maps playground',
+  title: 'Maps gallery',
   description:
-    'Render geographic charts live in your browser — country outlines with province/state-level regions and hexagon cartograms from the embedded OpenPlotters atlas.',
+    'Every country outline in the embedded OpenPlotters atlas rendered live in your browser — search and filter the gallery, then inspect province and state-level regions.',
   alternates: { canonical: '/playground/maps/' },
 };
 
-const MapsPlaygroundPage: NextPage = () => (
+const MapsGalleryPage: NextPage = () => (
   <main>
     <section className="pt-20 pb-10">
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
-          title="Map charts."
-          description="Explore built-in regional coloring and numeric interpolation examples across country outline subdivisions and hexagon map variants."
+          title="Map gallery."
+          description="Two hundred-plus country and region outlines from the embedded atlas, each rendered live by WebAssembly — search by name or filter by continent, then open any card to inspect its subdivision region ids."
         />
       </div>
     </section>
     <section className="pb-20">
       <div className="mx-auto w-full max-w-6xl px-5">
-        <Playground scope="maps" />
+        <MapGallery />
       </div>
     </section>
   </main>
 );
 
-export default MapsPlaygroundPage;
+export default MapsGalleryPage;

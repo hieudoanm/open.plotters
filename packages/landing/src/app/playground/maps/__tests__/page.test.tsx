@@ -1,28 +1,23 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/components/Playground', () => ({
-  default: ({ scope }: { scope: string }) => (
-    <div data-testid="playground" data-scope={scope} />
-  ),
+vi.mock('@/components/MapGallery', () => ({
+  default: () => <div data-testid="map-gallery" />,
 }));
 
-import MapsPlaygroundPage, { metadata } from '../page';
+import MapsGalleryPage, { metadata } from '../page';
 
-describe('MapsPlaygroundPage', () => {
-  it('renders the maps-scope playground', () => {
-    render(<MapsPlaygroundPage />);
-    expect(screen.getByTestId('playground')).toHaveAttribute(
-      'data-scope',
-      'maps'
-    );
+describe('MapsGalleryPage', () => {
+  it('renders the map gallery', () => {
+    render(<MapsGalleryPage />);
+    expect(screen.getByTestId('map-gallery')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Map charts.' })
+      screen.getByRole('heading', { name: 'Map gallery.' })
     ).toBeInTheDocument();
   });
 
   it('sets page metadata', () => {
-    expect(metadata.title).toBe('Maps playground');
+    expect(metadata.title).toBe('Maps gallery');
     expect(metadata.alternates?.canonical).toBe('/playground/maps/');
   });
 });
