@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Vatican City"><rect x="0" y="0" width="720" height="420" fill="#ffffff" rx="0"/><text x="360" y="30" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#182230" text-anchor="middle">Vatican City</text><style>.plotters-map-content *{pointer-events:none;}.plotters-map-content path{fill:#f9fafb;stroke:#98a2b3;stroke-width:.7;stroke-linejoin:round;}</style><svg class="plotters-map-content" x="140.12" y="54" width="439.76" height="342" viewBox="-2 105.15 964 749.7" preserveAspectRatio="xMidYMid meet">
+<!-- Generated from amCharts geodata | Mercator projection -->
+<path id="VA" data-name="Vatican City" fill="#dadada" stroke="#fff" stroke-width="0.5"
+d="M750,107.15L765,228.08L915,278.47L907.5,540.47L945,580.78L960,621.09L960,691.63L922.5,742.01L870,752.09L810,721.86L637.5,792.39L645,842.77L622.5,852.85L382.5,812.54L375,802.47L262.5,772.24L172.5,802.47L172.5,772.24L75,691.63L67.5,701.7L0,671.47L127.5,590.86L150,530.4L210,469.93L240,359.09L292.5,328.85L337.5,278.47L360,207.92L480,197.85Z"
+/>
+<a id="amcharts-credit" href="https://www.amcharts.com/svg-maps/" xlink:href="https://www.amcharts.com/svg-maps/" target="_blank">
+<text x="957.37" y="847.79" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11.57" fill="#a3a3a3">Map by amcharts.com</text>
+</a>
+</svg></svg>
