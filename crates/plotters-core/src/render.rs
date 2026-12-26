@@ -48,6 +48,7 @@ pub fn begin(spec: &ChartSpec) -> (Svg, Theme) {
 }
 
 pub fn finish(spec: &ChartSpec, svg: Svg) -> String {
+    let body = crate::animation::animate(spec, &svg.body);
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{}\" viewBox=\"0 0 {} {}\" role=\"img\" aria-label=\"{}\">{}</svg>",
         spec.width,
@@ -55,7 +56,7 @@ pub fn finish(spec: &ChartSpec, svg: Svg) -> String {
         spec.width,
         spec.height,
         crate::svg::escape(spec.title.as_deref().unwrap_or(spec.kind.as_str())),
-        svg.body
+        body
     )
 }
 

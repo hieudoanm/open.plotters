@@ -140,7 +140,9 @@ try {
       (t) => document.documentElement.setAttribute('data-theme', t),
       LIGHT_THEME
     );
-    await page.waitForTimeout(400); // fonts/animations settle
+    // Gallery cards play the spec's entry animation as they render — give
+    // them time to reach their natural end state before capturing.
+    await page.waitForTimeout(path.includes('/gallery') ? 2600 : 400);
     const file = `${String(i).padStart(2, '0')}-${name}.png`;
     await page.screenshot({ path: join(SHOTS_DIR, file) });
     console.log(`saved screenshots/${file} (${url})`);

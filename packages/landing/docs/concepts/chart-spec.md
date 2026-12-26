@@ -5,17 +5,18 @@ specs stay forward-compatible as the engine grows.
 
 ## Common fields
 
-| Field     | Type   | Description                               |
-| --------- | ------ | ----------------------------------------- |
-| `type`    | string | Chart kind — required (see chart types).  |
-| `theme`   | string | `"light"` (default) or `"dark"`.          |
-| `palette` | array  | Data colors cycled when items have none.  |
-| `colors`  | object | Theme color overrides (see below).        |
-| `title`   | string | Chart title rendered above the plot.      |
-| `x_label` | string | X-axis label (XY and categorical charts). |
-| `y_label` | string | Y-axis label.                             |
-| `width`   | number | SVG width in px (default 720).            |
-| `height`  | number | SVG height in px (default 420).           |
+| Field       | Type   | Description                                     |
+| ----------- | ------ | ----------------------------------------------- |
+| `type`      | string | Chart kind — required (see chart types).        |
+| `theme`     | string | `"light"` (default) or `"dark"`.                |
+| `palette`   | array  | Data colors cycled when items have none.        |
+| `colors`    | object | Theme color overrides (see below).              |
+| `title`     | string | Chart title rendered above the plot.            |
+| `x_label`   | string | X-axis label (XY and categorical charts).       |
+| `y_label`   | string | Y-axis label.                                   |
+| `width`     | number | SVG width in px (default 720).                  |
+| `height`    | number | SVG height in px (default 420).                 |
+| `animation` | object | Declarative CSS-keyframe animation (see below). |
 
 ## Kind-specific payloads
 
@@ -84,6 +85,48 @@ through the palette in order; an explicit per-item `color` always wins. When
   "colors": { "background": "#0f172a", "grid": "#1e293b", "muted": "#94a3b8" }
 }
 ```
+
+## Animation
+
+`animation` animates the chart's graphical marks with declarative CSS keyframes
+embedded in the SVG — no JavaScript, so the document stays self-contained and
+script-free, and the animation plays even when the SVG is embedded as an
+`<img>`. The field is optional; omitting it renders a fully static chart
+byte-identical to pre-animation output.
+
+| Key           | Type   | Description                                                                                            |
+| ------------- | ------ | ------------------------------------------------------------------------------------------------------ |
+| `effect`      | string | `"auto"` (default), `"fade"`, `"grow"` or `"draw"`.                                                    |
+| `duration_ms` | number | Per-element animation length in ms (default 700).                                                      |
+| `stagger_ms`  | number | Delay between consecutive marks in ms (default 25, compressed so the cascade fits roughly one second). |
+
+`auto` picks the signature effect for the chart kind: stroked paths in line,
+step-line, connected-scatter, bump, arc and tree charts **draw themselves in**
+(normalised with `pathLength`, so dash timing is independent of path length);
+columns, histograms, waterfalls and pareto bars **grow** from the baseline
+(horizontal bars grow horizontally); everything else **fades** in with a
+staggered document-order cascade. Gridlines, axes and legend join the fade — the
+canvas background never animates.
+
+```json
+{
+  "type": "line",
+  "animation": { "effect": "auto", "duration_ms": 900, "stagger_ms": 20 },
+  "series": [
+    {
+      "name": "a",
+      "points": [
+        { "x": 0, "y": 1 },
+        { "x": 1, "y": 3 }
+      ]
+    }
+  ]
+}
+```
+
+End states are the natural element states, so contexts that do not run CSS
+animations (print, most SVG rasterisers) show the finished chart. Users who
+prefer reduced motion get the static chart via `prefers-reduced-motion`.
 
 ## Aliases
 

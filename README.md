@@ -15,6 +15,10 @@ native Rust crate, Python, or the browser via WebAssembly.
   legislative layouts.
 - **One JSON spec** — `type`, `theme`, `palette`, `colors`, labels and series
   in, one self-contained `<svg>` document out. No canvas, no DOM required.
+- **Optional declarative animation** — `"animation": {}` embeds CSS keyframes
+  in the SVG: lines draw themselves in, bars grow from the baseline, everything
+  else fades in a staggered cascade. No JavaScript — it plays even inside
+  `<img>` embeds, and static contexts show the finished chart.
 - **Runs anywhere** — pure Rust core compiles to native and
   `wasm32-unknown-unknown`; output is byte-identical on every platform.
 - **Embedded world atlas** — a 226-entry atlas of outline and hexagon SVG maps

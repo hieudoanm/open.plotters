@@ -63,6 +63,7 @@ const renderOutline = (
     if (!example) return { svg: '', error: 'no example' };
     const spec = JSON.parse(example) as Record<string, unknown>;
     spec.theme = 'light';
+    spec.animation ??= {};
     const result = JSON.parse(
       wasm.render_diagnostic(JSON.stringify(spec))
     ) as Diagnostic;

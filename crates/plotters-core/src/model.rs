@@ -426,6 +426,8 @@ pub struct ChartSpec {
     pub candles: Vec<Candle>,
     #[serde(default)]
     pub links: Vec<Link>,
+    #[serde(default)]
+    pub animation: Option<AnimationSpec>,
 }
 
 fn default_width() -> u32 {
@@ -436,6 +438,35 @@ fn default_height() -> u32 {
 }
 fn default_true() -> bool {
     true
+}
+
+/// Declarative CSS-keyframe animation applied to the chart's graphical
+/// marks. Absent means a fully static document — byte-identical to
+/// pre-animation output. `effect` defaults to `auto`, which picks the
+/// signature effect for the chart kind (draw-in strokes, growing bars,
+/// staggered fade for everything else).
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct AnimationSpec {
+    #[serde(default)]
+    pub effect: AnimationEffect,
+    #[serde(default)]
+    pub duration_ms: Option<u32>,
+    #[serde(default)]
+    pub stagger_ms: Option<u32>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AnimationEffect {
+    /// Pick the signature effect for the chart kind.
+    #[default]
+    Auto,
+    /// Staggered opacity fade for every graphical mark.
+    Fade,
+    /// Bars grow from their baseline (bar/column families only).
+    Grow,
+    /// Stroked paths draw themselves in; other marks fade.
+    Draw,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

@@ -22,6 +22,9 @@ const renderKind = (kind: string): string => {
   const spec = exampleSpec(kind);
   if (!spec) return '';
   spec.theme = 'light';
+  // Showcase the engine's declarative animation: cards render lazily as they
+  // scroll into view, so the cascade plays right when the visitor sees them.
+  spec.animation ??= {};
   const diagnostic = renderSpec(JSON.stringify(spec));
   return diagnostic.ok && diagnostic.output ? diagnostic.output.svg : '';
 };

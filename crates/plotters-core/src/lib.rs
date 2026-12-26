@@ -3,6 +3,7 @@
 //! The crate is deliberately renderer-agnostic at the boundary: callers supply
 //! a JSON-compatible chart specification and receive a self-contained SVG.
 
+pub mod animation;
 pub mod charts;
 pub mod legislation;
 pub mod maps;

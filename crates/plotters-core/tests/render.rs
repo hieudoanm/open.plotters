@@ -1414,3 +1414,152 @@ fn legislative_layouts_are_deterministic() {
         assert_eq!(first, second, "{kind} should be deterministic");
     }
 }
+
+// ---- animation ----
+
+fn animated(spec: &str) -> String {
+    plot::render_json(spec).expect("animated spec renders").svg
+}
+
+#[test]
+fn animation_absent_means_no_style_block() {
+    let svg = plot::render_json(
+        r#"{"type":"line","series":[{"name":"a","points":[{"x":0,"y":1},{"x":1,"y":2}]}]}"#,
+    )
+    .expect("renders")
+    .svg;
+    assert!(
+        !svg.contains("<style>"),
+        "static charts carry no style block"
+    );
+    assert!(
+        !svg.contains("plta"),
+        "static charts carry no animation classes"
+    );
+}
+
+#[test]
+fn animation_line_draws_in() {
+    let svg = animated(
+        r#"{"type":"line","animation":{},"series":[{"name":"a","points":[{"x":0,"y":1},{"x":1,"y":2},{"x":2,"y":3}]}]}"#,
+    );
+    assert!(svg.contains("<style>"));
+    assert!(svg.contains("@keyframes plta-draw"));
+    assert!(
+        svg.contains("pathLength=\"1\""),
+        "stroked paths normalise length"
+    );
+    assert!(svg.contains("plta-draw"));
+    assert!(svg.contains("prefers-reduced-motion"));
+}
+
+#[test]
+fn animation_injection_is_well_formed() {
+    for kind in [
+        "line", "column", "bar", "pie", "heatmap", "sankey", "scatter",
+    ] {
+        let mut spec = plot::example_chart(kind).expect("example");
+        spec["animation"] = serde_json::json!({});
+        let svg = plot::render_json(&spec.to_string()).expect("renders").svg;
+        assert!(
+            !svg.contains("/ class") && !svg.contains("/ style"),
+            "{kind}: attributes must inject before the self-closing slash"
+        );
+        assert!(svg.contains("<style>"), "{kind} carries keyframes");
+    }
+}
+
+#[test]
+fn animation_columns_grow_vertical_bars_horizontal() {
+    let column = animated(
+        r#"{"type":"column","animation":{},"values":[{"label":"A","value":4},{"label":"B","value":7}]}"#,
+    );
+    assert!(
+        column.contains("plta-grow-y"),
+        "columns grow from the baseline"
+    );
+    let bar = animated(
+        r#"{"type":"bar","animation":{},"values":[{"label":"A","value":4},{"label":"B","value":7}]}"#,
+    );
+    assert!(bar.contains("plta-grow-x"), "bars grow horizontally");
+    assert!(!bar.contains("plta-grow-y"));
+}
+
+#[test]
+fn animation_pie_fades() {
+    let svg = animated(
+        r#"{"type":"pie","animation":{},"values":[{"label":"A","value":4},{"label":"B","value":7}]}"#,
+    );
+    assert!(svg.contains("plta-fade"));
+    assert!(!svg.contains("plta-grow"), "pie never grows");
+    assert!(
+        !svg.contains("plta-draw\""),
+        "pie slices are filled, not drawn"
+    );
+}
+
+#[test]
+fn animation_effect_override() {
+    let svg = animated(
+        r#"{"type":"column","animation":{"effect":"fade"},"values":[{"label":"A","value":4}]}"#,
+    );
+    assert!(!svg.contains("plta-grow-y"), "forced fade suppresses grow");
+    let svg = animated(
+        r#"{"type":"pie","animation":{"effect":"draw"},"values":[{"label":"A","value":4},{"label":"B","value":2}]}"#,
+    );
+    assert!(
+        svg.contains("@keyframes plta-draw"),
+        "forced draw emits draw keyframes"
+    );
+}
+
+#[test]
+fn animation_custom_timing() {
+    let svg = animated(
+        r#"{"type":"column","animation":{"duration_ms":1200,"stagger_ms":80},"values":[{"label":"A","value":4},{"label":"B","value":5},{"label":"C","value":6}]}"#,
+    );
+    assert!(svg.contains("animation-duration:1200ms"));
+    assert!(
+        svg.contains("animation-delay:80ms"),
+        "second mark staggers by 80ms"
+    );
+}
+
+#[test]
+fn animation_stagger_is_compressed_for_many_marks() {
+    let mut values = String::new();
+    for index in 0..60 {
+        if index > 0 {
+            values.push(',');
+        }
+        values.push_str(&format!(
+            r#"{{"label":"L{index}","value":{}}}"#,
+            index % 7 + 1
+        ));
+    }
+    let spec = format!(r#"{{"type":"column","animation":{{}},"values":[{values}]}}"#);
+    let svg = animated(&spec);
+    // 60+ marks must still start within the one-second stagger budget.
+    assert!(
+        !svg.contains("animation-delay:1500ms"),
+        "delays stay within budget"
+    );
+}
+
+#[test]
+fn animation_is_deterministic() {
+    let spec = r#"{"type":"line","animation":{},"series":[{"name":"a","points":[{"x":0,"y":1},{"x":1,"y":2}]}]}"#;
+    assert_eq!(animated(spec), animated(spec));
+}
+
+#[test]
+fn animation_background_rect_stays_static() {
+    let svg = animated(r#"{"type":"pie","animation":{},"values":[{"label":"A","value":4}]}"#);
+    let rect_start = svg.find("<rect").expect("background rect");
+    let rect_end = svg[rect_start..].find('>').expect("rect end") + rect_start;
+    let first_rect = &svg[rect_start..rect_end];
+    assert!(
+        !first_rect.contains("plta"),
+        "the canvas background must not animate: {first_rect}"
+    );
+}
