@@ -107,7 +107,7 @@ pub(super) fn opposing_benches(spec: &ChartSpec, total: usize) -> String {
         bench_top - 6.0,
         "government",
         10.0,
-        theme.muted,
+        &theme.muted,
         "start",
     );
     svg.text(
@@ -115,7 +115,7 @@ pub(super) fn opposing_benches(spec: &ChartSpec, total: usize) -> String {
         opposition_top - 6.0,
         "opposition",
         10.0,
-        theme.muted,
+        &theme.muted,
         "start",
     );
 
@@ -129,7 +129,7 @@ pub(super) fn opposing_benches(spec: &ChartSpec, total: usize) -> String {
             government_y,
             bench_width,
             strip_height,
-            theme.panel,
+            &theme.panel,
             4.0,
         );
         svg.rect(
@@ -137,7 +137,7 @@ pub(super) fn opposing_benches(spec: &ChartSpec, total: usize) -> String {
             opposition_y,
             bench_width,
             strip_height,
-            theme.panel,
+            &theme.panel,
             4.0,
         );
     }
@@ -165,7 +165,7 @@ pub(super) fn opposing_benches(spec: &ChartSpec, total: usize) -> String {
         aisle_center + 3.0,
         &total.to_string(),
         18.0,
-        theme.foreground,
+        &theme.foreground,
         "middle",
     );
     svg.text(
@@ -173,7 +173,7 @@ pub(super) fn opposing_benches(spec: &ChartSpec, total: usize) -> String {
         aisle_center + 3.0,
         &format!("seats · majority {majority}"),
         9.5,
-        theme.muted,
+        &theme.muted,
         "start",
     );
     let speaker_x = width - margin - 34.0;
@@ -182,18 +182,18 @@ pub(super) fn opposing_benches(spec: &ChartSpec, total: usize) -> String {
         aisle_y + 7.0,
         30.0,
         14.0,
-        theme.panel,
-        theme.grid,
+        &theme.panel,
+        &theme.grid,
     );
     svg.text(
         speaker_x + 15.0,
         aisle_y + 30.0,
         "speaker",
         8.0,
-        theme.muted,
+        &theme.muted,
         "middle",
     );
-    draw_legend(&mut svg, theme, spec);
+    draw_legend(&mut svg, &theme, spec);
     finish(spec, svg)
 }
 

@@ -17,7 +17,8 @@
 - 24 statistical chart types across XY, categorical, grouped/stacked,
   distribution, matrix, flow and part-to-whole visualization, plus geographic
   and legislative charts.
-- One JSON spec format shared by every kind; `light`/`dark` themes.
+- One JSON spec format shared by every kind; `light`/`dark` themes with
+  `palette` data-color and `colors` chart-chrome overrides.
 - Pure Rust core (`plotters-core`, library name `plot`) — deterministic,
   byte-identical SVG on every platform, no render-path I/O or clocks.
 - Embedded world atlas: 226 outline/hexagon SVG maps compressed into the core

@@ -43,7 +43,7 @@ pub fn gauge(spec: &ChartSpec) -> Result<String, String> {
         coord(stroke)
     ));
     if item.value > 0.0 {
-        let color = color_or_default(item.color.as_deref(), 0)?;
+        let color = color_or_default(item.color.as_deref(), 0, &spec.palette)?;
         let progress = arc_path(cx, cy, radius, 180.0, 180.0 + item.value * 1.8);
         svg.raw(&format!(
             "<path d=\"{}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{}\" stroke-linecap=\"round\"/>",
@@ -54,7 +54,7 @@ pub fn gauge(spec: &ChartSpec) -> Result<String, String> {
     }
     let needle_angle = 180.0 + item.value * 1.8;
     let (needle_x, needle_y) = polar(cx, cy, radius * 0.76, needle_angle);
-    let color = color_or_default(item.color.as_deref(), 0)?;
+    let color = color_or_default(item.color.as_deref(), 0, &spec.palette)?;
     svg.line(cx, cy, needle_x, needle_y, &color, 3.0);
     svg.circle(cx, cy, 6.0, &color);
     svg.bold_text(
@@ -62,7 +62,7 @@ pub fn gauge(spec: &ChartSpec) -> Result<String, String> {
         cy - radius * 0.24,
         &format!("{}%", fmt_num(item.value)),
         26.0,
-        theme.foreground,
+        &theme.foreground,
         "middle",
     );
     svg.text(
@@ -70,10 +70,10 @@ pub fn gauge(spec: &ChartSpec) -> Result<String, String> {
         cy - radius * 0.24 + 22.0,
         &item.label,
         12.0,
-        theme.muted,
+        &theme.muted,
         "middle",
     );
-    svg.text(cx - radius, cy + 24.0, "0", 11.0, theme.muted, "middle");
-    svg.text(cx + radius, cy + 24.0, "100", 11.0, theme.muted, "middle");
+    svg.text(cx - radius, cy + 24.0, "0", 11.0, &theme.muted, "middle");
+    svg.text(cx + radius, cy + 24.0, "100", 11.0, &theme.muted, "middle");
     Ok(finish(spec, svg))
 }

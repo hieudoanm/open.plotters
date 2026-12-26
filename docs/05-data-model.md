@@ -5,6 +5,9 @@
 
 - `ChartKind` — enum of 27 kinds + `parse`/`as_str`/`is_basic`
 - `ThemeName` — `light` | `dark`
+- `ThemeColors` — optional `colors` overrides for background, foreground, muted,
+  grid, axis and panel chrome; `palette` on the spec overrides the default
+  data-color cycle
 - `Series` — `{name, color?, points[{x,y,size?}], values[]}` for XY,
   grouped/stacked, streamgraph, distribution and radar charts
 - `CategoryValue` — `{label, value, color?}` for categorical, polar-area,

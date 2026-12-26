@@ -21,13 +21,13 @@ pub fn lollipop(spec: &ChartSpec) -> Result<String, String> {
 
     for tick in ticks(min, max, 5) {
         let y = scale(tick, min, max, area.bottom(), area.y);
-        svg.line(area.x, y, area.right(), y, theme.grid, 1.0);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
         svg.text(
             area.x - 8.0,
             y + 4.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }
@@ -36,19 +36,19 @@ pub fn lollipop(spec: &ChartSpec) -> Result<String, String> {
         area.bottom(),
         area.right(),
         area.bottom(),
-        theme.axis,
+        &theme.axis,
         1.2,
     );
-    svg.line(area.x, area.y, area.x, area.bottom(), theme.axis, 1.2);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
 
     let zero_y = scale(0.0_f64.clamp(min, max), min, max, area.bottom(), area.y);
     let band = area.width / spec.values.len() as f64;
     for (index, value) in spec.values.iter().enumerate() {
         let x = area.x + band * (index as f64 + 0.5);
         let y = scale(value.value, min, max, area.bottom(), area.y);
-        let color = color_or_default(value.color.as_deref(), index)?;
+        let color = color_or_default(value.color.as_deref(), index, &spec.palette)?;
         svg.line(x, zero_y, x, y, &color, 2.6);
-        svg.stroked_circle(x, y, 5.2, &color, theme.background, 1.4);
+        svg.stroked_circle(x, y, 5.2, &color, &theme.background, 1.4);
         let label_y = if value.value >= 0.0 {
             y - 10.0
         } else {
@@ -59,7 +59,7 @@ pub fn lollipop(spec: &ChartSpec) -> Result<String, String> {
             label_y,
             &fmt_num(value.value),
             10.5,
-            theme.muted,
+            &theme.muted,
             "middle",
         );
         if spec.values.len() > 7 {
@@ -68,7 +68,7 @@ pub fn lollipop(spec: &ChartSpec) -> Result<String, String> {
                 area.bottom() + 16.0,
                 &value.label,
                 10.5,
-                theme.muted,
+                &theme.muted,
                 "end",
                 -35.0,
             );
@@ -78,7 +78,7 @@ pub fn lollipop(spec: &ChartSpec) -> Result<String, String> {
                 area.bottom() + 19.0,
                 &value.label,
                 11.0,
-                theme.muted,
+                &theme.muted,
                 "middle",
             );
         }
@@ -89,7 +89,7 @@ pub fn lollipop(spec: &ChartSpec) -> Result<String, String> {
             area.y + area.height / 2.0,
             label,
             12.0,
-            theme.muted,
+            &theme.muted,
             "middle",
             -90.0,
         );

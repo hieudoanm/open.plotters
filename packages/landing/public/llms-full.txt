@@ -30,6 +30,9 @@ byte-identical SVG on every platform.
   - Common fields (`type`, `theme`, `title`, `x_label`, `y_label`, `width`,
     `height`) plus per-kind payloads; kind aliases like `doughnut`,
     `stream_graph`, `rose`, `spider`, `choropleth`, `semicircle`, `westminster`.
+  - Colors are controllable per element (`series[].color`, `values[].color`),
+    chart-wide via `palette` (data-color cycle) and `colors` (background,
+    foreground, muted, grid, axis, panel chrome overrides).
 - Rendering model: https://hieudoanm.github.io/open.plotters/docs/concepts/rendering/
   - Parse → validate → layout → emit; pure functions, no clocks/randomness;
     self-contained SVG with no external runtime resources.

@@ -9,6 +9,8 @@ specs stay forward-compatible as the engine grows.
 | --------- | ------ | ----------------------------------------- |
 | `type`    | string | Chart kind — required (see chart types).  |
 | `theme`   | string | `"light"` (default) or `"dark"`.          |
+| `palette` | array  | Data colors cycled when items have none.  |
+| `colors`  | object | Theme color overrides (see below).        |
 | `title`   | string | Chart title rendered above the plot.      |
 | `x_label` | string | X-axis label (XY and categorical charts). |
 | `y_label` | string | Y-axis label.                             |
@@ -40,6 +42,46 @@ backslashes, entity references or `url()` are rejected so user-controlled specs
 cannot break out of SVG attributes or embedded styles. Heatmap and choropleth
 interpolation endpoints (`min_color`/`max_color`) must be hexadecimal `#rgb` or
 `#rrggbb` colors.
+
+### `palette` — data colors
+
+`palette` is an array of CSS colors used for data elements — series, categories,
+pie slices, treemap tiles — that do not declare their own `color`. Items cycle
+through the palette in order; an explicit per-item `color` always wins. When
+`palette` is empty or omitted, the built-in 12-color default applies.
+
+```json
+{
+  "type": "pie",
+  "palette": ["#0ea5e9", "#f97316", "#22c55e"],
+  "values": [
+    { "label": "A", "value": 4 },
+    { "label": "B", "value": 3, "color": "#e11d48" }
+  ]
+}
+```
+
+### `colors` — chart chrome
+
+`colors` restyles the non-data chrome of the chart on top of the light/dark
+`theme`. Every key is optional; omitted keys keep the theme default.
+
+| Key          | Paints                                        |
+| ------------ | --------------------------------------------- |
+| `background` | Chart canvas.                                 |
+| `foreground` | Title text.                                   |
+| `muted`      | Axis tick labels, axis titles, legend labels. |
+| `grid`       | Gridlines.                                    |
+| `axis`       | Axis lines.                                   |
+| `panel`      | Map base fill and legislative bench chrome.   |
+
+```json
+{
+  "type": "line",
+  "theme": "dark",
+  "colors": { "background": "#0f172a", "grid": "#1e293b", "muted": "#94a3b8" }
+}
+```
 
 ## Aliases
 

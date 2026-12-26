@@ -121,13 +121,13 @@ pub fn treemap(spec: &ChartSpec) -> Result<String, String> {
     split_tiles(&items, rect, &mut tiles);
     for tile in tiles {
         let value = &spec.values[tile.index];
-        let color = color_or_default(value.color.as_deref(), tile.index)?;
+        let color = color_or_default(value.color.as_deref(), tile.index, &spec.palette)?;
         let gap = 1.0;
         let x = tile.rect.x + gap;
         let y = tile.rect.y + gap;
         let width = (tile.rect.width - gap * 2.0).max(0.0);
         let height = (tile.rect.height - gap * 2.0).max(0.0);
-        svg.stroked_rect(x, y, width, height, &color, theme.background);
+        svg.stroked_rect(x, y, width, height, &color, &theme.background);
         if width >= 56.0 && height >= 34.0 {
             svg.bold_text(x + 8.0, y + 17.0, &value.label, 11.5, "#ffffff", "start");
             svg.text(

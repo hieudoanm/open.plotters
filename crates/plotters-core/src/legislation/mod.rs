@@ -46,7 +46,7 @@ fn expanded_colors(parties: &[PartySeats]) -> Vec<String> {
     colors
 }
 
-fn draw_legend(svg: &mut Svg, theme: Theme, spec: &ChartSpec) {
+fn draw_legend(svg: &mut Svg, theme: &Theme, spec: &ChartSpec) {
     if !spec.show_legend {
         return;
     }
@@ -66,7 +66,7 @@ fn draw_legend(svg: &mut Svg, theme: Theme, spec: &ChartSpec) {
     let mut x = ((spec.width as f64 - estimated) / 2.0).max(10.0);
     for (party, label) in spec.parties.iter().zip(labels).take(9) {
         svg.circle(x + 5.0, y - 4.0, 4.0, &party.color);
-        svg.text(x + 13.0, y, &label, 10.5, theme.muted, "start");
+        svg.text(x + 13.0, y, &label, 10.5, &theme.muted, "start");
         x += 29.0 + label.len() as f64 * 6.0;
     }
 }
