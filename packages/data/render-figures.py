@@ -39,7 +39,7 @@ def main() -> None:
             variant_id = variant.get("id")
             spec = plotters.example_map(code, variant_id)
             if spec is not None:
-                write(f"maps/{variant_id}", f"{code}-{variant_id}", spec)
+                write(f"maps/{variant_id}", code, spec)
 
 
 if __name__ == "__main__":
