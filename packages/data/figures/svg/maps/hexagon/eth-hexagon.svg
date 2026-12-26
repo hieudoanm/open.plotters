@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Ethiopia first-level regions"><rect x="0" y="0" width="720" height="420" fill="#101828" rx="0"/><text x="360" y="30" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#f2f4f7" text-anchor="middle">Ethiopia first-level regions</text><style>.plotters-map-content *{pointer-events:none;}.plotters-map-content .tile{fill:#1d2939;stroke:#667085;stroke-width:1.2;stroke-linejoin:round;}.plotters-map-content .state[data-state="DD"] .tile{fill:#22d3ee;}.plotters-map-content .state[data-state="HA"] .tile{fill:#21bbd4;}.plotters-map-content .state[data-state="SO"] .tile{fill:#21a2ba;}.plotters-map-content .state[data-state="AA"] .tile{fill:#208aa0;}.plotters-map-content .state[data-state="TI"] .tile{fill:#1f7287;}.plotters-map-content .state[data-state="AM"] .tile{fill:#1e5a6d;}.plotters-map-content .state[data-state="SN"] .tile{fill:#1e4153;}.plotters-map-content .state[data-state="BE"] .tile{fill:#1d2939;}</style><svg class="plotters-map-content" x="190.35" y="54" width="339.3" height="320" viewBox="0 0 255.96 241.40" preserveAspectRatio="xMidYMid meet">
+  <title id="ethiopia-title">Ethiopia hex map</title>
+  <desc id="ethiopia-desc">Hexagon map with 11 first-level administrative divisions, one hexagon each. Regions that border each other share an edge.</desc>
+  <style>.tile { fill: #fff; stroke: #1b1b1f; stroke-width: 2.89; stroke-linejoin: round; }.tile.inset { stroke-dasharray: 14.28 10.20; }.label { fill: #52525b; font: 600 11.56px system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  </style>
+  <g class="state" data-state="DD">
+    <title>Dire Dawa</title>
+    <polygon class="tile" points="216.31,61.20 245.76,78.20 245.76,112.20 216.31,129.20 186.87,112.20 186.87,78.20" aria-label="Dire Dawa"/>
+    <text class="label" x="216.31" y="95.20">DD</text>
+  </g>
+  <g class="state" data-state="HA">
+    <title>Harari People</title>
+    <polygon class="tile" points="216.31,163.20 245.76,180.20 245.76,214.20 216.31,231.20 186.87,214.20 186.87,180.20" aria-label="Harari People"/>
+    <text class="label" x="216.31" y="197.20">HA</text>
+  </g>
+  <g class="state" data-state="SO">
+    <title>Somali</title>
+    <polygon class="tile" points="186.87,112.20 216.31,129.20 216.31,163.20 186.87,180.20 157.42,163.20 157.42,129.20" aria-label="Somali"/>
+    <text class="label" x="186.87" y="146.20">SO</text>
+  </g>
+  <g class="state" data-state="AF">
+    <title>Afar</title>
+    <polygon class="tile" points="157.42,61.20 186.87,78.20 186.87,112.20 157.42,129.20 127.98,112.20 127.98,78.20" aria-label="Afar"/>
+    <text class="label" x="157.42" y="95.20">AF</text>
+  </g>
+  <g class="state" data-state="AA">
+    <title>Addis Ababa</title>
+    <polygon class="tile" points="157.42,163.20 186.87,180.20 186.87,214.20 157.42,231.20 127.98,214.20 127.98,180.20" aria-label="Addis Ababa"/>
+    <text class="label" x="157.42" y="197.20">AA</text>
+  </g>
+  <g class="state" data-state="TI">
+    <title>Tigray</title>
+    <polygon class="tile" points="127.98,10.20 157.42,27.20 157.42,61.20 127.98,78.20 98.53,61.20 98.53,27.20" aria-label="Tigray"/>
+    <text class="label" x="127.98" y="44.20">TI</text>
+  </g>
+  <g class="state" data-state="OR">
+    <title>Oromiya</title>
+    <polygon class="tile" points="127.98,112.20 157.42,129.20 157.42,163.20 127.98,180.20 98.53,163.20 98.53,129.20" aria-label="Oromiya"/>
+    <text class="label" x="127.98" y="146.20">OR</text>
+  </g>
+  <g class="state" data-state="AM">
+    <title>Amhara</title>
+    <polygon class="tile" points="98.53,61.20 127.98,78.20 127.98,112.20 98.53,129.20 69.09,112.20 69.09,78.20" aria-label="Amhara"/>
+    <text class="label" x="98.53" y="95.20">AM</text>
+  </g>
+  <g class="state" data-state="SN">
+    <title>Southern Nations, Nationalities and Peoples</title>
+    <polygon class="tile" points="98.53,163.20 127.98,180.20 127.98,214.20 98.53,231.20 69.09,214.20 69.09,180.20" aria-label="Southern Nations, Nationalities and Peoples"/>
+    <text class="label" x="98.53" y="197.20">SN</text>
+  </g>
+  <g class="state" data-state="GA">
+    <title>Gambela Peoples</title>
+    <polygon class="tile" points="69.09,112.20 98.53,129.20 98.53,163.20 69.09,180.20 39.64,163.20 39.64,129.20" aria-label="Gambela Peoples"/>
+    <text class="label" x="69.09" y="146.20">GA</text>
+  </g>
+  <g class="state" data-state="BE">
+    <title>Benshangul-Gumaz</title>
+    <polygon class="tile" points="39.64,61.20 69.09,78.20 69.09,112.20 39.64,129.20 10.20,112.20 10.20,78.20" aria-label="Benshangul-Gumaz"/>
+    <text class="label" x="39.64" y="95.20">BE</text>
+  </g>
+</svg><rect x="580" y="397" width="6" height="7" fill="#1d2939" rx="0"/><rect x="585.5" y="397" width="6" height="7" fill="#1d3243" rx="0"/><rect x="591" y="397" width="6" height="7" fill="#1e3b4c" rx="0"/><rect x="596.5" y="397" width="6" height="7" fill="#1e4456" rx="0"/><rect x="602" y="397" width="6" height="7" fill="#1e4d5f" rx="0"/><rect x="607.5" y="397" width="6" height="7" fill="#1e5669" rx="0"/><rect x="613" y="397" width="6" height="7" fill="#1f5f72" rx="0"/><rect x="618.5" y="397" width="6" height="7" fill="#1f687c" rx="0"/><rect x="624" y="397" width="6" height="7" fill="#1f7185" rx="0"/><rect x="629.5" y="397" width="6" height="7" fill="#1f7a8f" rx="0"/><rect x="635" y="397" width="6" height="7" fill="#208298" rx="0"/><rect x="640.5" y="397" width="6" height="7" fill="#208ba2" rx="0"/><rect x="646" y="397" width="6" height="7" fill="#2094ab" rx="0"/><rect x="651.5" y="397" width="6" height="7" fill="#209db5" rx="0"/><rect x="657" y="397" width="6" height="7" fill="#21a6be" rx="0"/><rect x="662.5" y="397" width="6" height="7" fill="#21afc8" rx="0"/><rect x="668" y="397" width="6" height="7" fill="#21b8d1" rx="0"/><rect x="673.5" y="397" width="6" height="7" fill="#21c1db" rx="0"/><rect x="679" y="397" width="6" height="7" fill="#22cae4" rx="0"/><rect x="684.5" y="397" width="6" height="7" fill="#22d3ee" rx="0"/><text x="580" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="start">36</text><text x="690" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="end">92</text></svg>

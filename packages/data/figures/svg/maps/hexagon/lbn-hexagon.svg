@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Lebanon first-level regions"><rect x="0" y="0" width="720" height="420" fill="#101828" rx="0"/><text x="360" y="30" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#f2f4f7" text-anchor="middle">Lebanon first-level regions</text><style>.plotters-map-content *{pointer-events:none;}.plotters-map-content .tile{fill:#1d2939;stroke:#667085;stroke-width:1.2;stroke-linejoin:round;}.plotters-map-content .state[data-state="AS"] .tile{fill:#22d3ee;}.plotters-map-content .state[data-state="BI"] .tile{fill:#21b1ca;}.plotters-map-content .state[data-state="JL"] .tile{fill:#208fa6;}.plotters-map-content .state[data-state="NA"] .tile{fill:#1f6d81;}.plotters-map-content .state[data-state="JA"] .tile{fill:#1e4b5d;}.plotters-map-content .state[data-state="BA"] .tile{fill:#1d2939;}</style><svg class="plotters-map-content" x="194.39" y="54" width="331.21" height="320" viewBox="0 0 197.07 190.40" preserveAspectRatio="xMidYMid meet">
+  <title id="lebanon-title">Lebanon hex map</title>
+  <desc id="lebanon-desc">Hexagon map with 6 first-level administrative divisions, one hexagon each. Regions that border each other share an edge.</desc>
+  <style>.tile { fill: #fff; stroke: #1b1b1f; stroke-width: 2.89; stroke-linejoin: round; }.tile.inset { stroke-dasharray: 14.28 10.20; }.label { fill: #52525b; font: 600 11.56px system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  </style>
+  <g class="state" data-state="AS">
+    <title>North Lebanon</title>
+    <polygon class="tile" points="157.42,10.20 186.87,27.20 186.87,61.20 157.42,78.20 127.98,61.20 127.98,27.20" aria-label="North Lebanon"/>
+    <text class="label" x="157.42" y="44.20">AS</text>
+  </g>
+  <g class="state" data-state="BI">
+    <title>Beqaa</title>
+    <polygon class="tile" points="127.98,61.20 157.42,78.20 157.42,112.20 127.98,129.20 98.53,112.20 98.53,78.20" aria-label="Beqaa"/>
+    <text class="label" x="127.98" y="95.20">BI</text>
+  </g>
+  <g class="state" data-state="JL">
+    <title>Mount Lebanon</title>
+    <polygon class="tile" points="98.53,10.20 127.98,27.20 127.98,61.20 98.53,78.20 69.09,61.20 69.09,27.20" aria-label="Mount Lebanon"/>
+    <text class="label" x="98.53" y="44.20">JL</text>
+  </g>
+  <g class="state" data-state="NA">
+    <title>An Nabatiyah</title>
+    <polygon class="tile" points="98.53,112.20 127.98,129.20 127.98,163.20 98.53,180.20 69.09,163.20 69.09,129.20" aria-label="An Nabatiyah"/>
+    <text class="label" x="98.53" y="146.20">NA</text>
+  </g>
+  <g class="state" data-state="JA">
+    <title>South Lebanon</title>
+    <polygon class="tile" points="69.09,61.20 98.53,78.20 98.53,112.20 69.09,129.20 39.64,112.20 39.64,78.20" aria-label="South Lebanon"/>
+    <text class="label" x="69.09" y="95.20">JA</text>
+  </g>
+  <g class="state" data-state="BA">
+    <title>Beirut</title>
+    <polygon class="tile" points="39.64,112.20 69.09,129.20 69.09,163.20 39.64,180.20 10.20,163.20 10.20,129.20" aria-label="Beirut"/>
+    <text class="label" x="39.64" y="146.20">BA</text>
+  </g>
+</svg><rect x="580" y="397" width="6" height="7" fill="#1d2939" rx="0"/><rect x="585.5" y="397" width="6" height="7" fill="#1d3243" rx="0"/><rect x="591" y="397" width="6" height="7" fill="#1e3b4c" rx="0"/><rect x="596.5" y="397" width="6" height="7" fill="#1e4456" rx="0"/><rect x="602" y="397" width="6" height="7" fill="#1e4d5f" rx="0"/><rect x="607.5" y="397" width="6" height="7" fill="#1e5669" rx="0"/><rect x="613" y="397" width="6" height="7" fill="#1f5f72" rx="0"/><rect x="618.5" y="397" width="6" height="7" fill="#1f687c" rx="0"/><rect x="624" y="397" width="6" height="7" fill="#1f7185" rx="0"/><rect x="629.5" y="397" width="6" height="7" fill="#1f7a8f" rx="0"/><rect x="635" y="397" width="6" height="7" fill="#208298" rx="0"/><rect x="640.5" y="397" width="6" height="7" fill="#208ba2" rx="0"/><rect x="646" y="397" width="6" height="7" fill="#2094ab" rx="0"/><rect x="651.5" y="397" width="6" height="7" fill="#209db5" rx="0"/><rect x="657" y="397" width="6" height="7" fill="#21a6be" rx="0"/><rect x="662.5" y="397" width="6" height="7" fill="#21afc8" rx="0"/><rect x="668" y="397" width="6" height="7" fill="#21b8d1" rx="0"/><rect x="673.5" y="397" width="6" height="7" fill="#21c1db" rx="0"/><rect x="679" y="397" width="6" height="7" fill="#22cae4" rx="0"/><rect x="684.5" y="397" width="6" height="7" fill="#22d3ee" rx="0"/><text x="580" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="start">52</text><text x="690" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="end">92</text></svg>

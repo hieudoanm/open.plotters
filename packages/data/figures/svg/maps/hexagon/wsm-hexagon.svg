@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Samoa first-level regions"><rect x="0" y="0" width="720" height="420" fill="#101828" rx="0"/><text x="360" y="30" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#f2f4f7" text-anchor="middle">Samoa first-level regions</text><style>.plotters-map-content *{pointer-events:none;}.plotters-map-content .tile{fill:#1d2939;stroke:#667085;stroke-width:1.2;stroke-linejoin:round;}.plotters-map-content .state[data-state="AT"] .tile{fill:#22d3ee;}.plotters-map-content .state[data-state="VF"] .tile{fill:#21bbd4;}.plotters-map-content .state[data-state="TU"] .tile{fill:#21a2ba;}.plotters-map-content .state[data-state="AL"] .tile{fill:#208aa0;}.plotters-map-content .state[data-state="GE"] .tile{fill:#1f7287;}.plotters-map-content .state[data-state="GI"] .tile{fill:#1e5a6d;}.plotters-map-content .state[data-state="FA"] .tile{fill:#1e4153;}.plotters-map-content .state[data-state="VS"] .tile{fill:#1d2939;}</style><svg class="plotters-map-content" x="95.42" y="54" width="529.16" height="320" viewBox="0 0 314.85 190.40" preserveAspectRatio="xMidYMid meet">
+  <title id="samoa-title">Samoa hex map</title>
+  <desc id="samoa-desc">Hexagon map with 11 first-level administrative divisions, one hexagon each. Regions that border each other share an edge.</desc>
+  <style>.tile { fill: #fff; stroke: #1b1b1f; stroke-width: 2.89; stroke-linejoin: round; }.tile.inset { stroke-dasharray: 14.28 10.20; }.label { fill: #52525b; font: 600 11.56px system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  </style>
+  <g class="state" data-state="AT">
+    <title>Atua</title>
+    <polygon class="tile" points="275.20,112.20 304.65,129.20 304.65,163.20 275.20,180.20 245.76,163.20 245.76,129.20" aria-label="Atua"/>
+    <text class="label" x="275.20" y="146.20">AT</text>
+  </g>
+  <g class="state" data-state="VF">
+    <title>Va'a-o-Fonoti</title>
+    <polygon class="tile" points="245.76,61.20 275.20,78.20 275.20,112.20 245.76,129.20 216.31,112.20 216.31,78.20" aria-label="Va'a-o-Fonoti"/>
+    <text class="label" x="245.76" y="95.20">VF</text>
+  </g>
+  <g class="state" data-state="TU">
+    <title>Tuamasaga</title>
+    <polygon class="tile" points="216.31,112.20 245.76,129.20 245.76,163.20 216.31,180.20 186.87,163.20 186.87,129.20" aria-label="Tuamasaga"/>
+    <text class="label" x="216.31" y="146.20">TU</text>
+  </g>
+  <g class="state" data-state="AA">
+    <title>A'ana</title>
+    <polygon class="tile" points="186.87,61.20 216.31,78.20 216.31,112.20 186.87,129.20 157.42,112.20 157.42,78.20" aria-label="A'ana"/>
+    <text class="label" x="186.87" y="95.20">AA</text>
+  </g>
+  <g class="state" data-state="AL">
+    <title>Aiga-i-le-Tai</title>
+    <polygon class="tile" points="157.42,10.20 186.87,27.20 186.87,61.20 157.42,78.20 127.98,61.20 127.98,27.20" aria-label="Aiga-i-le-Tai"/>
+    <text class="label" x="157.42" y="44.20">AL</text>
+  </g>
+  <g class="state" data-state="GE">
+    <title>Gaga'emauga</title>
+    <polygon class="tile" points="157.42,112.20 186.87,129.20 186.87,163.20 157.42,180.20 127.98,163.20 127.98,129.20" aria-label="Gaga'emauga"/>
+    <text class="label" x="157.42" y="146.20">GE</text>
+  </g>
+  <g class="state" data-state="PA">
+    <title>Palauli</title>
+    <polygon class="tile" points="127.98,61.20 157.42,78.20 157.42,112.20 127.98,129.20 98.53,112.20 98.53,78.20" aria-label="Palauli"/>
+    <text class="label" x="127.98" y="95.20">PA</text>
+  </g>
+  <g class="state" data-state="GI">
+    <title>Gaga'ifomauga</title>
+    <polygon class="tile" points="98.53,10.20 127.98,27.20 127.98,61.20 98.53,78.20 69.09,61.20 69.09,27.20" aria-label="Gaga'ifomauga"/>
+    <text class="label" x="98.53" y="44.20">GI</text>
+  </g>
+  <g class="state" data-state="FA">
+    <title>Fa'asaleleaga</title>
+    <polygon class="tile" points="98.53,112.20 127.98,129.20 127.98,163.20 98.53,180.20 69.09,163.20 69.09,129.20" aria-label="Fa'asaleleaga"/>
+    <text class="label" x="98.53" y="146.20">FA</text>
+  </g>
+  <g class="state" data-state="SA">
+    <title>Satupa'itea</title>
+    <polygon class="tile" points="69.09,61.20 98.53,78.20 98.53,112.20 69.09,129.20 39.64,112.20 39.64,78.20" aria-label="Satupa'itea"/>
+    <text class="label" x="69.09" y="95.20">SA</text>
+  </g>
+  <g class="state" data-state="VS">
+    <title>Vaisigano</title>
+    <polygon class="tile" points="39.64,10.20 69.09,27.20 69.09,61.20 39.64,78.20 10.20,61.20 10.20,27.20" aria-label="Vaisigano"/>
+    <text class="label" x="39.64" y="44.20">VS</text>
+  </g>
+</svg><rect x="580" y="397" width="6" height="7" fill="#1d2939" rx="0"/><rect x="585.5" y="397" width="6" height="7" fill="#1d3243" rx="0"/><rect x="591" y="397" width="6" height="7" fill="#1e3b4c" rx="0"/><rect x="596.5" y="397" width="6" height="7" fill="#1e4456" rx="0"/><rect x="602" y="397" width="6" height="7" fill="#1e4d5f" rx="0"/><rect x="607.5" y="397" width="6" height="7" fill="#1e5669" rx="0"/><rect x="613" y="397" width="6" height="7" fill="#1f5f72" rx="0"/><rect x="618.5" y="397" width="6" height="7" fill="#1f687c" rx="0"/><rect x="624" y="397" width="6" height="7" fill="#1f7185" rx="0"/><rect x="629.5" y="397" width="6" height="7" fill="#1f7a8f" rx="0"/><rect x="635" y="397" width="6" height="7" fill="#208298" rx="0"/><rect x="640.5" y="397" width="6" height="7" fill="#208ba2" rx="0"/><rect x="646" y="397" width="6" height="7" fill="#2094ab" rx="0"/><rect x="651.5" y="397" width="6" height="7" fill="#209db5" rx="0"/><rect x="657" y="397" width="6" height="7" fill="#21a6be" rx="0"/><rect x="662.5" y="397" width="6" height="7" fill="#21afc8" rx="0"/><rect x="668" y="397" width="6" height="7" fill="#21b8d1" rx="0"/><rect x="673.5" y="397" width="6" height="7" fill="#21c1db" rx="0"/><rect x="679" y="397" width="6" height="7" fill="#22cae4" rx="0"/><rect x="684.5" y="397" width="6" height="7" fill="#22d3ee" rx="0"/><text x="580" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="start">36</text><text x="690" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="end">92</text></svg>

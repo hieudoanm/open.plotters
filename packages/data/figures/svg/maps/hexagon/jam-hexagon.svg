@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Jamaica first-level regions"><rect x="0" y="0" width="720" height="420" fill="#101828" rx="0"/><text x="360" y="30" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#f2f4f7" text-anchor="middle">Jamaica first-level regions</text><style>.plotters-map-content *{pointer-events:none;}.plotters-map-content .tile{fill:#1d2939;stroke:#667085;stroke-width:1.2;stroke-linejoin:round;}.plotters-map-content .state[data-state="ST"] .tile{fill:#22d3ee;}.plotters-map-content .state[data-state="PO"] .tile{fill:#21bbd4;}.plotters-map-content .state[data-state="KI"] .tile{fill:#21a2ba;}.plotters-map-content .state[data-state="SN"] .tile{fill:#208aa0;}.plotters-map-content .state[data-state="CL"] .tile{fill:#1f7287;}.plotters-map-content .state[data-state="MA"] .tile{fill:#1e5a6d;}.plotters-map-content .state[data-state="SJ"] .tile{fill:#1e4153;}.plotters-map-content .state[data-state="HA"] .tile{fill:#1d2939;}</style><svg class="plotters-map-content" x="45.93" y="54" width="628.15" height="320" viewBox="0 0 357.71 182.23" preserveAspectRatio="xMidYMid meet">
+  <title id="jamaica-title">Jamaica hex map</title>
+  <desc id="jamaica-desc">Hexagon map with 14 first-level administrative divisions, one hexagon each. Regions that border each other share an edge.</desc>
+  <style>.tile { fill: #fff; stroke: #1b1b1f; stroke-width: 2.77; stroke-linejoin: round; }.tile.inset { stroke-dasharray: 13.67 9.76; }.label { fill: #52525b; font: 600 11.06px system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  </style>
+  <g class="state" data-state="ST">
+    <title>Saint Thomas</title>
+    <polygon class="tile" points="319.76,107.39 347.94,123.66 347.94,156.20 319.76,172.47 291.58,156.20 291.58,123.66" aria-label="Saint Thomas"/>
+    <text class="label" x="319.76" y="139.93">ST</text>
+  </g>
+  <g class="state" data-state="PO">
+    <title>Portland</title>
+    <polygon class="tile" points="291.58,58.57 319.76,74.85 319.76,107.39 291.58,123.66 263.40,107.39 263.40,74.85" aria-label="Portland"/>
+    <text class="label" x="291.58" y="91.12">PO</text>
+  </g>
+  <g class="state" data-state="SM">
+    <title>Saint Mary</title>
+    <polygon class="tile" points="263.40,9.76 291.58,26.03 291.58,58.57 263.40,74.85 235.22,58.57 235.22,26.03" aria-label="Saint Mary"/>
+    <text class="label" x="263.40" y="42.30">SM</text>
+  </g>
+  <g class="state" data-state="KI">
+    <title>Kingston</title>
+    <polygon class="tile" points="263.40,107.39 291.58,123.66 291.58,156.20 263.40,172.47 235.22,156.20 235.22,123.66" aria-label="Kingston"/>
+    <text class="label" x="263.40" y="139.93">KI</text>
+  </g>
+  <g class="state" data-state="SD">
+    <title>Saint Andrew</title>
+    <polygon class="tile" points="235.22,58.57 263.40,74.85 263.40,107.39 235.22,123.66 207.04,107.39 207.04,74.85" aria-label="Saint Andrew"/>
+    <text class="label" x="235.22" y="91.12">SD</text>
+  </g>
+  <g class="state" data-state="SN">
+    <title>Saint Ann</title>
+    <polygon class="tile" points="207.04,9.76 235.22,26.03 235.22,58.57 207.04,74.85 178.85,58.57 178.85,26.03" aria-label="Saint Ann"/>
+    <text class="label" x="207.04" y="42.30">SN</text>
+  </g>
+  <g class="state" data-state="SC">
+    <title>Saint Catherine</title>
+    <polygon class="tile" points="207.04,107.39 235.22,123.66 235.22,156.20 207.04,172.47 178.85,156.20 178.85,123.66" aria-label="Saint Catherine"/>
+    <text class="label" x="207.04" y="139.93">SC</text>
+  </g>
+  <g class="state" data-state="CL">
+    <title>Clarendon</title>
+    <polygon class="tile" points="178.85,58.57 207.04,74.85 207.04,107.39 178.85,123.66 150.67,107.39 150.67,74.85" aria-label="Clarendon"/>
+    <text class="label" x="178.85" y="91.12">CL</text>
+  </g>
+  <g class="state" data-state="TR">
+    <title>Trelawny</title>
+    <polygon class="tile" points="150.67,9.76 178.85,26.03 178.85,58.57 150.67,74.85 122.49,58.57 122.49,26.03" aria-label="Trelawny"/>
+    <text class="label" x="150.67" y="42.30">TR</text>
+  </g>
+  <g class="state" data-state="MA">
+    <title>Manchester</title>
+    <polygon class="tile" points="150.67,107.39 178.85,123.66 178.85,156.20 150.67,172.47 122.49,156.20 122.49,123.66" aria-label="Manchester"/>
+    <text class="label" x="150.67" y="139.93">MA</text>
+  </g>
+  <g class="state" data-state="SE">
+    <title>Saint Elizabeth</title>
+    <polygon class="tile" points="122.49,58.57 150.67,74.85 150.67,107.39 122.49,123.66 94.31,107.39 94.31,74.85" aria-label="Saint Elizabeth"/>
+    <text class="label" x="122.49" y="91.12">SE</text>
+  </g>
+  <g class="state" data-state="SJ">
+    <title>Saint James</title>
+    <polygon class="tile" points="94.31,9.76 122.49,26.03 122.49,58.57 94.31,74.85 66.13,58.57 66.13,26.03" aria-label="Saint James"/>
+    <text class="label" x="94.31" y="42.30">SJ</text>
+  </g>
+  <g class="state" data-state="WE">
+    <title>Westmoreland</title>
+    <polygon class="tile" points="66.13,58.57 94.31,74.85 94.31,107.39 66.13,123.66 37.94,107.39 37.94,74.85" aria-label="Westmoreland"/>
+    <text class="label" x="66.13" y="91.12">WE</text>
+  </g>
+  <g class="state" data-state="HA">
+    <title>Hanover</title>
+    <polygon class="tile" points="37.94,9.76 66.13,26.03 66.13,58.57 37.94,74.85 9.76,58.57 9.76,26.03" aria-label="Hanover"/>
+    <text class="label" x="37.94" y="42.30">HA</text>
+  </g>
+</svg><rect x="580" y="397" width="6" height="7" fill="#1d2939" rx="0"/><rect x="585.5" y="397" width="6" height="7" fill="#1d3243" rx="0"/><rect x="591" y="397" width="6" height="7" fill="#1e3b4c" rx="0"/><rect x="596.5" y="397" width="6" height="7" fill="#1e4456" rx="0"/><rect x="602" y="397" width="6" height="7" fill="#1e4d5f" rx="0"/><rect x="607.5" y="397" width="6" height="7" fill="#1e5669" rx="0"/><rect x="613" y="397" width="6" height="7" fill="#1f5f72" rx="0"/><rect x="618.5" y="397" width="6" height="7" fill="#1f687c" rx="0"/><rect x="624" y="397" width="6" height="7" fill="#1f7185" rx="0"/><rect x="629.5" y="397" width="6" height="7" fill="#1f7a8f" rx="0"/><rect x="635" y="397" width="6" height="7" fill="#208298" rx="0"/><rect x="640.5" y="397" width="6" height="7" fill="#208ba2" rx="0"/><rect x="646" y="397" width="6" height="7" fill="#2094ab" rx="0"/><rect x="651.5" y="397" width="6" height="7" fill="#209db5" rx="0"/><rect x="657" y="397" width="6" height="7" fill="#21a6be" rx="0"/><rect x="662.5" y="397" width="6" height="7" fill="#21afc8" rx="0"/><rect x="668" y="397" width="6" height="7" fill="#21b8d1" rx="0"/><rect x="673.5" y="397" width="6" height="7" fill="#21c1db" rx="0"/><rect x="679" y="397" width="6" height="7" fill="#22cae4" rx="0"/><rect x="684.5" y="397" width="6" height="7" fill="#22d3ee" rx="0"/><text x="580" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="start">36</text><text x="690" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="end">92</text></svg>

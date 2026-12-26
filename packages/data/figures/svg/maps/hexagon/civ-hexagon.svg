@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Côte d'Ivoire first-level regions"><rect x="0" y="0" width="720" height="420" fill="#101828" rx="0"/><text x="360" y="30" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#f2f4f7" text-anchor="middle">Côte d'Ivoire first-level regions</text><style>.plotters-map-content *{pointer-events:none;}.plotters-map-content .tile{fill:#1d2939;stroke:#667085;stroke-width:1.2;stroke-linejoin:round;}.plotters-map-content .state[data-state="COM"] .tile{fill:#22d3ee;}.plotters-map-content .state[data-state="SC"] .tile{fill:#21bbd4;}.plotters-map-content .state[data-state="TM"] .tile{fill:#21a2ba;}.plotters-map-content .state[data-state="VB"] .tile{fill:#208aa0;}.plotters-map-content .state[data-state="ZU"] .tile{fill:#1f7287;}.plotters-map-content .state[data-state="WR"] .tile{fill:#1e5a6d;}.plotters-map-content .state[data-state="BA"] .tile{fill:#1e4153;}.plotters-map-content .state[data-state="CAV"] .tile{fill:#1d2939;}</style><svg class="plotters-map-content" x="187.72" y="54" width="344.57" height="320" viewBox="0 0 314.85 292.40" preserveAspectRatio="xMidYMid meet">
+  <title id="cote-divoire-title">Côte d'Ivoire hex map</title>
+  <desc id="cote-divoire-desc">Hexagon map with 19 first-level administrative divisions, one hexagon each. Regions that border each other share an edge.</desc>
+  <style>.tile { fill: #fff; stroke: #1b1b1f; stroke-width: 2.89; stroke-linejoin: round; }.tile.inset { stroke-dasharray: 14.28 10.20; }.label { fill: #52525b; font: 600 11.56px system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  </style>
+  <g class="state" data-state="COM">
+    <title>Comoe</title>
+    <polygon class="tile" points="275.20,163.20 304.65,180.20 304.65,214.20 275.20,231.20 245.76,214.20 245.76,180.20" aria-label="Comoe"/>
+    <text class="label" x="275.20" y="197.20">COM</text>
+  </g>
+  <g class="state" data-state="BG">
+    <title>N'zi-Comoé</title>
+    <polygon class="tile" points="245.76,112.20 275.20,129.20 275.20,163.20 245.76,180.20 216.31,163.20 216.31,129.20" aria-label="N'zi-Comoé"/>
+    <text class="label" x="245.76" y="146.20">BG</text>
+  </g>
+  <g class="state" data-state="SC">
+    <title>Sud-Comoé</title>
+    <polygon class="tile" points="245.76,214.20 275.20,231.20 275.20,265.20 245.76,282.20 216.31,265.20 216.31,231.20" aria-label="Sud-Comoé"/>
+    <text class="label" x="245.76" y="248.20">SC</text>
+  </g>
+  <g class="state" data-state="ZA">
+    <title>Zanzan</title>
+    <polygon class="tile" points="216.31,61.20 245.76,78.20 245.76,112.20 216.31,129.20 186.87,112.20 186.87,78.20" aria-label="Zanzan"/>
+    <text class="label" x="216.31" y="95.20">ZA</text>
+  </g>
+  <g class="state" data-state="AV">
+    <title>Agnéby</title>
+    <polygon class="tile" points="216.31,163.20 245.76,180.20 245.76,214.20 216.31,231.20 186.87,214.20 186.87,180.20" aria-label="Agnéby"/>
+    <text class="label" x="216.31" y="197.20">AV</text>
+  </g>
+  <g class="state" data-state="TM">
+    <title>Lacs</title>
+    <polygon class="tile" points="186.87,112.20 216.31,129.20 216.31,163.20 186.87,180.20 157.42,163.20 157.42,129.20" aria-label="Lacs"/>
+    <text class="label" x="186.87" y="146.20">TM</text>
+  </g>
+  <g class="state" data-state="AB">
+    <title>Lagunes</title>
+    <polygon class="tile" points="186.87,214.20 216.31,231.20 216.31,265.20 186.87,282.20 157.42,265.20 157.42,231.20" aria-label="Lagunes"/>
+    <text class="label" x="186.87" y="248.20">AB</text>
+  </g>
+  <g class="state" data-state="VB">
+    <title>Vallée du Bandama</title>
+    <polygon class="tile" points="157.42,61.20 186.87,78.20 186.87,112.20 157.42,129.20 127.98,112.20 127.98,78.20" aria-label="Vallée du Bandama"/>
+    <text class="label" x="157.42" y="95.20">VB</text>
+  </g>
+  <g class="state" data-state="FR">
+    <title>Fromager</title>
+    <polygon class="tile" points="157.42,163.20 186.87,180.20 186.87,214.20 157.42,231.20 127.98,214.20 127.98,180.20" aria-label="Fromager"/>
+    <text class="label" x="157.42" y="197.20">FR</text>
+  </g>
+  <g class="state" data-state="SAV">
+    <title>Savanes</title>
+    <polygon class="tile" points="127.98,10.20 157.42,27.20 157.42,61.20 127.98,78.20 98.53,61.20 98.53,27.20" aria-label="Savanes"/>
+    <text class="label" x="127.98" y="44.20">SAV</text>
+  </g>
+  <g class="state" data-state="ZU">
+    <title>Marahoué</title>
+    <polygon class="tile" points="127.98,112.20 157.42,129.20 157.42,163.20 127.98,180.20 98.53,163.20 98.53,129.20" aria-label="Marahoué"/>
+    <text class="label" x="127.98" y="146.20">ZU</text>
+  </g>
+  <g class="state" data-state="LA">
+    <title>Sud-Bandama</title>
+    <polygon class="tile" points="127.98,214.20 157.42,231.20 157.42,265.20 127.98,282.20 98.53,265.20 98.53,231.20" aria-label="Sud-Bandama"/>
+    <text class="label" x="127.98" y="248.20">LA</text>
+  </g>
+  <g class="state" data-state="WR">
+    <title>Worodougou</title>
+    <polygon class="tile" points="98.53,61.20 127.98,78.20 127.98,112.20 98.53,129.20 69.09,112.20 69.09,78.20" aria-label="Worodougou"/>
+    <text class="label" x="98.53" y="95.20">WR</text>
+  </g>
+  <g class="state" data-state="HS">
+    <title>Haut-Sassandra</title>
+    <polygon class="tile" points="98.53,163.20 127.98,180.20 127.98,214.20 98.53,231.20 69.09,214.20 69.09,180.20" aria-label="Haut-Sassandra"/>
+    <text class="label" x="98.53" y="197.20">HS</text>
+  </g>
+  <g class="state" data-state="DE">
+    <title>Denguélé</title>
+    <polygon class="tile" points="69.09,10.20 98.53,27.20 98.53,61.20 69.09,78.20 39.64,61.20 39.64,27.20" aria-label="Denguélé"/>
+    <text class="label" x="69.09" y="44.20">DE</text>
+  </g>
+  <g class="state" data-state="BA">
+    <title>Dix-Huit Montagnes</title>
+    <polygon class="tile" points="69.09,112.20 98.53,129.20 98.53,163.20 69.09,180.20 39.64,163.20 39.64,129.20" aria-label="Dix-Huit Montagnes"/>
+    <text class="label" x="69.09" y="146.20">BA</text>
+  </g>
+  <g class="state" data-state="SO">
+    <title>Bas-Sassandra</title>
+    <polygon class="tile" points="69.09,214.20 98.53,231.20 98.53,265.20 69.09,282.20 39.64,265.20 39.64,231.20" aria-label="Bas-Sassandra"/>
+    <text class="label" x="69.09" y="248.20">SO</text>
+  </g>
+  <g class="state" data-state="BF">
+    <title>Bafing</title>
+    <polygon class="tile" points="39.64,61.20 69.09,78.20 69.09,112.20 39.64,129.20 10.20,112.20 10.20,78.20" aria-label="Bafing"/>
+    <text class="label" x="39.64" y="95.20">BF</text>
+  </g>
+  <g class="state" data-state="CAV">
+    <title>Cavally</title>
+    <polygon class="tile" points="39.64,163.20 69.09,180.20 69.09,214.20 39.64,231.20 10.20,214.20 10.20,180.20" aria-label="Cavally"/>
+    <text class="label" x="39.64" y="197.20">CAV</text>
+  </g>
+</svg><rect x="580" y="397" width="6" height="7" fill="#1d2939" rx="0"/><rect x="585.5" y="397" width="6" height="7" fill="#1d3243" rx="0"/><rect x="591" y="397" width="6" height="7" fill="#1e3b4c" rx="0"/><rect x="596.5" y="397" width="6" height="7" fill="#1e4456" rx="0"/><rect x="602" y="397" width="6" height="7" fill="#1e4d5f" rx="0"/><rect x="607.5" y="397" width="6" height="7" fill="#1e5669" rx="0"/><rect x="613" y="397" width="6" height="7" fill="#1f5f72" rx="0"/><rect x="618.5" y="397" width="6" height="7" fill="#1f687c" rx="0"/><rect x="624" y="397" width="6" height="7" fill="#1f7185" rx="0"/><rect x="629.5" y="397" width="6" height="7" fill="#1f7a8f" rx="0"/><rect x="635" y="397" width="6" height="7" fill="#208298" rx="0"/><rect x="640.5" y="397" width="6" height="7" fill="#208ba2" rx="0"/><rect x="646" y="397" width="6" height="7" fill="#2094ab" rx="0"/><rect x="651.5" y="397" width="6" height="7" fill="#209db5" rx="0"/><rect x="657" y="397" width="6" height="7" fill="#21a6be" rx="0"/><rect x="662.5" y="397" width="6" height="7" fill="#21afc8" rx="0"/><rect x="668" y="397" width="6" height="7" fill="#21b8d1" rx="0"/><rect x="673.5" y="397" width="6" height="7" fill="#21c1db" rx="0"/><rect x="679" y="397" width="6" height="7" fill="#22cae4" rx="0"/><rect x="684.5" y="397" width="6" height="7" fill="#22d3ee" rx="0"/><text x="580" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="start">36</text><text x="690" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="end">92</text></svg>

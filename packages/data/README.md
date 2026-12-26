@@ -34,6 +34,17 @@ import plotters  # provided by the open-plotters path dependency
 plotters.render(plotters.example_chart("line"))
 ```
 
+## Figures
+
+```bash
+uv run python render-figures.py   # regenerate every SVG under figures/svg/
+./svg-to-png.sh                   # convert figures/svg/** to figures/png/** (needs rsvg-convert)
+```
+
+`figures/svg/` holds the canonical renders — `charts/` (one per statistical
+kind), `legislation/`, `maps/` (one per catalog code) and `maps/hexagon/`
+(hexagon variants). `figures/png/` mirrors the same tree as raster output.
+
 ## Development
 
 ```bash

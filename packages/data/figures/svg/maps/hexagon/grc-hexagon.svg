@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Greece first-level regions"><rect x="0" y="0" width="720" height="420" fill="#101828" rx="0"/><text x="360" y="30" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#f2f4f7" text-anchor="middle">Greece first-level regions</text><style>.plotters-map-content *{pointer-events:none;}.plotters-map-content .tile{fill:#1d2939;stroke:#667085;stroke-width:1.2;stroke-linejoin:round;}.plotters-map-content .state[data-state="AN"] .tile{fill:#22d3ee;}.plotters-map-content .state[data-state="AS"] .tile{fill:#21bbd4;}.plotters-map-content .state[data-state="AT"] .tile{fill:#21a2ba;}.plotters-map-content .state[data-state="CR"] .tile{fill:#208aa0;}.plotters-map-content .state[data-state="GC"] .tile{fill:#1f7287;}.plotters-map-content .state[data-state="PP"] .tile{fill:#1e5a6d;}.plotters-map-content .state[data-state="GW"] .tile{fill:#1e4153;}.plotters-map-content .state[data-state="II"] .tile{fill:#1d2939;}</style><svg class="plotters-map-content" x="158.42" y="54" width="403.16" height="320" viewBox="0 0 359.59 285.42" preserveAspectRatio="xMidYMid meet">
+  <title id="greece-title">Greece hex map</title>
+  <desc id="greece-desc">Hexagon map with 14 first-level administrative divisions, one hexagon each. Regions that border each other share an edge.</desc>
+  <style>.tile { fill: #fff; stroke: #1b1b1f; stroke-width: 2.40; stroke-linejoin: round; }.tile.inset { stroke-dasharray: 11.87 8.48; }.label { fill: #52525b; font: 600 9.61px system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  </style>
+  <g class="state" data-state="AN">
+    <title>Voreio Aigaio</title>
+    <polygon class="tile inset" points="326.64,93.26 351.11,107.39 351.11,135.65 326.64,149.78 302.16,135.65 302.16,107.39" aria-label="Voreio Aigaio"/>
+    <text class="label" x="326.64" y="121.52">AN</text>
+  </g>
+  <g class="state" data-state="AS">
+    <title>Notio Aigaio</title>
+    <polygon class="tile inset" points="277.69,178.04 302.16,192.17 302.16,220.43 277.69,234.56 253.21,220.43 253.21,192.17" aria-label="Notio Aigaio"/>
+    <text class="label" x="277.69" y="206.30">AS</text>
+  </g>
+  <g class="state" data-state="MT">
+    <title>Anatoliki Makedonia kai Thraki</title>
+    <polygon class="tile" points="228.74,8.48 253.21,22.61 253.21,50.87 228.74,65.00 204.27,50.87 204.27,22.61" aria-label="Anatoliki Makedonia kai Thraki"/>
+    <text class="label" x="228.74" y="36.74">MT</text>
+  </g>
+  <g class="state" data-state="AT">
+    <title>Attiki</title>
+    <polygon class="tile" points="228.74,93.26 253.21,107.39 253.21,135.65 228.74,149.78 204.27,135.65 204.27,107.39" aria-label="Attiki"/>
+    <text class="label" x="228.74" y="121.52">AT</text>
+  </g>
+  <g class="state" data-state="MA">
+    <title>Ayion Oros</title>
+    <polygon class="tile" points="204.27,50.87 228.74,65.00 228.74,93.26 204.27,107.39 179.79,93.26 179.79,65.00" aria-label="Ayion Oros"/>
+    <text class="label" x="204.27" y="79.13">MA</text>
+  </g>
+  <g class="state" data-state="CR">
+    <title>Kriti</title>
+    <polygon class="tile inset" points="204.27,220.43 228.74,234.56 228.74,262.82 204.27,276.95 179.79,262.82 179.79,234.56" aria-label="Kriti"/>
+    <text class="label" x="204.27" y="248.69">CR</text>
+  </g>
+  <g class="state" data-state="MC">
+    <title>Kentriki Makedonia</title>
+    <polygon class="tile" points="179.79,8.48 204.27,22.61 204.27,50.87 179.79,65.00 155.32,50.87 155.32,22.61" aria-label="Kentriki Makedonia"/>
+    <text class="label" x="179.79" y="36.74">MC</text>
+  </g>
+  <g class="state" data-state="GC">
+    <title>Stereá Elláda</title>
+    <polygon class="tile" points="179.79,93.26 204.27,107.39 204.27,135.65 179.79,149.78 155.32,135.65 155.32,107.39" aria-label="Stereá Elláda"/>
+    <text class="label" x="179.79" y="121.52">GC</text>
+  </g>
+  <g class="state" data-state="TS">
+    <title>Thessalia</title>
+    <polygon class="tile" points="155.32,50.87 179.79,65.00 179.79,93.26 155.32,107.39 130.85,93.26 130.85,65.00" aria-label="Thessalia"/>
+    <text class="label" x="155.32" y="79.13">TS</text>
+  </g>
+  <g class="state" data-state="PP">
+    <title>Peloponnisos</title>
+    <polygon class="tile" points="155.32,135.65 179.79,149.78 179.79,178.04 155.32,192.17 130.85,178.04 130.85,149.78" aria-label="Peloponnisos"/>
+    <text class="label" x="155.32" y="163.91">PP</text>
+  </g>
+  <g class="state" data-state="MW">
+    <title>Dytiki Makedonia</title>
+    <polygon class="tile" points="130.85,8.48 155.32,22.61 155.32,50.87 130.85,65.00 106.37,50.87 106.37,22.61" aria-label="Dytiki Makedonia"/>
+    <text class="label" x="130.85" y="36.74">MW</text>
+  </g>
+  <g class="state" data-state="GW">
+    <title>Dytiki Ellada</title>
+    <polygon class="tile" points="130.85,93.26 155.32,107.39 155.32,135.65 130.85,149.78 106.37,135.65 106.37,107.39" aria-label="Dytiki Ellada"/>
+    <text class="label" x="130.85" y="121.52">GW</text>
+  </g>
+  <g class="state" data-state="EP">
+    <title>Ipeiros</title>
+    <polygon class="tile" points="106.37,50.87 130.85,65.00 130.85,93.26 106.37,107.39 81.90,93.26 81.90,65.00" aria-label="Ipeiros"/>
+    <text class="label" x="106.37" y="79.13">EP</text>
+  </g>
+  <g class="state" data-state="II">
+    <title>Ionioi Nisoi</title>
+    <polygon class="tile inset" points="32.95,93.26 57.43,107.39 57.43,135.65 32.95,149.78 8.48,135.65 8.48,107.39" aria-label="Ionioi Nisoi"/>
+    <text class="label" x="32.95" y="121.52">II</text>
+  </g>
+</svg><rect x="580" y="397" width="6" height="7" fill="#1d2939" rx="0"/><rect x="585.5" y="397" width="6" height="7" fill="#1d3243" rx="0"/><rect x="591" y="397" width="6" height="7" fill="#1e3b4c" rx="0"/><rect x="596.5" y="397" width="6" height="7" fill="#1e4456" rx="0"/><rect x="602" y="397" width="6" height="7" fill="#1e4d5f" rx="0"/><rect x="607.5" y="397" width="6" height="7" fill="#1e5669" rx="0"/><rect x="613" y="397" width="6" height="7" fill="#1f5f72" rx="0"/><rect x="618.5" y="397" width="6" height="7" fill="#1f687c" rx="0"/><rect x="624" y="397" width="6" height="7" fill="#1f7185" rx="0"/><rect x="629.5" y="397" width="6" height="7" fill="#1f7a8f" rx="0"/><rect x="635" y="397" width="6" height="7" fill="#208298" rx="0"/><rect x="640.5" y="397" width="6" height="7" fill="#208ba2" rx="0"/><rect x="646" y="397" width="6" height="7" fill="#2094ab" rx="0"/><rect x="651.5" y="397" width="6" height="7" fill="#209db5" rx="0"/><rect x="657" y="397" width="6" height="7" fill="#21a6be" rx="0"/><rect x="662.5" y="397" width="6" height="7" fill="#21afc8" rx="0"/><rect x="668" y="397" width="6" height="7" fill="#21b8d1" rx="0"/><rect x="673.5" y="397" width="6" height="7" fill="#21c1db" rx="0"/><rect x="679" y="397" width="6" height="7" fill="#22cae4" rx="0"/><rect x="684.5" y="397" width="6" height="7" fill="#22d3ee" rx="0"/><text x="580" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="start">36</text><text x="690" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="end">92</text></svg>

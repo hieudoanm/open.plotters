@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Qatar first-level regions"><rect x="0" y="0" width="720" height="420" fill="#101828" rx="0"/><text x="360" y="30" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="#f2f4f7" text-anchor="middle">Qatar first-level regions</text><style>.plotters-map-content *{pointer-events:none;}.plotters-map-content .tile{fill:#1d2939;stroke:#667085;stroke-width:1.2;stroke-linejoin:round;}.plotters-map-content .state[data-state="DA"] .tile{fill:#22d3ee;}.plotters-map-content .state[data-state="ZA"] .tile{fill:#21b7d0;}.plotters-map-content .state[data-state="WA"] .tile{fill:#209ab2;}.plotters-map-content .state[data-state="MS"] .tile{fill:#207e94;}.plotters-map-content .state[data-state="US"] .tile{fill:#1f6275;}.plotters-map-content .state[data-state="KH"] .tile{fill:#1e4557;}.plotters-map-content .state[data-state="RA"] .tile{fill:#1d2939;}</style><svg class="plotters-map-content" x="248.9" y="54" width="222.2" height="320" viewBox="0 0 167.62 241.40" preserveAspectRatio="xMidYMid meet">
+  <title id="qatar-title">Qatar hex map</title>
+  <desc id="qatar-desc">Hexagon map with 7 first-level administrative divisions, one hexagon each. Regions that border each other share an edge.</desc>
+  <style>.tile { fill: #fff; stroke: #1b1b1f; stroke-width: 2.89; stroke-linejoin: round; }.tile.inset { stroke-dasharray: 14.28 10.20; }.label { fill: #52525b; font: 600 11.56px system-ui, -apple-system, "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  </style>
+  <g class="state" data-state="DA">
+    <title>Ad Dawhah</title>
+    <polygon class="tile" points="127.98,112.20 157.42,129.20 157.42,163.20 127.98,180.20 98.53,163.20 98.53,129.20" aria-label="Ad Dawhah"/>
+    <text class="label" x="127.98" y="146.20">DA</text>
+  </g>
+  <g class="state" data-state="ZA">
+    <title>Al Daayen</title>
+    <polygon class="tile" points="98.53,61.20 127.98,78.20 127.98,112.20 98.53,129.20 69.09,112.20 69.09,78.20" aria-label="Al Daayen"/>
+    <text class="label" x="98.53" y="95.20">ZA</text>
+  </g>
+  <g class="state" data-state="WA">
+    <title>Al Wakrah</title>
+    <polygon class="tile" points="98.53,163.20 127.98,180.20 127.98,214.20 98.53,231.20 69.09,214.20 69.09,180.20" aria-label="Al Wakrah"/>
+    <text class="label" x="98.53" y="197.20">WA</text>
+  </g>
+  <g class="state" data-state="MS">
+    <title>Madinat ach Shamal</title>
+    <polygon class="tile" points="69.09,10.20 98.53,27.20 98.53,61.20 69.09,78.20 39.64,61.20 39.64,27.20" aria-label="Madinat ach Shamal"/>
+    <text class="label" x="69.09" y="44.20">MS</text>
+  </g>
+  <g class="state" data-state="US">
+    <title>Umm Salal</title>
+    <polygon class="tile" points="69.09,112.20 98.53,129.20 98.53,163.20 69.09,180.20 39.64,163.20 39.64,129.20" aria-label="Umm Salal"/>
+    <text class="label" x="69.09" y="146.20">US</text>
+  </g>
+  <g class="state" data-state="KH">
+    <title>Al Khawr</title>
+    <polygon class="tile" points="39.64,61.20 69.09,78.20 69.09,112.20 39.64,129.20 10.20,112.20 10.20,78.20" aria-label="Al Khawr"/>
+    <text class="label" x="39.64" y="95.20">KH</text>
+  </g>
+  <g class="state" data-state="RA">
+    <title>Ar Rayyān</title>
+    <polygon class="tile" points="39.64,163.20 69.09,180.20 69.09,214.20 39.64,231.20 10.20,214.20 10.20,180.20" aria-label="Ar Rayyān"/>
+    <text class="label" x="39.64" y="197.20">RA</text>
+  </g>
+</svg><rect x="580" y="397" width="6" height="7" fill="#1d2939" rx="0"/><rect x="585.5" y="397" width="6" height="7" fill="#1d3243" rx="0"/><rect x="591" y="397" width="6" height="7" fill="#1e3b4c" rx="0"/><rect x="596.5" y="397" width="6" height="7" fill="#1e4456" rx="0"/><rect x="602" y="397" width="6" height="7" fill="#1e4d5f" rx="0"/><rect x="607.5" y="397" width="6" height="7" fill="#1e5669" rx="0"/><rect x="613" y="397" width="6" height="7" fill="#1f5f72" rx="0"/><rect x="618.5" y="397" width="6" height="7" fill="#1f687c" rx="0"/><rect x="624" y="397" width="6" height="7" fill="#1f7185" rx="0"/><rect x="629.5" y="397" width="6" height="7" fill="#1f7a8f" rx="0"/><rect x="635" y="397" width="6" height="7" fill="#208298" rx="0"/><rect x="640.5" y="397" width="6" height="7" fill="#208ba2" rx="0"/><rect x="646" y="397" width="6" height="7" fill="#2094ab" rx="0"/><rect x="651.5" y="397" width="6" height="7" fill="#209db5" rx="0"/><rect x="657" y="397" width="6" height="7" fill="#21a6be" rx="0"/><rect x="662.5" y="397" width="6" height="7" fill="#21afc8" rx="0"/><rect x="668" y="397" width="6" height="7" fill="#21b8d1" rx="0"/><rect x="673.5" y="397" width="6" height="7" fill="#21c1db" rx="0"/><rect x="679" y="397" width="6" height="7" fill="#22cae4" rx="0"/><rect x="684.5" y="397" width="6" height="7" fill="#22d3ee" rx="0"/><text x="580" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="start">44</text><text x="690" y="412" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="10" fill="#98a2b3" text-anchor="end">92</text></svg>
