@@ -29,6 +29,14 @@ native Rust crate, Python, or the browser via WebAssembly.
 - **Minimal dependencies** — the core crate uses serde for JSON and a small
   pure-Rust deflate implementation for embedded map assets.
 
+## Screenshots
+
+| Chart gallery | Statistical charts |
+| --- | --- |
+| ![Chart gallery overview](packages/landing/screenshots/01-gallery.png) | ![Statistical chart types rendered as SVG](packages/landing/screenshots/02-gallery-charts.png) |
+| **Legislative layouts** | **Geographic maps** |
+| ![Legislative assembly layout charts](packages/landing/screenshots/03-gallery-legislation.png) | ![Choropleth and region-coloring map charts](packages/landing/screenshots/04-gallery-maps.png) |
+
 ## Repository layout
 
 ```text
