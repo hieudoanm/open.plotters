@@ -18,6 +18,11 @@ const sitemap = (): MetadataRoute.Sitemap => [
     priority: 0.9,
   },
   {
+    url: `${SITE_URL}gallery/football/`,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  },
+  {
     url: `${SITE_URL}gallery/maps/`,
     changeFrequency: 'weekly',
     priority: 0.9,

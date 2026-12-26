@@ -1,5 +1,5 @@
 /** Chart family grouping mirroring docs/02-features.md — a test asserts every
- * statistical kind is covered so this cannot drift from the engine. */
+ * kind is covered so this cannot drift from the engine. */
 export const CHART_FAMILIES: Record<string, string[]> = {
   XY: [
     'line',
@@ -91,6 +91,7 @@ export const CHART_FAMILIES: Record<string, string[]> = {
     'seat_grid',
     'seat_waffle',
   ],
+  Sport: ['football'],
 };
 
 const KIND_TO_FAMILY = new Map<string, string>(

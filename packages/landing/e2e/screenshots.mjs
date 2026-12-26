@@ -60,6 +60,7 @@ const PAGES = [
   { path: '/gallery/', name: 'gallery' },
   { path: '/gallery/charts/', name: 'gallery-charts' },
   { path: '/gallery/legislation/', name: 'gallery-legislation' },
+  { path: '/gallery/football/', name: 'gallery-football' },
   { path: '/gallery/maps/', name: 'gallery-maps' },
   ...DOC_PAGES.map((slug) => ({
     path: `/docs/${slug ? `${slug}/` : ''}`,

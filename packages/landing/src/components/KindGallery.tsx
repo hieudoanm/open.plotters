@@ -14,8 +14,9 @@ import { chartFamily, CHART_FAMILIES } from '@/lib/chart-families';
 export type KindGalleryScope = 'basic' | 'assembly';
 
 const inScope = (info: ChartTypeInfo, scope: KindGalleryScope): boolean => {
+  // Football formations have their own curated gallery at /gallery/football/.
   if (scope === 'basic') return info.basic;
-  return !info.basic && info.kind !== 'map';
+  return !info.basic && info.kind !== 'map' && info.kind !== 'football';
 };
 
 const renderKind = (kind: string): string => {

@@ -164,6 +164,22 @@ For `opposing_benches`, parties with `"government": true` are placed on the
 government bench and all others on the opposition bench. When no party declares
 the flag, the largest party is treated as the government side.
 
+## Football formations
+
+| Kind       | Payload                                                                   | Notes                                  |
+| ---------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| `football` | `football{home{formation,color?,name?,players?[11]},away?{…}}`          | One or two formations on a football pitch (`soccer`, `lineup`). |
+
+The `formation` string is classic hyphenated line notation — `4-4-2`,
+`4-2-3-1`, `3-5-2` — ordered defense to attack and summing to ten outfield
+players; the goalkeeper is implicit. With only a `home` team the formation
+attacks left-to-right across the full pitch; with `away` present the pitch
+splits into mirrored halves — home defends the left goal, away the right.
+`players` is an optional list of exactly eleven labels (shirt numbers or short
+names) in goalkeeper-then-lines order. Team `color` defaults to classic red
+for the home side and blue for the away side; `name` feeds the legend when
+`show_legend` is enabled.
+
 ## Aliases
 
 `ChartKind::parse` accepts `horizontal_bar`, `vertical_bar`, `clustered_column`,
@@ -233,3 +249,4 @@ the flag, the largest party is treated as the government side.
 - Legislative seat allocation → `hemicycle` / `opposing_benches`; U-shaped
   chamber → `horseshoe`; rectangular party blocks → `seat_grid`; per-seat tile
   grid → `seat_waffle`
+- Team formations on a pitch → `football`

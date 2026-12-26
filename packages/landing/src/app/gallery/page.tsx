@@ -1,12 +1,12 @@
 import type { Metadata, NextPage } from 'next';
 import Link from 'next/link';
 import SectionHead from '@/components/molecules/SectionHead';
-import { PiBank, PiChartLineUp, PiMapTrifold } from 'react-icons/pi';
+import { PiBank, PiChartLineUp, PiMapTrifold, PiSoccerBall } from 'react-icons/pi';
 
 export const metadata: Metadata = {
   title: 'Gallery',
   description:
-    'Browse every OpenPlotters chart live in your browser — searchable galleries of statistical charts, assembly layouts and geographic maps rendered via WebAssembly.',
+    'Browse every OpenPlotters chart live in your browser — searchable galleries of statistical charts, assembly layouts, football formations and geographic maps rendered via WebAssembly.',
   alternates: { canonical: '/gallery/' },
 };
 
@@ -31,6 +31,13 @@ const SECTIONS: GalleryCard[] = [
     description:
       'Five assembly layouts — hemicycle, Westminster benches, horseshoe, seat grid and waffle, one mark per seat with party strength at a glance.',
     icon: PiBank,
+  },
+  {
+    href: '/gallery/football/',
+    title: 'Football',
+    description:
+      'Team formations on a football pitch — one side attacking across the full field or two teams mirrored in their own halves, from notation like 4-4-2.',
+    icon: PiSoccerBall,
   },
   {
     href: '/gallery/maps/',

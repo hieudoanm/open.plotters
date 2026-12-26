@@ -5,7 +5,7 @@ use plot::{
 
 #[test]
 fn examples_validate_against_declared_kind() {
-    assert_eq!(chart_types().len(), 78);
+    assert_eq!(chart_types().len(), 79);
     assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 72);
     for item in chart_types() {
         let example = example_chart(&item.kind).unwrap();
@@ -1691,4 +1691,70 @@ fn colors_override_applies_on_every_theme() {
     .unwrap()
     .svg;
     assert!(svg.contains("#123456"), "chrome overrides beat the theme");
+}
+
+#[test]
+fn football_one_and_two_team_formations_render() {
+    let one = render_json(
+        r#"{"type":"football","football":{"home":{"formation":"4-3-3","players":["1","2","3","4","5","6","7","8","9","10","11"]}}}"#,
+    )
+    .unwrap()
+    .svg;
+    assert!(one.starts_with("<svg"));
+    assert!(one.contains("</svg>"));
+    // One team: eleven players — eleven stroked player circles plus pitch markings.
+    assert!(one.matches("stroke=\"#ffffff\"").count() >= 11);
+
+    let two = render_json(
+        r##"{"type":"football","title":"Derby","show_legend":true,"football":{
+          "home":{"formation":"4-4-2","name":"Reds","color":"#dc2626"},
+          "away":{"formation":"5-3-2","name":"Blues","color":"#2563eb"}}}"##,
+    )
+    .unwrap()
+    .svg;
+    assert!(two.contains("Reds"));
+    assert!(two.contains("Blues"));
+    // Mirrored halves: both teams present, legend drawn.
+    assert_ne!(one, two);
+}
+
+#[test]
+fn football_invalid_formations_are_rejected() {
+    for bad in ["4-4-3", "4-4", "0-10", "x-y-z", "4-4-2-2-2-2"] {
+        let spec =
+            format!(r#"{{"type":"football","football":{{"home":{{"formation":"{bad}"}}}}}}"#);
+        assert!(
+            render_json(&spec).is_err(),
+            "formation {bad} must be rejected"
+        );
+    }
+}
+
+#[test]
+fn football_requires_payload_and_valid_player_count() {
+    let missing = render_json(r#"{"type":"football"}"#);
+    assert!(missing.is_err());
+    let players = render_json(
+        r#"{"type":"football","football":{"home":{"formation":"4-4-2","players":["1","2"]}}}"#,
+    );
+    assert!(
+        players.is_err(),
+        "player lists must have exactly 11 entries"
+    );
+}
+
+#[test]
+fn football_renders_for_every_theme_and_is_deterministic() {
+    let spec = r#"{"type":"football","theme":"THEME","football":{"home":{"formation":"3-5-2"},"away":{"formation":"4-2-3-1"}}}"#;
+    for theme in plot::themes().as_array().unwrap() {
+        let themed = spec.replace("THEME", theme["name"].as_str().unwrap());
+        let first = render_json(&themed).unwrap().svg;
+        let second = render_json(&themed).unwrap().svg;
+        assert_eq!(first, second, "rendering must be deterministic");
+        assert!(first.contains("</svg>"));
+    }
+    // Aliases resolve to the football kind.
+    let aliased =
+        render_json(r#"{"type":"soccer","football":{"home":{"formation":"4-4-2"}}}"#).unwrap();
+    assert_eq!(aliased.kind, "football");
 }

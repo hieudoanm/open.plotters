@@ -20,15 +20,52 @@ def write(group: str, name: str, spec: dict) -> None:
     print(f"wrote {path}")
 
 
+FOOTBALL_EXAMPLES = {
+    "one-team": {
+        "type": "football",
+        "title": "4-2-3-1 — one team on the pitch",
+        "football": {
+            "home": {
+                "formation": "4-2-3-1",
+                "color": "#dc2626",
+                "players": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+            }
+        },
+    },
+    "two-teams": {
+        "type": "football",
+        "title": "Derby night — starting formations",
+        "show_legend": True,
+        "football": {
+            "home": {
+                "formation": "4-3-3",
+                "name": "Reds",
+                "color": "#dc2626",
+                "players": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+            },
+            "away": {
+                "formation": "4-4-2",
+                "name": "Blues",
+                "color": "#2563eb",
+                "players": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+            },
+        },
+    },
+}
+
+
 def main() -> None:
     for info in plotters.chart_types():
         kind = info["kind"]
-        if kind == "map":
+        if kind in {"map", "football"}:
             continue
         group = "legislation" if kind in LEGISLATION_KINDS else "charts"
         spec = plotters.example_chart(kind)
         if spec is not None:
             write(group, kind, spec)
+
+    for name, spec in FOOTBALL_EXAMPLES.items():
+        write("football", name, spec)
 
     for entry in plotters.map_catalog():
         code = entry["code"]

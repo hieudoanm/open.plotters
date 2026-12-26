@@ -84,6 +84,7 @@ pub enum ChartKind {
     Horseshoe,
     SeatGrid,
     SeatWaffle,
+    Football,
 }
 
 impl<'de> Deserialize<'de> for ChartKind {
@@ -178,6 +179,7 @@ impl ChartKind {
             Self::Horseshoe => "horseshoe",
             Self::SeatGrid => "seat_grid",
             Self::SeatWaffle => "seat_waffle",
+            Self::Football => "football",
         }
     }
 
@@ -278,6 +280,9 @@ impl ChartKind {
             }
             "seat_waffle" | "seat-waffle" | "waffle_seats" | "chamber_waffle" => {
                 Some(Self::SeatWaffle)
+            }
+            "football" | "soccer" | "formation" | "football_formation" | "lineup" => {
+                Some(Self::Football)
             }
             _ => None,
         }
@@ -524,6 +529,28 @@ pub struct ThemeColors {
     pub panel: Option<String>,
 }
 
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct FootballTeam {
+    /// Hyphenated line notation — "4-4-2", "4-2-3-1" — defense to attack,
+    /// summing to ten outfield players.
+    pub formation: String,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub color: Option<String>,
+    /// Optional 11 labels (numbers or short names) in goalkeeper-then-lines
+    /// order.
+    #[serde(default)]
+    pub players: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct FootballData {
+    pub home: FootballTeam,
+    #[serde(default)]
+    pub away: Option<FootballTeam>,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct ChartSpec {
     #[serde(rename = "type")]
@@ -564,6 +591,8 @@ pub struct ChartSpec {
     pub candles: Vec<Candle>,
     #[serde(default)]
     pub links: Vec<Link>,
+    #[serde(default)]
+    pub football: Option<FootballData>,
     #[serde(default)]
     pub animation: Option<AnimationSpec>,
     /// Internal: set by `render` when the palette was auto-filled from the
@@ -1210,6 +1239,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "Seat waffle",
             "Waffle grid of per-seat tiles colored by party.",
             "parties[{party,seats,color}]",
+        ),
+        (
+            Football,
+            "Football",
+            "One or two team formations positioned on a football pitch.",
+            "football{home{formation,color?,players?[11]},away?{...}}",
         ),
     ]
     .into_iter()

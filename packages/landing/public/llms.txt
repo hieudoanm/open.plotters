@@ -8,6 +8,7 @@
 - Gallery hub: https://hieudoanm.github.io/open.plotters/gallery/
 - Charts gallery: https://hieudoanm.github.io/open.plotters/gallery/charts/
 - Legislation gallery: https://hieudoanm.github.io/open.plotters/gallery/legislation/
+- Football gallery: https://hieudoanm.github.io/open.plotters/gallery/football/
 - Maps gallery: https://hieudoanm.github.io/open.plotters/gallery/maps/
 - GitHub: https://github.com/hieudoanm/open.plotters
 - License: MIT

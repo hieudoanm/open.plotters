@@ -10,8 +10,9 @@ the browser via WebAssembly.
 - [Gallery](https://hieudoanm.github.io/open.plotters/gallery/) — hub for the
   live WASM renderers:
   [charts](https://hieudoanm.github.io/open.plotters/gallery/charts/),
-  [legislation](https://hieudoanm.github.io/open.plotters/gallery/legislation/)
-  and [maps](https://hieudoanm.github.io/open.plotters/gallery/maps/)
+  [legislation](https://hieudoanm.github.io/open.plotters/gallery/legislation/),
+  [football](https://hieudoanm.github.io/open.plotters/gallery/football/) and
+  [maps](https://hieudoanm.github.io/open.plotters/gallery/maps/)
 - [Documentation](https://hieudoanm.github.io/open.plotters/docs/) — guides and
   API references
 

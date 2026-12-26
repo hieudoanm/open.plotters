@@ -147,11 +147,13 @@ describe('chart families', () => {
     expect(chartFamily('nonexistent_kind')).toBe('Other');
   });
 
-  it('covers all 72 statistical kinds plus the five assembly layouts', () => {
+  it('covers all 72 statistical kinds plus assemblies and football', () => {
     const statistical = Object.entries(CHART_FAMILIES)
-      .filter(([family]) => family !== 'Assembly')
+      .filter(([family]) => family !== 'Assembly' && family !== 'Sport')
       .flatMap(([, kinds]) => kinds);
     expect(statistical).toHaveLength(72);
     expect(CHART_FAMILIES.Assembly).toHaveLength(5);
+    expect(CHART_FAMILIES.Sport).toEqual(['football']);
+    expect(chartFamily('football')).toBe('Sport');
   });
 });

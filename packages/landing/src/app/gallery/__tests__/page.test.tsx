@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import GalleryPage, { metadata } from '../page';
 
 describe('GalleryPage (hub)', () => {
-  it('links to the three gallery sections', () => {
+  it('links to the four gallery sections', () => {
     render(<GalleryPage />);
     expect(screen.getByRole('heading', { name: 'Chart gallery.' }));
     expect(screen.getByRole('link', { name: /Charts/ })).toHaveAttribute(
@@ -14,6 +14,10 @@ describe('GalleryPage (hub)', () => {
     expect(screen.getByRole('link', { name: /Legislation/ })).toHaveAttribute(
       'href',
       '/gallery/legislation'
+    );
+    expect(screen.getByRole('link', { name: /Football/ })).toHaveAttribute(
+      'href',
+      '/gallery/football'
     );
     expect(screen.getByRole('link', { name: /Maps/ })).toHaveAttribute(
       'href',

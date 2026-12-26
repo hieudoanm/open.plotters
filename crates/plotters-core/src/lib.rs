@@ -5,6 +5,7 @@
 
 pub mod animation;
 pub mod charts;
+pub mod football;
 pub mod legislation;
 pub mod maps;
 pub mod model;
@@ -139,6 +140,7 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         | ChartKind::Horseshoe
         | ChartKind::SeatGrid
         | ChartKind::SeatWaffle => legislation::assembly(spec),
+        ChartKind::Football => football::football(spec),
     }
 }
 
@@ -1051,6 +1053,17 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
             {"party":"Independent","abbreviation":"I","seats":2,"color":"#8b5cf6"},
             {"party":"Republican","abbreviation":"R","seats":220,"color":"#ef4444"}
           ]
+        }"##
+        }
+        ChartKind::Football => {
+            r##"{
+          "type":"football","title":"Derby night — starting formations","show_legend":true,
+          "football":{
+            "home":{"formation":"4-3-3","name":"Reds","color":"#dc2626",
+              "players":["1","2","3","4","5","6","7","8","9","10","11"]},
+            "away":{"formation":"4-4-2","name":"Blues","color":"#2563eb",
+              "players":["1","2","3","4","5","6","7","8","9","10","11"]}
+          }
         }"##
         }
     };

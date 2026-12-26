@@ -1,6 +1,6 @@
 # 02 — Features
 
-## Chart kinds (78)
+## Chart kinds (79)
 
 Seventy-two general statistical kinds:
 
@@ -27,6 +27,8 @@ Specialized kinds:
 - Geographic: `map`
 - Assembly: `hemicycle`, `opposing_benches`, `horseshoe`, `seat_grid`,
   `seat_waffle`
+- Sport: `football` — one or two team formations on a football pitch from
+  hyphenated line notation ("4-4-2"), payload `football{home,away?}`
 
 Aliases accepted by `ChartKind::parse`: `horizontal_bar`, `vertical_bar`,
 `clustered_column`, `clustered_bar`, `doughnut`, `stream_graph`, `stream`,

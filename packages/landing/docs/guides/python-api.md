@@ -38,7 +38,7 @@ The thirty-six built-in themes — `name`, `dark`, chrome `colors` and data
 
 ### `chart_types() -> list[dict]`
 
-Metadata for all 78 chart kinds: `kind`, `title`, `description`, `data` (a
+Metadata for all 79 chart kinds: `kind`, `title`, `description`, `data` (a
 payload-shape hint) and `basic`. The `basic` flag is true for the 36 general
 statistical kinds.
 

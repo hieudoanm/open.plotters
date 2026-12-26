@@ -11,8 +11,8 @@ native Rust crate, Python, or the browser via WebAssembly.
 ## Features
 
 - **72 statistical chart types** — XY, categorical, grouped/stacked,
-  distribution, matrix, flow and part-to-whole charts, plus geographic maps and
-  legislative layouts.
+  distribution, matrix, flow and part-to-whole charts, plus geographic maps,
+  legislative layouts and football formations.
 - **One JSON spec** — `type`, `theme`, `palette`, `colors`, labels and series
   in, one self-contained `<svg>` document out. No canvas, no DOM required.
 - **Optional declarative animation** — `"animation": {}` embeds CSS keyframes
@@ -82,8 +82,10 @@ pickers. Figures regenerate with `render-themes.py` in `packages/data`.
 | Chart gallery | Statistical charts |
 | --- | --- |
 | ![Chart gallery overview](packages/landing/screenshots/01-gallery.png) | ![Statistical chart types rendered as SVG](packages/landing/screenshots/02-gallery-charts.png) |
-| **Legislative layouts** | **Geographic maps** |
-| ![Legislative assembly layout charts](packages/landing/screenshots/03-gallery-legislation.png) | ![Choropleth and region-coloring map charts](packages/landing/screenshots/04-gallery-maps.png) |
+| **Legislative layouts** | **Football formations** |
+| ![Legislative assembly layout charts](packages/landing/screenshots/03-gallery-legislation.png) | ![Football formation diagrams](packages/landing/screenshots/04-gallery-football.png) |
+| **Geographic maps** | |
+| ![Choropleth and region-coloring map charts](packages/landing/screenshots/05-gallery-maps.png) | |
 
 ## Repository layout
 

@@ -59,7 +59,7 @@ byte-identical SVG on every platform.
     part-to-whole charts (waterfall, funnel, gauge, treemap, sunburst, icicle,
     tree, marimekko, sankey, arc, network), timeline/financial (gantt,
     candlestick), map and assembly charts (hemicycle, opposing_benches,
-    horseshoe, seat_grid, seat_waffle).
+    horseshoe, seat_grid, seat_waffle) and football formations.
   - `map_regions` exposes exact province/state/prefecture/cartogram region
     ids; `example_map` builds deterministic mock map specs from them.
 - WASM API: https://hieudoanm.github.io/open.plotters/docs/guides/wasm-api/
