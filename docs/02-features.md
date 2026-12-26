@@ -1,21 +1,25 @@
 # 02 — Features
 
-## Chart kinds (51)
+## Chart kinds (63)
 
-Forty-eight general statistical kinds:
+Sixty general statistical kinds:
 
-- XY: `line`, `area`, `step_line`, `stem`, `scatter`, `bubble`, `hexbin`
-- Categorical: `bar`, `column`, `lollipop`, `dot_plot`, `pareto`, `pie`,
-  `donut`, `polar_area`, `radial_bar`
+- XY: `line`, `area`, `step_line`, `stem`, `connected_scatter`, `scatter`,
+  `bubble`, `hexbin`
+- Categorical/radial: `bar`, `column`, `lollipop`, `dot_plot`, `pareto`, `pie`,
+  `donut`, `polar_area`, `radial_bar`, `radial_column`, `waffle`,
+  `packed_bubble`
 - Grouped/stacked categories: `grouped_column`, `stacked_column`,
   `percent_column`, `grouped_bar`, `stacked_bar`, `streamgraph`, `stacked_area`,
-  `population_pyramid`, `bullet`
+  `percent_area`, `range_area`, `small_multiples`, `population_pyramid`,
+  `bullet`
 - Distribution: `histogram`, `boxplot`, `violin`, `strip_plot`, `beeswarm`,
-  `density`, `ridgeline`, `ecdf`
+  `density`, `ridgeline`, `ecdf`, `qq_plot`, `raincloud`
 - Multivariate/grid: `radar`, `heatmap`, `matrix_bubble`, `dumbbell`, `slope`,
   `parallel_coordinates`, `horizon`
-- Flow/part-to-whole: `waterfall`, `funnel`, `gauge`, `treemap`, `waffle`,
-  `sunburst`, `icicle`, `marimekko`
+- Flow/part-to-whole: `waterfall`, `funnel`, `gauge`, `treemap`, `sunburst`,
+  `icicle`, `tree`, `marimekko`, `sankey`
+- Timeline/financial: `gantt`, `candlestick`
 
 Specialized kinds:
 
@@ -32,13 +36,19 @@ Aliases accepted by `ChartKind::parse`: `horizontal_bar`, `vertical_bar`,
 `stacked-area`, `waffle_chart`, `isotype`, `tornado`, `butterfly`, `pyramid`,
 `mosaic`, `mekko`, `horizon_chart`, `percent_stacked_column`,
 `normalized_column`, `bullet_chart`, `bullet_graph`, `partition`, `balloon`,
-`balloon_plot` and `bubble_matrix`.
+`balloon_plot`, `bubble_matrix`, `trajectory`, `connected-scatter`,
+`percent_stacked_area`, `normalized_area`, `band`, `confidence_band`,
+`span_area`, `radial-column`, `circular_barplot`, `radial_barplot`,
+`packed-bubble`, `proportional_circles`, `qq`, `q-q`, `quantile_quantile`,
+`raincloud_plot`, `trellis`, `small-multiples`, `facets`, `tree_diagram`,
+`node_link`, `gantt_chart`, `candles`, `ohlc`, `sankey_diagram` and `alluvial`.
 
 ## Spec format
 
 Top-level: `type` (required), `theme`, `palette`, `colors`, `title`, `x_label`,
 `y_label`, `width`, `height`, plus kind-specific payloads (`series`, `values`,
-`heatmap`, `map`, `labels`, `parties`). Unknown fields ignored.
+`heatmap`, `map`, `labels`, `parties`, `intervals`, `candles`, `links`). Unknown
+fields ignored.
 
 ## Host APIs
 

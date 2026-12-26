@@ -47,9 +47,13 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Area => charts::xy::area_chart(spec),
         ChartKind::StepLine => charts::xy::step_line(spec),
         ChartKind::Stem => charts::xy::stem(spec),
+        ChartKind::ConnectedScatter => charts::xy::connected_scatter(spec),
         ChartKind::Hexbin => charts::xy::hexbin(spec),
         ChartKind::Streamgraph => charts::streamgraph::streamgraph(spec),
         ChartKind::StackedArea => charts::matrix::stacked_area(spec),
+        ChartKind::PercentArea => charts::matrix::percent_area(spec),
+        ChartKind::RangeArea => charts::matrix::range_area(spec),
+        ChartKind::SmallMultiples => charts::matrix::small_multiples(spec),
         ChartKind::PercentColumn => charts::matrix::percent_column(spec),
         ChartKind::PopulationPyramid => charts::matrix::population_pyramid(spec),
         ChartKind::Marimekko => charts::matrix::marimekko(spec),
@@ -69,6 +73,7 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Donut => charts::circular::circular(spec, true),
         ChartKind::PolarArea => charts::polar_area::polar_area(spec),
         ChartKind::RadialBar => charts::radial_bar::radial_bar(spec),
+        ChartKind::RadialColumn => charts::radial_bar::radial_column(spec),
         ChartKind::Scatter => charts::xy::scatter(spec),
         ChartKind::Bubble => charts::xy::bubble(spec),
         ChartKind::Histogram => charts::distribution::histogram(spec),
@@ -79,6 +84,8 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Density => charts::distribution::density(spec),
         ChartKind::Ridgeline => charts::distribution::ridgeline(spec),
         ChartKind::Ecdf => charts::distribution::ecdf(spec),
+        ChartKind::QqPlot => charts::distribution::qq_plot(spec),
+        ChartKind::Raincloud => charts::distribution::raincloud(spec),
         ChartKind::Heatmap => charts::heatmap::heatmap(spec),
         ChartKind::MatrixBubble => charts::heatmap::matrix_bubble(spec),
         ChartKind::Radar => charts::radar::radar(spec),
@@ -91,6 +98,11 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Treemap => charts::hierarchy::treemap(spec),
         ChartKind::Sunburst => charts::hierarchy::sunburst(spec),
         ChartKind::Icicle => charts::hierarchy::icicle(spec),
+        ChartKind::Tree => charts::hierarchy::tree(spec),
+        ChartKind::PackedBubble => charts::hierarchy::packed_bubble(spec),
+        ChartKind::Gantt => charts::timeline::gantt(spec),
+        ChartKind::Candlestick => charts::timeline::candlestick(spec),
+        ChartKind::Sankey => charts::sankey::sankey(spec),
         ChartKind::Map => maps::renderer::map(spec),
         ChartKind::Hemicycle | ChartKind::OpposingBenches => legislation::assembly(spec),
     }
@@ -187,6 +199,15 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           "series":[{"name":"Amplitude","color":"#22d3ee","points":[{"x":1,"y":4},{"x":2,"y":9},{"x":3,"y":6},{"x":4,"y":12},{"x":5,"y":7},{"x":6,"y":14},{"x":7,"y":10},{"x":8,"y":16}]}]
         }"##
         }
+        ChartKind::ConnectedScatter => {
+            r##"{
+          "type":"connected_scatter","theme":"dark","title":"Engine operating trajectory","x_label":"RPM (k)","y_label":"Torque",
+          "series":[{"name":"Warmup cycle","color":"#22d3ee","points":[
+            {"x":1.2,"y":40},{"x":2.0,"y":85},{"x":2.6,"y":70},{"x":3.4,"y":120},{"x":4.1,"y":105},
+            {"x":4.8,"y":150},{"x":5.3,"y":132},{"x":5.9,"y":168},{"x":6.4,"y":155},{"x":7.0,"y":190}
+          ]}]
+        }"##
+        }
         ChartKind::Hexbin => {
             r##"{
           "type":"hexbin","theme":"dark","title":"Measurement density","x_label":"Width","y_label":"Height",
@@ -197,6 +218,25 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
             {"x":3.0,"y":3.5},{"x":4.8,"y":4.9},{"x":5.6,"y":5.2},{"x":6.4,"y":6.4},{"x":4.0,"y":4.4},{"x":5.2,"y":5.0},
             {"x":2.2,"y":3.4},{"x":6.0,"y":5.6},{"x":7.2,"y":6.3},{"x":3.6,"y":4.3},{"x":4.6,"y":4.6},{"x":5.8,"y":6.0}
           ]}]
+        }"##
+        }
+        ChartKind::QqPlot => {
+            r##"{
+          "type":"qq_plot","theme":"dark","title":"Residual normality check","x_label":"Theoretical quantile","y_label":"Sample quantile",
+          "series":[{"name":"Residuals","color":"#22d3ee","values":[
+            -1.8,-1.2,-0.9,-0.6,-0.45,-0.3,-0.2,-0.12,-0.05,0.02,
+            0.08,0.15,0.22,0.3,0.42,0.55,0.7,0.9,1.3,2.2
+          ]}]
+        }"##
+        }
+        ChartKind::Raincloud => {
+            r##"{
+          "type":"raincloud","theme":"dark","title":"Response time by release","x_label":"Latency (ms)",
+          "series":[
+            {"name":"v1","color":"#22d3ee","values":[42,45,47,48,50,52,54,55,58,61,63,67]},
+            {"name":"v2","color":"#a78bfa","values":[38,40,41,44,45,47,49,50,52,55,57,60]},
+            {"name":"v3","color":"#f472b6","values":[30,32,35,36,38,40,41,43,46,48,52,58]}
+          ]
         }"##
         }
         ChartKind::Area => {
@@ -226,6 +266,40 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
             {"name":"Wind","color":"#22d3ee","values":[28,34,41,49,56,64]},
             {"name":"Hydro","color":"#a78bfa","values":[44,45,43,46,47,48]},
             {"name":"Gas","color":"#f472b6","values":[58,52,47,42,38,34]}
+          ]
+        }"##
+        }
+        ChartKind::PercentArea => {
+            r##"{
+          "type":"percent_area","theme":"dark","title":"Traffic share by channel","x_label":"Quarter",
+          "labels":["Q1","Q2","Q3","Q4","Q5","Q6"],
+          "series":[
+            {"name":"Organic","color":"#22d3ee","values":[40,42,44,46,48,50]},
+            {"name":"Paid","color":"#a78bfa","values":[35,33,30,28,26,24]},
+            {"name":"Social","color":"#f472b6","values":[15,15,16,16,16,16]},
+            {"name":"Referral","color":"#fbbf24","values":[10,10,10,10,10,10]}
+          ]
+        }"##
+        }
+        ChartKind::RangeArea => {
+            r##"{
+          "type":"range_area","theme":"dark","title":"Temperature range by month","y_label":"Temperature (°C)",
+          "labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug"],
+          "series":[
+            {"name":"Low","color":"#22d3ee","values":[2,3,6,10,14,18,21,20]},
+            {"name":"High","color":"#f472b6","values":[8,10,14,19,24,28,31,30]}
+          ]
+        }"##
+        }
+        ChartKind::SmallMultiples => {
+            r##"{
+          "type":"small_multiples","theme":"dark","title":"Regional sales trends",
+          "labels":["Jan","Feb","Mar","Apr","May","Jun"],
+          "series":[
+            {"name":"North","color":"#22d3ee","values":[12,15,14,19,23,28]},
+            {"name":"South","color":"#a78bfa","values":[18,16,17,15,18,21]},
+            {"name":"East","color":"#f472b6","values":[8,11,15,18,17,22]},
+            {"name":"West","color":"#fbbf24","values":[15,14,16,19,22,20]}
           ]
         }"##
         }
@@ -281,6 +355,26 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           "values":[
             {"label":"Promoters","value":46,"color":"#22d3ee"},{"label":"Passives","value":32,"color":"#a78bfa"},
             {"label":"Detractors","value":22,"color":"#f472b6"}
+          ]
+        }"##
+        }
+        ChartKind::RadialColumn => {
+            r##"{
+          "type":"radial_column","theme":"dark","title":"Score by category",
+          "values":[
+            {"label":"Speed","value":72,"color":"#22d3ee"},{"label":"Quality","value":88,"color":"#a78bfa"},
+            {"label":"Cost","value":54,"color":"#f472b6"},{"label":"Reach","value":66,"color":"#fbbf24"},
+            {"label":"Impact","value":81,"color":"#34d399"},{"label":"Adoption","value":47,"color":"#fb7185"}
+          ]
+        }"##
+        }
+        ChartKind::PackedBubble => {
+            r##"{
+          "type":"packed_bubble","theme":"dark","title":"Budget allocation",
+          "values":[
+            {"label":"Engineering","value":420,"color":"#22d3ee"},{"label":"Sales","value":260,"color":"#a78bfa"},
+            {"label":"Marketing","value":180,"color":"#f472b6"},{"label":"Operations","value":120,"color":"#fbbf24"},
+            {"label":"Support","value":85,"color":"#34d399"},{"label":"Research","value":64,"color":"#fb7185"}
           ]
         }"##
         }
@@ -541,6 +635,45 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           }
         }"##
         }
+        ChartKind::Gantt => {
+            r##"{
+          "type":"gantt","theme":"dark","title":"Release schedule","x_label":"Week",
+          "intervals":[
+            {"label":"Research","start":1,"end":4,"group":"Discovery"},
+            {"label":"Design","start":3,"end":7,"group":"Discovery"},
+            {"label":"Prototype","start":6,"end":10,"group":"Build"},
+            {"label":"Implementation","start":8,"end":16,"group":"Build"},
+            {"label":"Testing","start":14,"end":19,"group":"Validate"},
+            {"label":"Launch","start":19,"end":20,"group":"Validate"}
+          ]
+        }"##
+        }
+        ChartKind::Candlestick => {
+            r##"{
+          "type":"candlestick","theme":"dark","title":"Daily price movement","y_label":"Price",
+          "candles":[
+            {"label":"Mon","open":42,"high":46,"low":41,"close":45},
+            {"label":"Tue","open":45,"high":48,"low":44,"close":47},
+            {"label":"Wed","open":47,"high":49,"low":43,"close":44},
+            {"label":"Thu","open":44,"high":46,"low":42,"close":43},
+            {"label":"Fri","open":43,"high":49,"low":43,"close":48},
+            {"label":"Mon2","open":48,"high":52,"low":47,"close":51}
+          ]
+        }"##
+        }
+        ChartKind::Sankey => {
+            r##"{
+          "type":"sankey","theme":"dark","title":"User journey funnel",
+          "links":[
+            {"source":"Visits","target":"Signups","value":420},
+            {"source":"Visits","target":"Bounces","value":580},
+            {"source":"Signups","target":"Activated","value":260},
+            {"source":"Signups","target":"Dormant","value":160},
+            {"source":"Activated","target":"Paying","value":120},
+            {"source":"Activated","target":"Free","value":140}
+          ]
+        }"##
+        }
         ChartKind::Radar => {
             r##"{
           "type":"radar","theme":"dark","title":"Team capability profile",
@@ -641,6 +774,16 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           ]
         }"##
         }
+        ChartKind::Tree => {
+            r##"{
+          "type":"tree","theme":"dark","title":"Organization structure",
+          "values":[
+            {"label":"Company/Engineering/Platform","value":34},{"label":"Company/Engineering/Product","value":52},
+            {"label":"Company/Sales/Domestic","value":28},{"label":"Company/Sales/International","value":19},
+            {"label":"Company/Operations","value":36}
+          ]
+        }"##
+        }
         ChartKind::Map => {
             r##"{
           "type":"map","theme":"dark","title":"Population by country (millions)",
@@ -685,9 +828,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn forty_eight_general_chart_types_are_registered() {
+    fn sixty_general_chart_types_are_registered() {
         let basic = chart_types().into_iter().filter(|item| item.basic).count();
-        assert_eq!(basic, 48);
+        assert_eq!(basic, 60);
     }
 
     #[test]

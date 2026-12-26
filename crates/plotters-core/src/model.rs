@@ -10,8 +10,11 @@ pub enum ChartKind {
     Area,
     StepLine,
     Stem,
+    ConnectedScatter,
     Streamgraph,
     StackedArea,
+    PercentArea,
+    RangeArea,
     Bar,
     Column,
     Lollipop,
@@ -26,6 +29,8 @@ pub enum ChartKind {
     Donut,
     PolarArea,
     RadialBar,
+    RadialColumn,
+    PackedBubble,
     Scatter,
     Hexbin,
     Bubble,
@@ -37,6 +42,8 @@ pub enum ChartKind {
     Density,
     Ridgeline,
     Ecdf,
+    QqPlot,
+    Raincloud,
     Heatmap,
     MatrixBubble,
     Radar,
@@ -54,6 +61,11 @@ pub enum ChartKind {
     Treemap,
     Sunburst,
     Icicle,
+    Tree,
+    SmallMultiples,
+    Gantt,
+    Candlestick,
+    Sankey,
     Map,
     Hemicycle,
     OpposingBenches,
@@ -77,14 +89,19 @@ impl ChartKind {
             Self::Area => "area",
             Self::StepLine => "step_line",
             Self::Stem => "stem",
+            Self::ConnectedScatter => "connected_scatter",
             Self::Streamgraph => "streamgraph",
             Self::StackedArea => "stacked_area",
+            Self::PercentArea => "percent_area",
+            Self::RangeArea => "range_area",
             Self::Bar => "bar",
             Self::Column => "column",
             Self::Lollipop => "lollipop",
             Self::DotPlot => "dot_plot",
             Self::Pareto => "pareto",
             Self::Waffle => "waffle",
+            Self::RadialColumn => "radial_column",
+            Self::PackedBubble => "packed_bubble",
             Self::GroupedColumn => "grouped_column",
             Self::StackedColumn => "stacked_column",
             Self::GroupedBar => "grouped_bar",
@@ -115,12 +132,19 @@ impl ChartKind {
             Self::Horizon => "horizon",
             Self::PercentColumn => "percent_column",
             Self::Bullet => "bullet",
+            Self::QqPlot => "qq_plot",
+            Self::Raincloud => "raincloud",
+            Self::Gantt => "gantt",
+            Self::Candlestick => "candlestick",
+            Self::Sankey => "sankey",
             Self::Waterfall => "waterfall",
             Self::Funnel => "funnel",
             Self::Gauge => "gauge",
             Self::Treemap => "treemap",
             Self::Sunburst => "sunburst",
             Self::Icicle => "icicle",
+            Self::Tree => "tree",
+            Self::SmallMultiples => "small_multiples",
             Self::Map => "map",
             Self::Hemicycle => "hemicycle",
             Self::OpposingBenches => "opposing_benches",
@@ -133,14 +157,23 @@ impl ChartKind {
             "area" => Some(Self::Area),
             "step_line" | "step" | "step-line" | "stepline" => Some(Self::StepLine),
             "stem" | "stem_plot" | "needle" => Some(Self::Stem),
+            "connected_scatter" | "connected-scatter" | "trajectory" => {
+                Some(Self::ConnectedScatter)
+            }
             "streamgraph" | "stream_graph" | "stream" => Some(Self::Streamgraph),
             "stacked_area" | "stacked-area" => Some(Self::StackedArea),
+            "percent_area" | "percent_stacked_area" | "normalized_area" => Some(Self::PercentArea),
+            "range_area" | "band" | "confidence_band" | "span_area" => Some(Self::RangeArea),
             "bar" | "horizontal_bar" => Some(Self::Bar),
             "column" | "vertical_bar" => Some(Self::Column),
             "lollipop" | "lollipop_chart" => Some(Self::Lollipop),
             "dot_plot" | "dotplot" | "dot-plot" | "cleveland" => Some(Self::DotPlot),
             "pareto" | "pareto_chart" => Some(Self::Pareto),
             "waffle" | "waffle_chart" | "isotype" => Some(Self::Waffle),
+            "radial_column" | "radial-column" | "circular_barplot" | "radial_barplot" => {
+                Some(Self::RadialColumn)
+            }
+            "packed_bubble" | "packed-bubble" | "proportional_circles" => Some(Self::PackedBubble),
             "grouped_column" | "clustered_column" => Some(Self::GroupedColumn),
             "stacked_column" => Some(Self::StackedColumn),
             "grouped_bar" | "clustered_bar" => Some(Self::GroupedBar),
@@ -179,12 +212,21 @@ impl ChartKind {
                 Some(Self::PercentColumn)
             }
             "bullet" | "bullet_chart" | "bullet_graph" => Some(Self::Bullet),
+            "qq_plot" | "qq" | "q-q" | "quantile_quantile" => Some(Self::QqPlot),
+            "raincloud" | "raincloud_plot" => Some(Self::Raincloud),
+            "gantt" | "gantt_chart" => Some(Self::Gantt),
+            "candlestick" | "candles" | "ohlc" => Some(Self::Candlestick),
+            "sankey" | "sankey_diagram" | "alluvial" => Some(Self::Sankey),
             "waterfall" => Some(Self::Waterfall),
             "funnel" => Some(Self::Funnel),
             "gauge" => Some(Self::Gauge),
             "treemap" => Some(Self::Treemap),
             "sunburst" => Some(Self::Sunburst),
             "icicle" | "partition" => Some(Self::Icicle),
+            "tree" | "tree_diagram" | "node_link" => Some(Self::Tree),
+            "small_multiples" | "trellis" | "small-multiples" | "facets" => {
+                Some(Self::SmallMultiples)
+            }
             "map" | "choropleth" => Some(Self::Map),
             "hemicycle" | "semicircle" => Some(Self::Hemicycle),
             "opposing_benches" | "opposing-benches" | "westminster" => Some(Self::OpposingBenches),
@@ -199,14 +241,19 @@ impl ChartKind {
                 | Self::Area
                 | Self::StepLine
                 | Self::Stem
+                | Self::ConnectedScatter
                 | Self::Streamgraph
                 | Self::StackedArea
+                | Self::PercentArea
+                | Self::RangeArea
                 | Self::Bar
                 | Self::Column
                 | Self::Lollipop
                 | Self::DotPlot
                 | Self::Pareto
                 | Self::Waffle
+                | Self::RadialColumn
+                | Self::PackedBubble
                 | Self::GroupedColumn
                 | Self::StackedColumn
                 | Self::GroupedBar
@@ -242,7 +289,14 @@ impl ChartKind {
                 | Self::Treemap
                 | Self::Sunburst
                 | Self::Icicle
+                | Self::Tree
+                | Self::SmallMultiples
                 | Self::MatrixBubble
+                | Self::QqPlot
+                | Self::Raincloud
+                | Self::Gantt
+                | Self::Candlestick
+                | Self::Sankey
         )
     }
 }
@@ -305,6 +359,12 @@ pub struct ChartSpec {
     pub heatmap: Option<HeatmapData>,
     #[serde(default)]
     pub map: Option<MapData>,
+    #[serde(default)]
+    pub intervals: Vec<Interval>,
+    #[serde(default)]
+    pub candles: Vec<Candle>,
+    #[serde(default)]
+    pub links: Vec<Link>,
 }
 
 fn default_width() -> u32 {
@@ -403,6 +463,31 @@ pub struct PartySeats {
     pub government: Option<bool>,
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Interval {
+    pub label: String,
+    pub start: f64,
+    pub end: f64,
+    #[serde(default)]
+    pub group: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Candle {
+    pub label: String,
+    pub open: f64,
+    pub high: f64,
+    pub low: f64,
+    pub close: f64,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct Link {
+    pub source: String,
+    pub target: String,
+    pub value: f64,
+}
+
 #[derive(Clone, Debug, Serialize)]
 pub struct RenderOutput {
     pub kind: String,
@@ -448,10 +533,28 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "series[].points[{x,y}]",
         ),
         (
+            ConnectedScatter,
+            "Connected scatter",
+            "Scatter points connected in input order showing a trajectory.",
+            "series[].points[{x,y}]",
+        ),
+        (
             Hexbin,
             "Hexbin",
             "Hexagonal density binning for dense scatter data.",
             "series[].points[{x,y}]",
+        ),
+        (
+            QqPlot,
+            "QQ plot",
+            "Sample quantiles against theoretical normal quantiles.",
+            "series[].values[]",
+        ),
+        (
+            Raincloud,
+            "Raincloud",
+            "Half-violin density, boxplot and jittered samples combined.",
+            "series[].values[]",
         ),
         (
             Streamgraph,
@@ -463,6 +566,24 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             StackedArea,
             "Stacked area",
             "Baseline-zero stacked filled areas showing composition over time.",
+            "labels + series[].values[]",
+        ),
+        (
+            PercentArea,
+            "Percent area",
+            "100%-normalized stacked area comparing proportional composition.",
+            "labels + series[].values[]",
+        ),
+        (
+            RangeArea,
+            "Range area",
+            "Filled band between lower and upper bound series.",
+            "labels + exactly two series[].values[]",
+        ),
+        (
+            SmallMultiples,
+            "Small multiples",
+            "Trellis grid of per-series area panels on a shared scale.",
             "labels + series[].values[]",
         ),
         (
@@ -529,6 +650,18 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             Waffle,
             "Waffle",
             "Grid of unit squares showing proportional composition.",
+            "values[{label,value}]",
+        ),
+        (
+            RadialColumn,
+            "Radial column",
+            "Circular barplot with bars radiating outward.",
+            "values[{label,value}]",
+        ),
+        (
+            PackedBubble,
+            "Packed bubble",
+            "Proportionally sized non-overlapping circles.",
             "values[{label,value}]",
         ),
         (
@@ -652,6 +785,24 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "heatmap{columns,rows[].values[]}",
         ),
         (
+            Gantt,
+            "Gantt",
+            "Task intervals along a shared timeline.",
+            "intervals[{label,start,end,group?}]",
+        ),
+        (
+            Candlestick,
+            "Candlestick",
+            "Open-high-low-close price movement per period.",
+            "candles[{label,open,high,low,close}]",
+        ),
+        (
+            Sankey,
+            "Sankey",
+            "Flow quantities between nodes as weighted ribbons.",
+            "links[{source,target,value}]",
+        ),
+        (
             Radar,
             "Radar",
             "Multivariate profile over shared axes.",
@@ -709,6 +860,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             Icicle,
             "Icicle",
             "Hierarchical rectangular partition from slash-separated label paths.",
+            "values[{label:path/with/slashes,value}]",
+        ),
+        (
+            Tree,
+            "Tree",
+            "Node-link hierarchy diagram from slash-separated label paths.",
             "values[{label:path/with/slashes,value}]",
         ),
         (

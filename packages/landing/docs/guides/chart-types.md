@@ -1,37 +1,40 @@
 # Chart types
 
-Fifty-one chart kinds ship with the engine. `chart_types()` enumerates them in
+Sixty-three chart kinds ship with the engine. `chart_types()` enumerates them in
 Rust, WASM and Python with titles, descriptions and payload hints — the
 playground and gallery are driven by that same list, so docs and UI never drift
-apart. Forty-eight kinds are general statistical charts; `map`, `hemicycle` and
+apart. Sixty kinds are general statistical charts; `map`, `hemicycle` and
 `opposing_benches` are specialized geographic and legislative kinds.
 
 ## XY charts
 
-| Kind        | Payload                       | Notes                                             |
-| ----------- | ----------------------------- | ------------------------------------------------- |
-| `line`      | `series[].points[{x,y}]`      | Multi-series supported.                           |
-| `area`      | `series[].points[{x,y}]`      | Filled area under the line.                       |
-| `step_line` | `series[].points[{x,y}]`      | Step interpolation (`step`).                      |
-| `stem`      | `series[].points[{x,y}]`      | Vertical needles from a zero baseline.            |
-| `scatter`   | `series[].points[{x,y}]`      | One marker per point.                             |
-| `bubble`    | `series[].points[{x,y,size}]` | Marker size encodes a third variable.             |
-| `hexbin`    | `series[].points[{x,y}]`      | Hexagonal density binning for dense point clouds. |
+| Kind                | Payload                       | Notes                                                          |
+| ------------------- | ----------------------------- | -------------------------------------------------------------- |
+| `line`              | `series[].points[{x,y}]`      | Multi-series supported.                                        |
+| `area`              | `series[].points[{x,y}]`      | Filled area under the line.                                    |
+| `step_line`         | `series[].points[{x,y}]`      | Step interpolation (`step`).                                   |
+| `stem`              | `series[].points[{x,y}]`      | Vertical needles from a zero baseline.                         |
+| `scatter`           | `series[].points[{x,y}]`      | One marker per point.                                          |
+| `bubble`            | `series[].points[{x,y,size}]` | Marker size encodes a third variable.                          |
+| `hexbin`            | `series[].points[{x,y}]`      | Hexagonal density binning for dense point clouds.              |
+| `connected_scatter` | `series[].points[{x,y}]`      | Points connected in input order — a trajectory (`trajectory`). |
 
 ## Single-series categorical charts
 
-| Kind         | Payload                        | Notes                                                    |
-| ------------ | ------------------------------ | -------------------------------------------------------- |
-| `bar`        | `values[{label,value,color?}]` | Horizontal bars (`horizontal_bar`).                      |
-| `column`     | `values[{label,value,color?}]` | Vertical bars (`vertical_bar`).                          |
-| `lollipop`   | `values[{label,value,color?}]` | Thin stems with emphasized endpoint markers.             |
-| `dot_plot`   | `values[{label,value,color?}]` | Cleveland dots on a shared scale (`cleveland`).          |
-| `pareto`     | `values[{label,value,color?}]` | Sorted columns plus cumulative percentage line.          |
-| `pie`        | `values[{label,value,color?}]` | Single-series proportions.                               |
-| `donut`      | `values[{label,value,color?}]` | Pie with a hollow center (`doughnut`).                   |
-| `polar_area` | `values[{label,value,color?}]` | Equal-angle radial sectors; area encodes value (`rose`). |
-| `radial_bar` | `values[{label,value,color?}]` | Concentric circular progress rings (`radial-bar`).       |
-| `waffle`     | `values[{label,value,color?}]` | 10×10 grid of unit squares showing proportions.          |
+| Kind            | Payload                        | Notes                                                    |
+| --------------- | ------------------------------ | -------------------------------------------------------- |
+| `bar`           | `values[{label,value,color?}]` | Horizontal bars (`horizontal_bar`).                      |
+| `column`        | `values[{label,value,color?}]` | Vertical bars (`vertical_bar`).                          |
+| `lollipop`      | `values[{label,value,color?}]` | Thin stems with emphasized endpoint markers.             |
+| `dot_plot`      | `values[{label,value,color?}]` | Cleveland dots on a shared scale (`cleveland`).          |
+| `pareto`        | `values[{label,value,color?}]` | Sorted columns plus cumulative percentage line.          |
+| `pie`           | `values[{label,value,color?}]` | Single-series proportions.                               |
+| `donut`         | `values[{label,value,color?}]` | Pie with a hollow center (`doughnut`).                   |
+| `polar_area`    | `values[{label,value,color?}]` | Equal-angle radial sectors; area encodes value (`rose`). |
+| `radial_bar`    | `values[{label,value,color?}]` | Concentric circular progress rings (`radial-bar`).       |
+| `waffle`        | `values[{label,value,color?}]` | 10×10 grid of unit squares showing proportions.          |
+| `radial_column` | `values[{label,value,color?}]` | Circular barplot radiating outward (`circular_barplot`). |
+| `packed_bubble` | `values[{label,value,color?}]` | Proportionally sized non-overlapping circles.            |
 
 ## Multi-series categorical charts
 
@@ -41,22 +44,25 @@ stacked bar layouts. `streamgraph`, `stacked_area`, `percent_column`, `horizon`
 and `marimekko` require non-negative values; `streamgraph` requires at least two
 labels.
 
-| Kind                   | Orientation   | Arrangement                                          |
-| ---------------------- | ------------- | ---------------------------------------------------- |
-| `grouped_column`       | vertical      | Series side by side (`clustered_column`).            |
-| `stacked_column`       | vertical      | Series accumulated into one column.                  |
-| `percent_column`       | vertical      | 100%-normalized stacked columns for comparing mix.   |
-| `grouped_bar`          | horizontal    | Series side by side (`clustered_bar`).               |
-| `stacked_bar`          | horizontal    | Series accumulated into one bar.                     |
-| `streamgraph`          | horizontal    | Non-negative series flowing around a centerline.     |
-| `stacked_area`         | horizontal    | Baseline-zero stacked filled areas over time.        |
-| `population_pyramid`   | horizontal    | Back-to-back bars; exactly two series (`tornado`).   |
-| `bullet`               | horizontal    | Actual bar vs target marker; exactly two series.     |
-| `marimekko`            | vertical      | Variable-width columns; width encodes column totals. |
-| `horizon`              | horizontal    | Layered bands compressing series into dense rows.    |
-| `dumbbell`             | horizontal    | Paired range per category; exactly two series.       |
-| `slope`                | horizontal    | Slopegraph across ordered points (`slopegraph`).     |
-| `parallel_coordinates` | vertical axes | Multivariate normalized profiles (`parallel`).       |
+| Kind                   | Orientation   | Arrangement                                               |
+| ---------------------- | ------------- | --------------------------------------------------------- |
+| `grouped_column`       | vertical      | Series side by side (`clustered_column`).                 |
+| `stacked_column`       | vertical      | Series accumulated into one column.                       |
+| `percent_column`       | vertical      | 100%-normalized stacked columns for comparing mix.        |
+| `grouped_bar`          | horizontal    | Series side by side (`clustered_bar`).                    |
+| `stacked_bar`          | horizontal    | Series accumulated into one bar.                          |
+| `streamgraph`          | horizontal    | Non-negative series flowing around a centerline.          |
+| `stacked_area`         | horizontal    | Baseline-zero stacked filled areas over time.             |
+| `percent_area`         | horizontal    | 100%-normalized stacked areas for proportional mix.       |
+| `range_area`           | horizontal    | Filled band between two bound series (`confidence_band`). |
+| `small_multiples`      | grid          | Trellis of per-series area panels (`trellis`).            |
+| `population_pyramid`   | horizontal    | Back-to-back bars; exactly two series (`tornado`).        |
+| `bullet`               | horizontal    | Actual bar vs target marker; exactly two series.          |
+| `marimekko`            | vertical      | Variable-width columns; width encodes column totals.      |
+| `horizon`              | horizontal    | Layered bands compressing series into dense rows.         |
+| `dumbbell`             | horizontal    | Paired range per category; exactly two series.            |
+| `slope`                | horizontal    | Slopegraph across ordered points (`slopegraph`).          |
+| `parallel_coordinates` | vertical axes | Multivariate normalized profiles (`parallel`).            |
 
 ## Distribution charts
 
@@ -70,6 +76,8 @@ labels.
 | `density`    | `series[].values[]` samples         | Kernel-density estimate curves (`kde`).                     |
 | `ridgeline`  | `series[].values[]` samples         | Stacked overlapping density curves (`joyplot`).             |
 | `ecdf`       | `series[].values[]` samples         | Empirical cumulative distribution steps (`empirical_cdf`).  |
+| `qq_plot`    | `series[].values[]` samples         | Sample vs theoretical normal quantiles (`qq`).              |
+| `raincloud`  | `series[].values[]` samples         | Half-violin, boxplot and jittered samples combined.         |
 
 ## Matrix and multivariate charts
 
@@ -89,6 +97,22 @@ labels.
 | `treemap`   | `values[{label,value,color?}]`      | Non-negative proportions as rectangular areas.                  |
 | `sunburst`  | `values[{label,value}]` path labels | Hierarchical radial partition; labels use `parent/child` paths. |
 | `icicle`    | `values[{label,value}]` path labels | Hierarchical rectangular partition (`partition`).               |
+
+## Timeline and financial charts
+
+| Kind          | Payload                                | Notes                                           |
+| ------------- | -------------------------------------- | ----------------------------------------------- |
+| `gantt`       | `intervals[{label,start,end,group?}]`  | Task bars on a shared timeline (`gantt_chart`). |
+| `candlestick` | `candles[{label,open,high,low,close}]` | OHLC price candles (`ohlc`).                    |
+
+## Flow network charts
+
+| Kind     | Payload                        | Notes                                             |
+| -------- | ------------------------------ | ------------------------------------------------- |
+| `sankey` | `links[{source,target,value}]` | Weighted flow ribbons between nodes (`alluvial`). |
+
+Sankey links must form a directed acyclic graph — cyclic links are rejected with
+a diagnostic. Node columns are assigned by longest-path layering.
 
 ## Geographic maps
 
@@ -155,17 +179,22 @@ addition to the canonical names above.
   performance vs target → `bullet`; column width and height both meaningful →
   `marimekko`; dense rows of many overlapping series → `horizon`
 - Change between two paired values per category → `dumbbell`; rank change across
-  ordered points → `slope`
-- Static part-of-whole proportions → `pie` / `donut` / `treemap` / `waffle`;
-  hierarchical proportions → `sunburst` / `icicle`
+  ordered points → `slope`; continuous lower/upper bounds over a domain →
+  `range_area`; one panel per series → `small_multiples`
+- Static part-of-whole proportions → `pie` / `donut` / `treemap` / `waffle` /
+  `packed_bubble`; hierarchical proportions → `sunburst` / `icicle` / `tree`
 - Contribution to a running total → `waterfall`; stage conversion → `funnel`
 - Single completion or health percentage → `gauge`
 - Distribution of raw values → `histogram`; spread per group → `boxplot` or
   `violin`; every sample visible → `strip_plot` / `beeswarm`; smooth shape →
-  `density` / `ridgeline`; cumulative proportions → `ecdf`
+  `density` / `ridgeline`; cumulative proportions → `ecdf`; normality assessment
+  → `qq_plot`; all distribution views at once → `raincloud`
 - Two numeric variables → `scatter`; three → `bubble`; dense point clouds →
-  `hexbin`; discrete event magnitudes → `stem`
+  `hexbin`; discrete event magnitudes → `stem`; trajectory through XY space →
+  `connected_scatter`
 - Matrix of values → `heatmap` or `matrix_bubble`; multivariate profile →
   `radar` or `parallel_coordinates`
+- Task schedules over time → `gantt`; price movement per period → `candlestick`
+- Flow quantities between stages or entities → `sankey`
 - Regional numeric or categorical values → `map`
 - Legislative seat allocation → `hemicycle` / `opposing_benches`

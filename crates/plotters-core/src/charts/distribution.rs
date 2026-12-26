@@ -1,7 +1,7 @@
 use crate::model::ChartSpec;
 use crate::render::{
-    begin, cartesian_area, draw_legend, extent, finish, include_zero, pad_range, polyline_path,
-    require_series, scale, series_color, ticks, validate_size,
+    begin, cartesian_area, draw_legend, draw_numeric_axes, extent, finish, include_zero, pad_range,
+    polyline_path, require_series, scale, series_color, ticks, validate_size,
 };
 use crate::svg::{alpha_color, color_or_default, coord, fmt_num};
 
@@ -788,6 +788,216 @@ pub fn ecdf(spec: &ChartSpec) -> Result<String, String> {
             ));
         }
         svg.path(&d, "none", Some((&color, 2.2)));
+    }
+    sample_legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}
+
+fn inverse_normal_cdf(p: f64) -> f64 {
+    const A: [f64; 6] = [
+        -3.96968302866538e+01,
+        2.20946098424521e+02,
+        -2.75928510446969e+02,
+        1.38357751867269e+02,
+        -3.06647980661472e+01,
+        2.50662827745924e+00,
+    ];
+    const B: [f64; 5] = [
+        -5.44760987982241e+01,
+        1.61585836858041e+02,
+        -1.55698979859887e+02,
+        6.68013118877197e+01,
+        -1.32806815528857e+01,
+    ];
+    const C: [f64; 6] = [
+        -7.78489400243029e-03,
+        -3.22396458041137e-01,
+        -2.40075827716184e+00,
+        -2.54973253934373e+00,
+        4.37466414146497e+00,
+        2.93816398269878e+00,
+    ];
+    const D: [f64; 4] = [
+        7.78469570904146e-03,
+        3.2246712907004e-01,
+        2.445134137143e+00,
+        3.75440866190742e+00,
+    ];
+    let p_low = 0.02425;
+    let p_high = 1.0 - p_low;
+    if p < p_low {
+        let q = (-2.0 * p.ln()).sqrt();
+        (((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5])
+            / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0)
+    } else if p <= p_high {
+        let q = p - 0.5;
+        let r = q * q;
+        (((((A[0] * r + A[1]) * r + A[2]) * r + A[3]) * r + A[4]) * r + A[5]) * q
+            / (((((B[0] * r + B[1]) * r + B[2]) * r + B[3]) * r + B[4]) * r + 1.0)
+    } else {
+        let q = (-2.0 * (1.0 - p).ln()).sqrt();
+        -(((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5])
+            / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0)
+    }
+}
+
+pub fn qq_plot(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    let datasets = numeric_values(spec)?;
+    if datasets.iter().any(|values| values.len() < 2) {
+        return Err("qq plot charts require at least two samples per series".into());
+    }
+    let mut series_quantiles: Vec<Vec<(f64, f64)>> = Vec::new();
+    for values in &datasets {
+        let mut sorted = values.clone();
+        sorted.sort_by(f64::total_cmp);
+        let n = sorted.len() as f64;
+        series_quantiles.push(
+            sorted
+                .iter()
+                .enumerate()
+                .map(|(index, value)| {
+                    let p = (index as f64 + 0.5) / n;
+                    (inverse_normal_cdf(p), *value)
+                })
+                .collect(),
+        );
+    }
+    let Some((x_min, x_max)) = extent(series_quantiles.iter().flatten().map(|(z, _)| *z)) else {
+        return Err("qq plot values must be finite numbers".into());
+    };
+    let Some((y_min, y_max)) = extent(series_quantiles.iter().flatten().map(|(_, value)| *value))
+    else {
+        return Err("qq plot values must be finite numbers".into());
+    };
+    let (x_min, x_max) = pad_range(x_min, x_max);
+    let (y_min, y_max) = pad_range(y_min, y_max);
+    let (mut svg, theme) = begin(spec);
+    let area = cartesian_area(spec, spec.show_legend && spec.series.len() > 1);
+    draw_numeric_axes(&mut svg, &theme, area, x_min, x_max, y_min, y_max, spec);
+    for (series_index, quantiles) in series_quantiles.iter().enumerate() {
+        let color = series_color(&spec.series[series_index], series_index, &spec.palette)?;
+        let mut sorted = datasets[series_index].clone();
+        sorted.sort_by(f64::total_cmp);
+        let q1 = percentile(&sorted, 0.25);
+        let q3 = percentile(&sorted, 0.75);
+        let z1 = inverse_normal_cdf(0.25);
+        let z3 = inverse_normal_cdf(0.75);
+        let slope = if (z3 - z1).abs() > f64::EPSILON {
+            (q3 - q1) / (z3 - z1)
+        } else {
+            0.0
+        };
+        let intercept = q1 - slope * z1;
+        let line_x1 = x_min + (x_max - x_min) * 0.02;
+        let line_x2 = x_max - (x_max - x_min) * 0.02;
+        let point_at = |z: f64, value: f64| {
+            (
+                scale(z, x_min, x_max, area.x, area.right()),
+                scale(value, y_min, y_max, area.bottom(), area.y),
+            )
+        };
+        let (lx1, ly1) = point_at(line_x1, intercept + slope * line_x1);
+        let (lx2, ly2) = point_at(line_x2, intercept + slope * line_x2);
+        svg.dashed_line(lx1, ly1, lx2, ly2, &alpha_color(&color, "aa"), 1.4, "5 4");
+        for (z, value) in quantiles {
+            let (x, y) = point_at(*z, *value);
+            svg.circle(x, y, 3.0, &color);
+        }
+    }
+    sample_legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}
+
+pub fn raincloud(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    let datasets = numeric_values(spec)?;
+    if datasets.iter().any(|values| values.len() < 2) {
+        return Err("raincloud charts require at least two samples per series".into());
+    }
+    let (raw_min, raw_max) = shared_value_range(&datasets, "raincloud charts")?;
+    let range = raw_max - raw_min;
+    let (mut svg, theme) = begin(spec);
+    let mut area = cartesian_area(spec, spec.show_legend && spec.series.len() > 1);
+    area.x += 54.0;
+    area.width = (area.width - 54.0).max(40.0);
+    horizontal_value_axis(&mut svg, &theme, area, raw_min, raw_max);
+    let row_height = area.height / datasets.len() as f64;
+    let x_at = |value: f64| scale(value, raw_min, raw_max, area.x, area.right());
+    for (index, values) in datasets.iter().enumerate() {
+        let color = series_color(&spec.series[index], index, &spec.palette)?;
+        let center_y = area.y + row_height * (index as f64 + 0.5);
+        svg.text(
+            area.x - 9.0,
+            center_y + 4.0,
+            &spec.series[index].name,
+            11.0,
+            &theme.muted,
+            "end",
+        );
+        svg.line(area.x, center_y, area.right(), center_y, &theme.grid, 0.8);
+        let cloud_height = row_height * 0.34;
+        let densities = kernel_densities(values, raw_min, range, 60);
+        let max_density = densities
+            .iter()
+            .map(|(_, density)| *density)
+            .fold(0.0_f64, f64::max)
+            .max(f64::EPSILON);
+        let mut forward = String::new();
+        for (sample, (center, density)) in densities.iter().enumerate() {
+            let x = coord(x_at(*center));
+            let y = coord(center_y - density / max_density * cloud_height);
+            if sample == 0 {
+                forward.push_str(&format!("M {x} {}", coord(center_y)));
+                forward.push_str(&format!(" L {x} {y}"));
+            } else {
+                forward.push_str(&format!(" L {x} {y}"));
+            }
+        }
+        if let Some((last_center, _)) = densities.last() {
+            forward.push_str(&format!(
+                " L {} {} Z",
+                coord(x_at(*last_center)),
+                coord(center_y)
+            ));
+        }
+        svg.path(&forward, &alpha_color(&color, "55"), Some((&color, 1.2)));
+        let summary = stats(values.clone());
+        let box_height = (row_height * 0.1).clamp(3.0, 8.0);
+        let box_y = center_y + row_height * 0.08;
+        svg.line(
+            x_at(summary.min),
+            box_y + box_height / 2.0,
+            x_at(summary.max),
+            box_y + box_height / 2.0,
+            &color,
+            1.2,
+        );
+        svg.rect(
+            x_at(summary.q1),
+            box_y,
+            (x_at(summary.q3) - x_at(summary.q1)).max(1.0),
+            box_height,
+            &alpha_color(&color, "88"),
+            1.0,
+        );
+        svg.line(
+            x_at(summary.median),
+            box_y - 1.0,
+            x_at(summary.median),
+            box_y + box_height + 1.0,
+            &theme.foreground,
+            1.6,
+        );
+        let rain_height = row_height * 0.3;
+        let mut sorted = values.clone();
+        sorted.sort_by(f64::total_cmp);
+        for (sample, value) in sorted.iter().enumerate() {
+            let fraction = (sample as f64 + 0.5) / sorted.len() as f64;
+            let jitter = ((fraction * 7.13) % 1.0 - 0.5) * rain_height;
+            let y = center_y + row_height * 0.22 + rain_height / 2.0 + jitter;
+            svg.circle(x_at(*value), y, 1.8, &alpha_color(&color, "aa"));
+        }
     }
     sample_legend(spec, &mut svg, &theme)?;
     Ok(finish(spec, svg))

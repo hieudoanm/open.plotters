@@ -10,7 +10,7 @@ byte-identical SVG on every platform.
 
 - Home: https://hieudoanm.github.io/open.plotters/
 - Playground hub: https://hieudoanm.github.io/open.plotters/playground/
-- Charts playground (48 statistical kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
+- Charts playground (60 statistical kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
 - Legislation playground (hemicycle + opposing benches): https://hieudoanm.github.io/open.plotters/playground/legislation/
 - Maps playground (outline subdivisions + hexagon cartograms): https://hieudoanm.github.io/open.plotters/playground/maps/
 

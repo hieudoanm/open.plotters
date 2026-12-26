@@ -385,3 +385,31 @@ pub fn mix_color(a: &str, b: &str, t: f64) -> String {
     let mix = |x: u8, y: u8| (x as f64 + (y as f64 - x as f64) * t).round() as u8;
     format!("#{:02x}{:02x}{:02x}", mix(ar, br), mix(ag, bg), mix(ab, bb))
 }
+
+pub fn sector_path(cx: f64, cy: f64, inner: f64, outer: f64, start: f64, end: f64) -> String {
+    let point = |radius: f64, angle: f64| {
+        format!(
+            "{} {}",
+            coord(cx + radius * angle.cos()),
+            coord(cy + radius * angle.sin())
+        )
+    };
+    let large = if end - start > std::f64::consts::PI {
+        1
+    } else {
+        0
+    };
+    format!(
+        "M {} A {} {} 0 {} 1 {} L {} A {} {} 0 {} 0 {} Z",
+        point(outer, start),
+        coord(outer),
+        coord(outer),
+        large,
+        point(outer, end),
+        point(inner, end),
+        coord(inner),
+        coord(inner),
+        large,
+        point(inner, start),
+    )
+}

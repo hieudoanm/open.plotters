@@ -10,5 +10,7 @@ pub mod matrix;
 pub mod polar_area;
 pub mod radar;
 pub mod radial_bar;
+pub mod sankey;
 pub mod streamgraph;
+pub mod timeline;
 pub mod xy;

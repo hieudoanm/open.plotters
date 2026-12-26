@@ -5,8 +5,8 @@ use plot::{
 
 #[test]
 fn examples_validate_against_declared_kind() {
-    assert_eq!(chart_types().len(), 51);
-    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 48);
+    assert_eq!(chart_types().len(), 63);
+    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 60);
     for item in chart_types() {
         let example = example_chart(&item.kind).unwrap();
         assert_eq!(example["type"].as_str().unwrap(), item.kind);
@@ -980,6 +980,205 @@ fn round_two_chart_types_render_distinct_marks() {
 #[test]
 fn round_two_charts_are_deterministic() {
     for kind in ["hexbin", "waffle", "horizon", "sunburst", "icicle"] {
+        let example = example_chart(kind).unwrap().to_string();
+        let first = render_json(&example).unwrap().svg;
+        let second = render_json(&example).unwrap().svg;
+        assert_eq!(first, second, "{kind} must be deterministic");
+        assert!(!first.contains("NaN"), "{kind} emitted NaN");
+        assert!(!first.contains("Infinity"), "{kind} emitted Infinity");
+    }
+}
+
+#[test]
+fn round_three_chart_kind_aliases_are_accepted() {
+    let cases = [
+        (
+            r#"{"type":"trajectory","series":[{"name":"s","points":[{"x":1,"y":1},{"x":2,"y":2}]}]}"#,
+            "connected_scatter",
+        ),
+        (
+            r#"{"type":"percent_stacked_area","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "percent_area",
+        ),
+        (
+            r#"{"type":"confidence_band","labels":["a"],"series":[{"name":"x","values":[1]},{"name":"y","values":[2]}]}"#,
+            "range_area",
+        ),
+        (
+            r#"{"type":"trellis","labels":["a","b"],"series":[{"name":"x","values":[1,2]}]}"#,
+            "small_multiples",
+        ),
+        (
+            r#"{"type":"circular_barplot","values":[{"label":"a","value":1}]}"#,
+            "radial_column",
+        ),
+        (
+            r#"{"type":"proportional_circles","values":[{"label":"a","value":1}]}"#,
+            "packed_bubble",
+        ),
+        (
+            r#"{"type":"qq","series":[{"name":"s","values":[1,2,3]}]}"#,
+            "qq_plot",
+        ),
+        (
+            r#"{"type":"raincloud_plot","series":[{"name":"s","values":[1,2,3]}]}"#,
+            "raincloud",
+        ),
+        (
+            r#"{"type":"node_link","values":[{"label":"a/b","value":1}]}"#,
+            "tree",
+        ),
+        (
+            r#"{"type":"gantt_chart","intervals":[{"label":"a","start":1,"end":2}]}"#,
+            "gantt",
+        ),
+        (
+            r#"{"type":"ohlc","candles":[{"label":"a","open":1,"high":2,"low":0.5,"close":1.5}]}"#,
+            "candlestick",
+        ),
+        (
+            r#"{"type":"alluvial","links":[{"source":"a","target":"b","value":1}]}"#,
+            "sankey",
+        ),
+    ];
+    for (spec, kind) in cases {
+        let output = render_json(spec).unwrap_or_else(|error| panic!("{kind}: {error}"));
+        assert_eq!(output.kind, kind);
+    }
+}
+
+#[test]
+fn round_three_chart_types_validate_their_payloads() {
+    let cases = [
+        (
+            r#"{"type":"range_area","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "exactly two series",
+        ),
+        (
+            r#"{"type":"percent_area","labels":["a"],"series":[{"name":"x","values":[0]}]}"#,
+            "positive total",
+        ),
+        (
+            r#"{"type":"connected_scatter","series":[{"name":"s","points":[{"x":1,"y":1}]}]}"#,
+            "at least two points",
+        ),
+        (
+            r#"{"type":"radial_column","values":[{"label":"a","value":-1}]}"#,
+            "non-negative",
+        ),
+        (
+            r#"{"type":"packed_bubble","values":[{"label":"a","value":0}]}"#,
+            "positive total",
+        ),
+        (
+            r#"{"type":"qq_plot","series":[{"name":"s","values":[1]}]}"#,
+            "at least two samples",
+        ),
+        (
+            r#"{"type":"raincloud","series":[{"name":"s","values":[1]}]}"#,
+            "at least two samples",
+        ),
+        (r#"{"type":"gantt"}"#, "intervals[]"),
+        (
+            r#"{"type":"gantt","intervals":[{"label":"a","start":3,"end":2}]}"#,
+            "must not be before start",
+        ),
+        (r#"{"type":"candlestick"}"#, "candles[]"),
+        (
+            r#"{"type":"candlestick","candles":[{"label":"a","open":1,"high":1,"low":2,"close":1.5}]}"#,
+            "must not be below low",
+        ),
+        (r#"{"type":"sankey"}"#, "links[]"),
+        (
+            r#"{"type":"sankey","links":[{"source":"a","target":"a","value":1}]}"#,
+            "same node twice",
+        ),
+        (
+            r#"{"type":"sankey","links":[{"source":"a","target":"b","value":1},{"source":"b","target":"a","value":1}]}"#,
+            "cycles",
+        ),
+        (
+            r#"{"type":"sankey","links":[{"source":"a","target":"b","value":-1}]}"#,
+            "positive",
+        ),
+    ];
+    for (spec, expected) in cases {
+        let error = render_json(spec).unwrap_err();
+        assert!(
+            error.contains(expected),
+            "{error} should contain {expected}"
+        );
+    }
+}
+
+#[test]
+fn round_three_chart_types_render_distinct_marks() {
+    let connected = render_json(&example_chart("connected_scatter").unwrap().to_string()).unwrap();
+    assert!(
+        connected.svg.matches("<circle").count() >= 8,
+        "{}",
+        connected.svg
+    );
+
+    let range_area = render_json(&example_chart("range_area").unwrap().to_string()).unwrap();
+    assert!(range_area.svg.contains(" Z"), "{}", range_area.svg);
+    assert!(range_area.svg.contains("Low"), "{}", range_area.svg);
+
+    let percent_area = render_json(&example_chart("percent_area").unwrap().to_string()).unwrap();
+    assert!(percent_area.svg.contains("100%"), "{}", percent_area.svg);
+
+    let multiples = render_json(&example_chart("small_multiples").unwrap().to_string()).unwrap();
+    assert!(multiples.svg.contains("North"), "{}", multiples.svg);
+    assert!(multiples.svg.contains("West"), "{}", multiples.svg);
+
+    let radial_column = render_json(&example_chart("radial_column").unwrap().to_string()).unwrap();
+    assert!(
+        radial_column.svg.matches("<path").count() >= 5,
+        "{}",
+        radial_column.svg
+    );
+
+    let packed = render_json(&example_chart("packed_bubble").unwrap().to_string()).unwrap();
+    assert!(packed.svg.contains("Engineering"), "{}", packed.svg);
+
+    let qq = render_json(&example_chart("qq_plot").unwrap().to_string()).unwrap();
+    assert!(qq.svg.contains("stroke-dasharray"), "{}", qq.svg);
+
+    let raincloud = render_json(&example_chart("raincloud").unwrap().to_string()).unwrap();
+    assert!(raincloud.svg.contains("v1"), "{}", raincloud.svg);
+    assert!(
+        raincloud.svg.matches("<path").count() >= 3,
+        "{}",
+        raincloud.svg
+    );
+
+    let tree = render_json(&example_chart("tree").unwrap().to_string()).unwrap();
+    assert!(tree.svg.contains("Company"), "{}", tree.svg);
+    assert!(tree.svg.contains("Platform"), "{}", tree.svg);
+
+    let gantt = render_json(&example_chart("gantt").unwrap().to_string()).unwrap();
+    assert!(gantt.svg.contains("Research"), "{}", gantt.svg);
+    assert!(gantt.svg.contains("Discovery"), "{}", gantt.svg);
+
+    let candles = render_json(&example_chart("candlestick").unwrap().to_string()).unwrap();
+    assert!(candles.svg.matches("<rect").count() >= 6, "{}", candles.svg);
+
+    let sankey = render_json(&example_chart("sankey").unwrap().to_string()).unwrap();
+    assert!(sankey.svg.contains("Visits"), "{}", sankey.svg);
+    assert!(sankey.svg.contains("Paying"), "{}", sankey.svg);
+    assert!(sankey.svg.matches(" C ").count() >= 6, "{}", sankey.svg);
+}
+
+#[test]
+fn round_three_charts_are_deterministic() {
+    for kind in [
+        "packed_bubble",
+        "raincloud",
+        "tree",
+        "sankey",
+        "qq_plot",
+        "small_multiples",
+    ] {
         let example = example_chart(kind).unwrap().to_string();
         let first = render_json(&example).unwrap().svg;
         let second = render_json(&example).unwrap().svg;

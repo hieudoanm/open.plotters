@@ -3,7 +3,7 @@
 `ChartSpec` is the only input contract. Key serde types in
 `crates/plotters-core/src/model.rs`:
 
-- `ChartKind` — enum of 51 kinds + `parse`/`as_str`/`is_basic`
+- `ChartKind` — enum of 63 kinds + `parse`/`as_str`/`is_basic`
 - `ThemeName` — `light` | `dark`
 - `ThemeColors` — optional `colors` overrides for background, foreground, muted,
   grid, axis and panel chrome; `palette` on the spec overrides the default
@@ -17,6 +17,9 @@
   values/colors
 - `PartySeats` — `{party, abbreviation?, seats, color, government?}` for
   assemblies
+- `Interval` — `{label, start, end, group?}` for gantt timelines
+- `Candle` — `{label, open, high, low, close}` for candlestick charts
+- `Link` — `{source, target, value}` for sankey flows
 - `RenderOutput` — `{kind, width, height, svg}` returned to callers
 - `MapCatalogEntry`/`MapVariant` — metadata for `map_catalog()`
 - `MapRegionInfo` — `{id,label}` for selectable regions returned by

@@ -1,6 +1,6 @@
 use crate::model::ChartSpec;
 use crate::render::{begin, finish, require_values, validate_size};
-use crate::svg::{color_or_default, fmt_num};
+use crate::svg::{color_or_default, coord, fmt_num};
 
 #[derive(Clone, Copy)]
 struct Rect {
@@ -300,34 +300,6 @@ fn branch_color(spec: &ChartSpec, branch: usize, depth: usize) -> Result<String,
     Ok(crate::svg::alpha_color(&base, alpha))
 }
 
-fn sector_path(cx: f64, cy: f64, inner: f64, outer: f64, start: f64, end: f64) -> String {
-    let point = |radius: f64, angle: f64| {
-        format!(
-            "{} {}",
-            crate::svg::coord(cx + radius * angle.cos()),
-            crate::svg::coord(cy + radius * angle.sin())
-        )
-    };
-    let large = if end - start > std::f64::consts::PI {
-        1
-    } else {
-        0
-    };
-    format!(
-        "M {} A {} {} 0 {} 1 {} L {} A {} {} 0 {} 0 {} Z",
-        point(outer, start),
-        crate::svg::coord(outer),
-        crate::svg::coord(outer),
-        large,
-        point(outer, end),
-        point(inner, end),
-        crate::svg::coord(inner),
-        crate::svg::coord(inner),
-        large,
-        point(inner, start),
-    )
-}
-
 struct SunburstRenderer<'a> {
     spec: &'a ChartSpec,
     svg: crate::svg::Svg,
@@ -360,7 +332,7 @@ impl SunburstRenderer<'_> {
             if span > 0.001 && node.value > 0.0 {
                 let color = branch_color(self.spec, branch, depth)?;
                 self.svg.path(
-                    &sector_path(cx, cy, inner_r, outer_r, start, node_end),
+                    &crate::svg::sector_path(cx, cy, inner_r, outer_r, start, node_end),
                     &color,
                     Some((&self.theme.background.clone(), 1.0)),
                 );
@@ -519,4 +491,199 @@ pub fn icicle(spec: &ChartSpec) -> Result<String, String> {
         cursor += root_width;
     }
     Ok(finish(spec, renderer.svg))
+}
+
+pub fn packed_bubble(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    require_values(spec, "packed bubble")?;
+    if spec.values.iter().any(|value| value.value < 0.0) {
+        return Err("packed bubble charts do not support negative values".into());
+    }
+    let total: f64 = spec.values.iter().map(|value| value.value).sum();
+    if total <= 0.0 {
+        return Err("packed bubble charts require a positive total".into());
+    }
+    let mut order: Vec<usize> = (0..spec.values.len()).collect();
+    order.sort_by(|a, b| spec.values[*b].value.total_cmp(&spec.values[*a].value));
+    let unit = 1.0 / total.sqrt();
+    let radius_of = |value: f64| (value / std::f64::consts::PI).sqrt() * unit;
+    let mut placed: Vec<(f64, f64, f64)> = Vec::with_capacity(order.len());
+    let mut positions: Vec<(f64, f64, f64)> = vec![(0.0, 0.0, 0.0); order.len()];
+    for (placement, index) in order.iter().enumerate() {
+        let radius = radius_of(spec.values[*index].value.max(0.0));
+        if radius <= 0.0 {
+            continue;
+        }
+        if placement == 0 {
+            positions[*index] = (0.0, 0.0, radius);
+            placed.push((0.0, 0.0, radius));
+            continue;
+        }
+        let mut best = (radius * 2.0, 0.0_f64, radius);
+        let mut best_score = f64::MAX;
+        let golden = std::f64::consts::TAU / 2.618033988749895_f64;
+        for step in 0..720 {
+            let angle = step as f64 * golden;
+            let distance = radius * 1.6 + step as f64 * radius * 0.02;
+            let x = distance * angle.cos();
+            let y = distance * angle.sin();
+            let overlaps = placed.iter().any(|(px, py, pr)| {
+                let dx = x - px;
+                let dy = y - py;
+                (dx * dx + dy * dy).sqrt() < radius + pr + unit * 0.06
+            });
+            if overlaps {
+                continue;
+            }
+            let score = (x * x + y * y).sqrt();
+            if score < best_score {
+                best_score = score;
+                best = (x, y, radius);
+                if step > 40 {
+                    break;
+                }
+            }
+        }
+        positions[*index] = best;
+        placed.push(best);
+    }
+    let (mut min_x, mut max_x, mut min_y, mut max_y) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
+    for (x, y, radius) in positions.iter().copied().filter(|(_, _, r)| *r > 0.0) {
+        min_x = min_x.min(x - radius);
+        max_x = max_x.max(x + radius);
+        min_y = min_y.min(y - radius);
+        max_y = max_y.max(y + radius);
+    }
+    if !(min_x.is_finite() && max_x > min_x && max_y > min_y) {
+        return Err("packed bubble charts require at least one positive value".into());
+    }
+    let (mut svg, theme) = begin(spec);
+    let top = if spec.title.is_some() { 52.0 } else { 24.0 };
+    let legend_w = if spec.show_legend { 150.0 } else { 0.0 };
+    let avail_w = spec.width as f64 - 44.0 - legend_w;
+    let avail_h = spec.height as f64 - top - 24.0;
+    let scale_factor = (avail_w / (max_x - min_x)).min(avail_h / (max_y - min_y));
+    let offset_x = 22.0 + (avail_w - (max_x - min_x) * scale_factor) / 2.0 - min_x * scale_factor;
+    let offset_y = top + (avail_h - (max_y - min_y) * scale_factor) / 2.0 - min_y * scale_factor;
+    for (index, value) in spec.values.iter().enumerate() {
+        let (x, y, radius) = positions[index];
+        if radius <= 0.0 {
+            continue;
+        }
+        let cx = offset_x + x * scale_factor;
+        let cy = offset_y + y * scale_factor;
+        let r = radius * scale_factor;
+        let color = color_or_default(value.color.as_deref(), index, &spec.palette)?;
+        svg.stroked_circle(
+            cx,
+            cy,
+            r.max(2.0),
+            &crate::svg::alpha_color(&color, "cc"),
+            &color,
+            1.2,
+        );
+        if r > 16.0 {
+            svg.text(cx, cy + 3.5, &value.label, 9.5, &theme.foreground, "middle");
+        }
+    }
+    if spec.show_legend {
+        let entries: Vec<(String, String)> = spec
+            .values
+            .iter()
+            .enumerate()
+            .map(|(index, value)| {
+                color_or_default(value.color.as_deref(), index, &spec.palette)
+                    .map(|color| (value.label.clone(), color))
+            })
+            .collect::<Result<_, _>>()?;
+        crate::render::draw_legend(&mut svg, &theme, spec.width, spec.height, &entries);
+    }
+    Ok(finish(spec, svg))
+}
+
+pub fn tree(spec: &ChartSpec) -> Result<String, String> {
+    let (roots, max_depth) = build_tree(spec, "tree")?;
+    struct Node {
+        name: String,
+        x: f64,
+        depth: usize,
+    }
+    fn layout(
+        node: &TreeNode,
+        depth: usize,
+        leaf_cursor: &mut f64,
+        nodes: &mut Vec<Node>,
+        edges: &mut Vec<(usize, usize)>,
+    ) -> usize {
+        let my_index = nodes.len();
+        nodes.push(Node {
+            name: node.name.clone(),
+            x: 0.0,
+            depth,
+        });
+        let mut child_indices = Vec::new();
+        for child in &node.children {
+            child_indices.push(layout(child, depth + 1, leaf_cursor, nodes, edges));
+        }
+        let x = if child_indices.is_empty() {
+            let x = *leaf_cursor;
+            *leaf_cursor += 1.0;
+            x
+        } else {
+            child_indices
+                .iter()
+                .map(|index| nodes[*index].x)
+                .sum::<f64>()
+                / child_indices.len() as f64
+        };
+        nodes[my_index].x = x;
+        for child in child_indices {
+            edges.push((my_index, child));
+        }
+        my_index
+    }
+    let mut nodes = Vec::new();
+    let mut edges = Vec::new();
+    let mut leaf_cursor = 0.0;
+    for root in &roots {
+        layout(root, 1, &mut leaf_cursor, &mut nodes, &mut edges);
+    }
+    let (mut svg, theme) = begin(spec);
+    let top = if spec.title.is_some() { 56.0 } else { 30.0 };
+    let width = spec.width as f64 - 56.0;
+    let height = spec.height as f64 - top - 34.0;
+    let leaf_span = (leaf_cursor - 1.0).max(1.0);
+    let x_at = |x: f64| 28.0 + width * x / leaf_span;
+    let y_at = |depth: usize| top + height * (depth - 1) as f64 / (max_depth - 1).max(1) as f64;
+    for (parent, child) in &edges {
+        let x1 = x_at(nodes[*parent].x);
+        let y1 = y_at(nodes[*parent].depth);
+        let x2 = x_at(nodes[*child].x);
+        let y2 = y_at(nodes[*child].depth);
+        let mid_y = (y1 + y2) / 2.0;
+        svg.path(
+            &format!(
+                "M {} {} C {} {} {} {} {} {}",
+                coord(x1),
+                coord(y1 + 6.0),
+                coord(x1),
+                coord(mid_y),
+                coord(x2),
+                coord(mid_y),
+                coord(x2),
+                coord(y2 - 6.0)
+            ),
+            "none",
+            Some((&theme.grid, 1.4)),
+        );
+    }
+    for node in &nodes {
+        let x = x_at(node.x);
+        let y = y_at(node.depth);
+        let color = crate::svg::palette_color(&spec.palette, node.depth - 1)
+            .unwrap_or_else(|_| crate::svg::color_at(node.depth - 1).to_string());
+        svg.stroked_circle(x, y, 5.0, &color, &theme.background, 1.4);
+        svg.text(x, y + 18.0, &node.name, 9.5, &theme.muted, "middle");
+    }
+    Ok(finish(spec, svg))
 }
