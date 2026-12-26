@@ -1,10 +1,11 @@
 # Chart types
 
-Sixty-three chart kinds ship with the engine. `chart_types()` enumerates them in
-Rust, WASM and Python with titles, descriptions and payload hints — the
+Seventy-eight chart kinds ship with the engine. `chart_types()` enumerates them
+in Rust, WASM and Python with titles, descriptions and payload hints — the
 playground and gallery are driven by that same list, so docs and UI never drift
-apart. Sixty kinds are general statistical charts; `map`, `hemicycle` and
-`opposing_benches` are specialized geographic and legislative kinds.
+apart. Seventy-two kinds are general statistical charts; `map` is the geographic
+kind and `hemicycle`, `opposing_benches`, `horseshoe`, `seat_grid` and
+`seat_waffle` are the specialized legislative kinds.
 
 ## XY charts
 
@@ -229,4 +230,6 @@ the flag, the largest party is treated as the government side.
   magnitudes → `chord`; relational structure on a baseline → `arc`; general
   node-link relationships → `network`
 - Regional numeric or categorical values → `map`
-- Legislative seat allocation → `hemicycle` / `opposing_benches`
+- Legislative seat allocation → `hemicycle` / `opposing_benches`; U-shaped
+  chamber → `horseshoe`; rectangular party blocks → `seat_grid`; per-seat tile
+  grid → `seat_waffle`

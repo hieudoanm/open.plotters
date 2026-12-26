@@ -29,7 +29,7 @@ const SECTIONS: PlaygroundCard[] = [
     href: '/playground/legislation/',
     title: 'Legislation',
     description:
-      'Hemicycle and opposing-bench legislative charts — one dot per seat, party strength and majority thresholds at a glance.',
+      'Five assembly layouts — hemicycle, Westminster benches, horseshoe, seat grid and waffle, one mark per seat with party strength at a glance.',
     icon: PiBank,
   },
   {

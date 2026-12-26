@@ -74,7 +74,7 @@ const SCHEMA_LINES = [
 
 const BUILD_LINES = [
   '$ cargo test --workspace',
-  'test result: ok. 38 passed; 0 failed',
+  'test result: ok. 62 passed; 0 failed',
   '$ cargo build -p plotters-wasm --release --target wasm32-unknown-unknown',
   '   Finished `release` profile [optimized]',
   '$ wasm-bindgen --target web --out-dir pkg plotters_wasm.wasm',

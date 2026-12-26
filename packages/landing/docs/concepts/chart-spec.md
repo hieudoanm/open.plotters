@@ -30,7 +30,7 @@ specs stay forward-compatible as the engine grows.
 | Timeline/financial      | gantt, candlestick                                                                                                                                                                                                                                                                                                    | `intervals` / `candles`      |
 | Flow networks           | sankey, arc, network                                                                                                                                                                                                                                                                                                  | `links`                      |
 | Geographic              | map                                                                                                                                                                                                                                                                                                                   | `map`                        |
-| Assembly                | hemicycle, opposing_benches                                                                                                                                                                                                                                                                                           | `parties`                    |
+| Assembly                | hemicycle, opposing_benches, horseshoe, seat_grid, seat_waffle                                                                                                                                                                                                                                                        | `parties`                    |
 
 See [chart types](../guides/chart-types.md) for the exact shape each kind
 expects — the engine validates required fields and returns a diagnostic
@@ -97,7 +97,8 @@ still load: `horizontal_bar`, `vertical_bar`, `clustered_column`,
 (ecdf), `dumbbell_chart`, `slopegraph` (slope), `parallel`, `parallel_coords`
 (parallel coordinates), `box_plot`, `violin_plot`, `heat_map`, `spider` (radar),
 `choropleth` (map), `semicircle` (hemicycle), `westminster` and
-`opposing-benches` (opposing benches).
+`opposing-benches` (opposing benches), `u_shape` (horseshoe), `seat-grid` (seat
+grid) and `chamber_waffle` (seat waffle).
 
 ## Example
 

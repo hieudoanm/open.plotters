@@ -326,7 +326,8 @@ const ChartGallery: FC = () => {
             Legislative layouts
           </h3>
           <p className="text-base-content/60 mt-2">
-            Assembly layouts allocate one mark per seat — semicircular, preserve
+            Five assembly layouts — hemicycle, Westminster benches, horseshoe,
+            seat grid and seat waffle — allocate one mark per seat, preserve
             party grouping, and make majority control readable at a glance.
           </p>
         </div>

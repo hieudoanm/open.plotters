@@ -20,15 +20,20 @@ the browser via WebAssembly.
 Seventy-two statistical kinds plus geographic and legislative charts share one
 JSON spec format with light and dark themes plus `palette`/`colors` overrides:
 
-- XY: line, area, step_line, scatter, bubble
-- Categorical: bar, column, lollipop, dot_plot, pareto, pie, donut, polar_area,
-  radial_bar
-- Grouped and stacked: grouped_column, stacked_column, grouped_bar, stacked_bar,
-  streamgraph
+- XY: line, area, step_line, stem, connected_scatter, scatter, bubble, hexbin
+- Categorical/radial: bar, column, lollipop, dot_plot, pareto, pie, donut,
+  polar_area, radial_bar, radial_column, waffle, packed_bubble, word_cloud, venn
+- Grouped and stacked: grouped_column, stacked_column, percent_column,
+  grouped_bar, stacked_bar, percent_bar, streamgraph, stacked_area,
+  percent_area, range_area, small_multiples, population_pyramid, bullet, bump,
+  difference_area, bar_in_bar, range_column, range_bar
 - Distributions: histogram, boxplot, violin, strip_plot, beeswarm, density,
-  ridgeline, ecdf
-- Matrix and multivariate: heatmap, radar, dumbbell, slope, parallel_coordinates
-- Flow and part-to-whole: waterfall, funnel, gauge, treemap
+  ridgeline, ecdf, qq_plot, raincloud
+- Matrix and multivariate: heatmap, matrix_bubble, radar, dumbbell, slope,
+  parallel_coordinates, horizon, splom, chord
+- Flow and part-to-whole: waterfall, funnel, gauge, treemap, sunburst, icicle,
+  tree, marimekko, sankey, arc, network
+- Timeline/financial: gantt, candlestick
 - Geographic: map
 - Legislative: hemicycle, opposing_benches, horseshoe, seat_grid, seat_waffle
 

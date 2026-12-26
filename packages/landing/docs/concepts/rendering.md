@@ -30,7 +30,8 @@ host page, so choose the theme that matches the surface the SVG will live on.
 - `src/charts/` — one module per statistical chart family
 - `src/maps/` + `build.rs` — embedded atlas catalog, compressed SVG assets and
   the geographic map renderer
-- `src/legislation/` — hemicycle and opposing-bench legislative renderers
+- `src/legislation/` — assembly seating renderers (hemicycle, Westminster
+  benches, horseshoe, seat grid, seat waffle)
 - `src/svg.rs` — SVG element helpers, themes and color utilities shared by all
   renderers
 
