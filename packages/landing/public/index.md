@@ -17,7 +17,7 @@ the browser via WebAssembly.
 
 ## Chart types
 
-Thirty-six statistical kinds plus geographic and legislative charts share one
+Forty-eight statistical kinds plus geographic and legislative charts share one
 JSON spec format with light and dark themes plus `palette`/`colors` overrides:
 
 - XY: line, area, step_line, scatter, bubble

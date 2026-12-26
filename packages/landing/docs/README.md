@@ -21,7 +21,7 @@ natively, in Python through `open-plotters`, and in the browser through the
 
 ## Guides
 
-- [Chart types](guides/chart-types.md) — all 39 kinds, their payloads and
+- [Chart types](guides/chart-types.md) — all 51 kinds, their payloads and
   aliases.
 - [WASM API](guides/wasm-api.md) — `render`, `render_diagnostic`, `chart_types`,
   `example_chart`, `map_catalog`, `map_regions`, `example_map`.

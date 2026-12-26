@@ -32,7 +32,7 @@ Same render, but always returns diagnostic JSON: `{ ok: true, output }` or
 
 ### `chart_types(): string`
 
-JSON array of `{ kind, title, description, data, basic }` for all 39 chart
+JSON array of `{ kind, title, description, data, basic }` for all 51 chart
 types. `data` is a short payload-shape hint; `basic` is true for the 36 general
 statistical kinds and false for map and assembly charts.
 

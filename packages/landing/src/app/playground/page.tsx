@@ -22,7 +22,7 @@ const SECTIONS: PlaygroundCard[] = [
     href: '/playground/charts/',
     title: 'Charts',
     description:
-      'Thirty-six statistical kinds — XY, categorical, distribution, matrix, flow and part-to-whole charts sharing one JSON model.',
+      'Forty-eight statistical kinds — XY, categorical, distribution, matrix, flow and part-to-whole charts sharing one JSON model.',
     icon: PiChartLineUp,
   },
   {

@@ -1,19 +1,21 @@
 # 02 — Features
 
-## Chart kinds (39)
+## Chart kinds (51)
 
-Thirty-six general statistical kinds:
+Forty-eight general statistical kinds:
 
-- XY: `line`, `area`, `step_line`, `scatter`, `bubble`
+- XY: `line`, `area`, `step_line`, `stem`, `scatter`, `bubble`, `hexbin`
 - Categorical: `bar`, `column`, `lollipop`, `dot_plot`, `pareto`, `pie`,
   `donut`, `polar_area`, `radial_bar`
-- Grouped/stacked categories: `grouped_column`, `stacked_column`, `grouped_bar`,
-  `stacked_bar`, `streamgraph`
+- Grouped/stacked categories: `grouped_column`, `stacked_column`,
+  `percent_column`, `grouped_bar`, `stacked_bar`, `streamgraph`, `stacked_area`,
+  `population_pyramid`, `bullet`
 - Distribution: `histogram`, `boxplot`, `violin`, `strip_plot`, `beeswarm`,
   `density`, `ridgeline`, `ecdf`
-- Multivariate/grid: `radar`, `heatmap`, `dumbbell`, `slope`,
-  `parallel_coordinates`
-- Flow/part-to-whole: `waterfall`, `funnel`, `gauge`, `treemap`
+- Multivariate/grid: `radar`, `heatmap`, `matrix_bubble`, `dumbbell`, `slope`,
+  `parallel_coordinates`, `horizon`
+- Flow/part-to-whole: `waterfall`, `funnel`, `gauge`, `treemap`, `waffle`,
+  `sunburst`, `icicle`, `marimekko`
 
 Specialized kinds:
 
@@ -25,8 +27,12 @@ Aliases accepted by `ChartKind::parse`: `horizontal_bar`, `vertical_bar`,
 `lollipop_chart`, `polar-area`, `rose`, `nightingale`, `step`, `cleveland`,
 `pareto_chart`, `radial-bar`, `jitter`, `swarm`, `kde`, `joyplot`,
 `empirical_cdf`, `dumbbell_chart`, `slopegraph`, `parallel`, `box_plot`,
-`violin_plot`, `heat_map`, `spider`, `choropleth`, `semicircle`, `westminster`
-and `opposing-benches`.
+`violin_plot`, `heat_map`, `spider`, `choropleth`, `semicircle`, `westminster`,
+`opposing-benches`, `needle`, `stem_plot`, `hex_bin`, `hexagonal_binning`,
+`stacked-area`, `waffle_chart`, `isotype`, `tornado`, `butterfly`, `pyramid`,
+`mosaic`, `mekko`, `horizon_chart`, `percent_stacked_column`,
+`normalized_column`, `bullet_chart`, `bullet_graph`, `partition`, `balloon`,
+`balloon_plot` and `bubble_matrix`.
 
 ## Spec format
 

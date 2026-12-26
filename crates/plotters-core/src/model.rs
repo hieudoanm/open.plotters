@@ -9,12 +9,15 @@ pub enum ChartKind {
     Line,
     Area,
     StepLine,
+    Stem,
     Streamgraph,
+    StackedArea,
     Bar,
     Column,
     Lollipop,
     DotPlot,
     Pareto,
+    Waffle,
     GroupedColumn,
     StackedColumn,
     GroupedBar,
@@ -24,6 +27,7 @@ pub enum ChartKind {
     PolarArea,
     RadialBar,
     Scatter,
+    Hexbin,
     Bubble,
     Histogram,
     Boxplot,
@@ -34,14 +38,22 @@ pub enum ChartKind {
     Ridgeline,
     Ecdf,
     Heatmap,
+    MatrixBubble,
     Radar,
     Dumbbell,
     Slope,
     ParallelCoordinates,
+    PopulationPyramid,
+    Marimekko,
+    Horizon,
+    PercentColumn,
+    Bullet,
     Waterfall,
     Funnel,
     Gauge,
     Treemap,
+    Sunburst,
+    Icicle,
     Map,
     Hemicycle,
     OpposingBenches,
@@ -64,12 +76,15 @@ impl ChartKind {
             Self::Line => "line",
             Self::Area => "area",
             Self::StepLine => "step_line",
+            Self::Stem => "stem",
             Self::Streamgraph => "streamgraph",
+            Self::StackedArea => "stacked_area",
             Self::Bar => "bar",
             Self::Column => "column",
             Self::Lollipop => "lollipop",
             Self::DotPlot => "dot_plot",
             Self::Pareto => "pareto",
+            Self::Waffle => "waffle",
             Self::GroupedColumn => "grouped_column",
             Self::StackedColumn => "stacked_column",
             Self::GroupedBar => "grouped_bar",
@@ -79,6 +94,7 @@ impl ChartKind {
             Self::PolarArea => "polar_area",
             Self::RadialBar => "radial_bar",
             Self::Scatter => "scatter",
+            Self::Hexbin => "hexbin",
             Self::Bubble => "bubble",
             Self::Histogram => "histogram",
             Self::Boxplot => "boxplot",
@@ -89,14 +105,22 @@ impl ChartKind {
             Self::Ridgeline => "ridgeline",
             Self::Ecdf => "ecdf",
             Self::Heatmap => "heatmap",
+            Self::MatrixBubble => "matrix_bubble",
             Self::Radar => "radar",
             Self::Dumbbell => "dumbbell",
             Self::Slope => "slope",
             Self::ParallelCoordinates => "parallel_coordinates",
+            Self::PopulationPyramid => "population_pyramid",
+            Self::Marimekko => "marimekko",
+            Self::Horizon => "horizon",
+            Self::PercentColumn => "percent_column",
+            Self::Bullet => "bullet",
             Self::Waterfall => "waterfall",
             Self::Funnel => "funnel",
             Self::Gauge => "gauge",
             Self::Treemap => "treemap",
+            Self::Sunburst => "sunburst",
+            Self::Icicle => "icicle",
             Self::Map => "map",
             Self::Hemicycle => "hemicycle",
             Self::OpposingBenches => "opposing_benches",
@@ -108,12 +132,15 @@ impl ChartKind {
             "line" => Some(Self::Line),
             "area" => Some(Self::Area),
             "step_line" | "step" | "step-line" | "stepline" => Some(Self::StepLine),
+            "stem" | "stem_plot" | "needle" => Some(Self::Stem),
             "streamgraph" | "stream_graph" | "stream" => Some(Self::Streamgraph),
+            "stacked_area" | "stacked-area" => Some(Self::StackedArea),
             "bar" | "horizontal_bar" => Some(Self::Bar),
             "column" | "vertical_bar" => Some(Self::Column),
             "lollipop" | "lollipop_chart" => Some(Self::Lollipop),
             "dot_plot" | "dotplot" | "dot-plot" | "cleveland" => Some(Self::DotPlot),
             "pareto" | "pareto_chart" => Some(Self::Pareto),
+            "waffle" | "waffle_chart" | "isotype" => Some(Self::Waffle),
             "grouped_column" | "clustered_column" => Some(Self::GroupedColumn),
             "stacked_column" => Some(Self::StackedColumn),
             "grouped_bar" | "clustered_bar" => Some(Self::GroupedBar),
@@ -123,6 +150,7 @@ impl ChartKind {
             "polar_area" | "polar-area" | "rose" | "nightingale" => Some(Self::PolarArea),
             "radial_bar" | "radial-bar" | "circular_bar" => Some(Self::RadialBar),
             "scatter" => Some(Self::Scatter),
+            "hexbin" | "hex_bin" | "hexagonal_binning" => Some(Self::Hexbin),
             "bubble" => Some(Self::Bubble),
             "histogram" => Some(Self::Histogram),
             "boxplot" | "box_plot" => Some(Self::Boxplot),
@@ -133,16 +161,30 @@ impl ChartKind {
             "ridgeline" | "ridge" | "ridge_line" | "joyplot" => Some(Self::Ridgeline),
             "ecdf" | "empirical_cdf" => Some(Self::Ecdf),
             "heatmap" | "heat_map" => Some(Self::Heatmap),
+            "matrix_bubble" | "balloon" | "balloon_plot" | "bubble_matrix" => {
+                Some(Self::MatrixBubble)
+            }
             "radar" | "spider" => Some(Self::Radar),
             "dumbbell" | "dumbbell_chart" => Some(Self::Dumbbell),
             "slope" | "slopegraph" | "slope_graph" => Some(Self::Slope),
             "parallel_coordinates" | "parallel" | "parallel_coords" => {
                 Some(Self::ParallelCoordinates)
             }
+            "population_pyramid" | "pyramid" | "tornado" | "butterfly" => {
+                Some(Self::PopulationPyramid)
+            }
+            "marimekko" | "mosaic" | "mekko" => Some(Self::Marimekko),
+            "horizon" | "horizon_chart" => Some(Self::Horizon),
+            "percent_column" | "percent_stacked_column" | "normalized_column" => {
+                Some(Self::PercentColumn)
+            }
+            "bullet" | "bullet_chart" | "bullet_graph" => Some(Self::Bullet),
             "waterfall" => Some(Self::Waterfall),
             "funnel" => Some(Self::Funnel),
             "gauge" => Some(Self::Gauge),
             "treemap" => Some(Self::Treemap),
+            "sunburst" => Some(Self::Sunburst),
+            "icicle" | "partition" => Some(Self::Icicle),
             "map" | "choropleth" => Some(Self::Map),
             "hemicycle" | "semicircle" => Some(Self::Hemicycle),
             "opposing_benches" | "opposing-benches" | "westminster" => Some(Self::OpposingBenches),
@@ -156,12 +198,15 @@ impl ChartKind {
             Self::Line
                 | Self::Area
                 | Self::StepLine
+                | Self::Stem
                 | Self::Streamgraph
+                | Self::StackedArea
                 | Self::Bar
                 | Self::Column
                 | Self::Lollipop
                 | Self::DotPlot
                 | Self::Pareto
+                | Self::Waffle
                 | Self::GroupedColumn
                 | Self::StackedColumn
                 | Self::GroupedBar
@@ -171,6 +216,7 @@ impl ChartKind {
                 | Self::PolarArea
                 | Self::RadialBar
                 | Self::Scatter
+                | Self::Hexbin
                 | Self::Bubble
                 | Self::Histogram
                 | Self::Boxplot
@@ -185,10 +231,18 @@ impl ChartKind {
                 | Self::Dumbbell
                 | Self::Slope
                 | Self::ParallelCoordinates
+                | Self::PopulationPyramid
+                | Self::Marimekko
+                | Self::Horizon
+                | Self::PercentColumn
+                | Self::Bullet
                 | Self::Waterfall
                 | Self::Funnel
                 | Self::Gauge
                 | Self::Treemap
+                | Self::Sunburst
+                | Self::Icicle
+                | Self::MatrixBubble
         )
     }
 }
@@ -388,10 +442,58 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "series[].points[{x,y}]",
         ),
         (
+            Stem,
+            "Stem",
+            "Discrete samples as vertical needles from a zero baseline.",
+            "series[].points[{x,y}]",
+        ),
+        (
+            Hexbin,
+            "Hexbin",
+            "Hexagonal density binning for dense scatter data.",
+            "series[].points[{x,y}]",
+        ),
+        (
             Streamgraph,
             "Streamgraph",
             "Stacked ordered series as a flowing, centrally balanced stream.",
             "labels + series[].values[]",
+        ),
+        (
+            StackedArea,
+            "Stacked area",
+            "Baseline-zero stacked filled areas showing composition over time.",
+            "labels + series[].values[]",
+        ),
+        (
+            PercentColumn,
+            "Percent column",
+            "100%-normalized stacked columns comparing proportional mix.",
+            "labels + series[].values[]",
+        ),
+        (
+            PopulationPyramid,
+            "Population pyramid",
+            "Back-to-back horizontal bars comparing two groups per category.",
+            "labels + exactly two series[].values[]",
+        ),
+        (
+            Marimekko,
+            "Marimekko",
+            "Variable-width stacked columns where width and height both encode value.",
+            "labels + series[].values[]",
+        ),
+        (
+            Horizon,
+            "Horizon",
+            "Layered mirror bands compressing series into dense rows.",
+            "labels + series[].values[]",
+        ),
+        (
+            Bullet,
+            "Bullet",
+            "Actual performance bar against a target marker on qualitative bands.",
+            "labels + exactly two series[].values[]",
         ),
         (
             Bar,
@@ -421,6 +523,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             Pareto,
             "Pareto",
             "Sorted columns with a cumulative percentage line.",
+            "values[{label,value}]",
+        ),
+        (
+            Waffle,
+            "Waffle",
+            "Grid of unit squares showing proportional composition.",
             "values[{label,value}]",
         ),
         (
@@ -538,6 +646,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "heatmap.columns + heatmap.rows",
         ),
         (
+            MatrixBubble,
+            "Matrix bubble",
+            "Balloon plot with circle size and color encoding matrix values.",
+            "heatmap{columns,rows[].values[]}",
+        ),
+        (
             Radar,
             "Radar",
             "Multivariate profile over shared axes.",
@@ -584,6 +698,18 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "Treemap",
             "Part-to-whole proportions as nested rectangular areas.",
             "values[{label,value}]",
+        ),
+        (
+            Sunburst,
+            "Sunburst",
+            "Hierarchical radial partition from slash-separated label paths.",
+            "values[{label:path/with/slashes,value}]",
+        ),
+        (
+            Icicle,
+            "Icicle",
+            "Hierarchical rectangular partition from slash-separated label paths.",
+            "values[{label:path/with/slashes,value}]",
         ),
         (
             Map,

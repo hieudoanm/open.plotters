@@ -46,12 +46,21 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Line => charts::xy::line(spec),
         ChartKind::Area => charts::xy::area_chart(spec),
         ChartKind::StepLine => charts::xy::step_line(spec),
+        ChartKind::Stem => charts::xy::stem(spec),
+        ChartKind::Hexbin => charts::xy::hexbin(spec),
         ChartKind::Streamgraph => charts::streamgraph::streamgraph(spec),
+        ChartKind::StackedArea => charts::matrix::stacked_area(spec),
+        ChartKind::PercentColumn => charts::matrix::percent_column(spec),
+        ChartKind::PopulationPyramid => charts::matrix::population_pyramid(spec),
+        ChartKind::Marimekko => charts::matrix::marimekko(spec),
+        ChartKind::Horizon => charts::matrix::horizon(spec),
+        ChartKind::Bullet => charts::matrix::bullet(spec),
         ChartKind::Bar => charts::categorical::bar(spec),
         ChartKind::Column => charts::categorical::column(spec),
         ChartKind::Lollipop => charts::lollipop::lollipop(spec),
         ChartKind::DotPlot => charts::categorical::dot_plot(spec),
         ChartKind::Pareto => charts::categorical::pareto(spec),
+        ChartKind::Waffle => charts::hierarchy::waffle(spec),
         ChartKind::GroupedColumn => charts::matrix::grouped_column(spec),
         ChartKind::StackedColumn => charts::matrix::stacked_column(spec),
         ChartKind::GroupedBar => charts::matrix::grouped_bar(spec),
@@ -71,6 +80,7 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Ridgeline => charts::distribution::ridgeline(spec),
         ChartKind::Ecdf => charts::distribution::ecdf(spec),
         ChartKind::Heatmap => charts::heatmap::heatmap(spec),
+        ChartKind::MatrixBubble => charts::heatmap::matrix_bubble(spec),
         ChartKind::Radar => charts::radar::radar(spec),
         ChartKind::Dumbbell => charts::matrix::dumbbell(spec),
         ChartKind::Slope => charts::matrix::slope(spec),
@@ -79,6 +89,8 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Funnel => charts::flow::funnel(spec),
         ChartKind::Gauge => charts::gauge::gauge(spec),
         ChartKind::Treemap => charts::hierarchy::treemap(spec),
+        ChartKind::Sunburst => charts::hierarchy::sunburst(spec),
+        ChartKind::Icicle => charts::hierarchy::icicle(spec),
         ChartKind::Map => maps::renderer::map(spec),
         ChartKind::Hemicycle | ChartKind::OpposingBenches => legislation::assembly(spec),
     }
@@ -169,6 +181,24 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           "series":[{"name":"Price","color":"#22d3ee","points":[{"x":1,"y":12},{"x":2,"y":12},{"x":3,"y":15},{"x":4,"y":15},{"x":5,"y":19},{"x":6,"y":19},{"x":7,"y":24}]}]
         }"##
         }
+        ChartKind::Stem => {
+            r##"{
+          "type":"stem","theme":"dark","title":"Discrete event magnitudes","x_label":"Sample","y_label":"Amplitude",
+          "series":[{"name":"Amplitude","color":"#22d3ee","points":[{"x":1,"y":4},{"x":2,"y":9},{"x":3,"y":6},{"x":4,"y":12},{"x":5,"y":7},{"x":6,"y":14},{"x":7,"y":10},{"x":8,"y":16}]}]
+        }"##
+        }
+        ChartKind::Hexbin => {
+            r##"{
+          "type":"hexbin","theme":"dark","title":"Measurement density","x_label":"Width","y_label":"Height",
+          "series":[{"name":"Samples","points":[
+            {"x":2.1,"y":3.2},{"x":2.4,"y":3.6},{"x":2.8,"y":3.1},{"x":3.1,"y":4.2},{"x":3.4,"y":3.8},{"x":2.6,"y":4.0},
+            {"x":3.8,"y":4.6},{"x":4.2,"y":4.1},{"x":4.6,"y":5.0},{"x":5.0,"y":4.5},{"x":5.4,"y":5.4},{"x":4.4,"y":4.8},
+            {"x":5.8,"y":5.8},{"x":6.2,"y":5.5},{"x":6.6,"y":6.2},{"x":7.0,"y":5.9},{"x":7.4,"y":6.6},{"x":6.8,"y":6.0},
+            {"x":3.0,"y":3.5},{"x":4.8,"y":4.9},{"x":5.6,"y":5.2},{"x":6.4,"y":6.4},{"x":4.0,"y":4.4},{"x":5.2,"y":5.0},
+            {"x":2.2,"y":3.4},{"x":6.0,"y":5.6},{"x":7.2,"y":6.3},{"x":3.6,"y":4.3},{"x":4.6,"y":4.6},{"x":5.8,"y":6.0}
+          ]}]
+        }"##
+        }
         ChartKind::Area => {
             r##"{
           "type":"area","theme":"dark","title":"Revenue over time","x_label":"Month","y_label":"Revenue",
@@ -184,6 +214,18 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
             {"name":"Audio","color":"#a78bfa","values":[16,19,25,29,34,39]},
             {"name":"Articles","color":"#f472b6","values":[28,25,23,20,18,16]},
             {"name":"Live","color":"#fbbf24","values":[4,7,11,15,20,26]}
+          ]
+        }"##
+        }
+        ChartKind::StackedArea => {
+            r##"{
+          "type":"stacked_area","theme":"dark","title":"Energy generation by source","x_label":"Year","y_label":"TWh",
+          "labels":["2019","2020","2021","2022","2023","2024"],
+          "series":[
+            {"name":"Solar","color":"#fbbf24","values":[12,18,26,38,52,68]},
+            {"name":"Wind","color":"#22d3ee","values":[28,34,41,49,56,64]},
+            {"name":"Hydro","color":"#a78bfa","values":[44,45,43,46,47,48]},
+            {"name":"Gas","color":"#f472b6","values":[58,52,47,42,38,34]}
           ]
         }"##
         }
@@ -233,6 +275,15 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           ]
         }"##
         }
+        ChartKind::Waffle => {
+            r##"{
+          "type":"waffle","theme":"dark","title":"Survey responses",
+          "values":[
+            {"label":"Promoters","value":46,"color":"#22d3ee"},{"label":"Passives","value":32,"color":"#a78bfa"},
+            {"label":"Detractors","value":22,"color":"#f472b6"}
+          ]
+        }"##
+        }
         ChartKind::GroupedColumn => {
             r##"{
           "type":"grouped_column","theme":"dark","title":"Revenue by segment","y_label":"Revenue ($k)",
@@ -255,6 +306,17 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           ]
         }"##
         }
+        ChartKind::PercentColumn => {
+            r##"{
+          "type":"percent_column","theme":"dark","title":"Revenue mix by year","y_label":"Share",
+          "labels":["2021","2022","2023","2024"],
+          "series":[
+            {"name":"Product","color":"#22d3ee","values":[58,54,49,44]},
+            {"name":"Services","color":"#a78bfa","values":[30,34,38,42]},
+            {"name":"Licensing","color":"#f472b6","values":[12,12,13,14]}
+          ]
+        }"##
+        }
         ChartKind::GroupedBar => {
             r##"{
           "type":"grouped_bar","theme":"dark","title":"Hiring pipeline by stage","x_label":"Candidates",
@@ -274,6 +336,48 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
             {"name":"Referral","color":"#a78bfa","values":[920,1040,130]},
             {"name":"Social","color":"#f472b6","values":[1180,620,210]},
             {"name":"Email","color":"#fbbf24","values":[420,510,70]}
+          ]
+        }"##
+        }
+        ChartKind::PopulationPyramid => {
+            r##"{
+          "type":"population_pyramid","theme":"dark","title":"Population by age group",
+          "labels":["0-14","15-29","30-44","45-59","60-74","75+"],
+          "series":[
+            {"name":"Male","color":"#22d3ee","values":[46,52,58,49,38,21]},
+            {"name":"Female","color":"#f472b6","values":[44,50,57,51,43,29]}
+          ]
+        }"##
+        }
+        ChartKind::Marimekko => {
+            r##"{
+          "type":"marimekko","theme":"dark","title":"Market segments by region",
+          "labels":["Americas","Europe","Asia"],
+          "series":[
+            {"name":"Enterprise","color":"#22d3ee","values":[42,36,28]},
+            {"name":"SMB","color":"#a78bfa","values":[28,30,34]},
+            {"name":"Consumer","color":"#f472b6","values":[18,16,42]}
+          ]
+        }"##
+        }
+        ChartKind::Horizon => {
+            r##"{
+          "type":"horizon","theme":"dark","title":"Server load bands",
+          "labels":["00:00","04:00","08:00","12:00","16:00","20:00","24:00"],
+          "series":[
+            {"name":"API","color":"#22d3ee","values":[2,1,4,7,5,3,2]},
+            {"name":"Worker","color":"#a78bfa","values":[3,2,3,5,8,6,4]},
+            {"name":"Cache","color":"#f472b6","values":[1,1,2,4,4,3,2]}
+          ]
+        }"##
+        }
+        ChartKind::Bullet => {
+            r##"{
+          "type":"bullet","theme":"dark","title":"KPI attainment","x_label":"Value",
+          "labels":["Revenue","Retention","NPS","Uptime"],
+          "series":[
+            {"name":"Actual","color":"#22d3ee","values":[72,58,64,91]},
+            {"name":"Target","color":"#f472b6","values":[80,65,60,95]}
           ]
         }"##
         }
@@ -423,6 +527,20 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           }
         }"##
         }
+        ChartKind::MatrixBubble => {
+            r##"{
+          "type":"matrix_bubble","theme":"dark","title":"Incident volume by service and weekday",
+          "heatmap":{
+            "columns":["Mon","Tue","Wed","Thu","Fri"],
+            "rows":[
+              {"label":"API","values":[12,18,26,22,15]},
+              {"label":"Worker","values":[8,14,19,31,24]},
+              {"label":"Cache","values":[5,9,12,16,28]},
+              {"label":"Database","values":[14,11,17,13,20]}
+            ]
+          }
+        }"##
+        }
         ChartKind::Radar => {
             r##"{
           "type":"radar","theme":"dark","title":"Team capability profile",
@@ -501,6 +619,28 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           ]
         }"##
         }
+        ChartKind::Sunburst => {
+            r##"{
+          "type":"sunburst","theme":"dark","title":"Storage by category",
+          "values":[
+            {"label":"Media/Photos","value":140},{"label":"Media/Videos","value":210},
+            {"label":"Media/Music","value":90},{"label":"Documents/Work","value":120},
+            {"label":"Documents/Personal","value":64},{"label":"Applications/Desktop","value":180},
+            {"label":"Applications/Mobile","value":96},{"label":"System","value":70}
+          ]
+        }"##
+        }
+        ChartKind::Icicle => {
+            r##"{
+          "type":"icicle","theme":"dark","title":"Org headcount breakdown",
+          "values":[
+            {"label":"Engineering/Platform","value":34},{"label":"Engineering/Product","value":52},
+            {"label":"Engineering/Infrastructure","value":26},{"label":"Sales/Domestic","value":28},
+            {"label":"Sales/International","value":19},{"label":"Operations/Support","value":22},
+            {"label":"Operations/Logistics","value":14}
+          ]
+        }"##
+        }
         ChartKind::Map => {
             r##"{
           "type":"map","theme":"dark","title":"Population by country (millions)",
@@ -545,9 +685,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn thirty_six_general_chart_types_are_registered() {
+    fn forty_eight_general_chart_types_are_registered() {
         let basic = chart_types().into_iter().filter(|item| item.basic).count();
-        assert_eq!(basic, 36);
+        assert_eq!(basic, 48);
     }
 
     #[test]

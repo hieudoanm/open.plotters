@@ -3,7 +3,7 @@ use crate::render::{
     cartesian_area, draw_legend, draw_numeric_axes, extent, finish, finite_points, include_zero,
     pad_range, polyline_path, require_series, scale, series_color, validate_size,
 };
-use crate::svg::coord;
+use crate::svg::{coord, fmt_num};
 
 fn xy_ranges(spec: &ChartSpec) -> Result<(f64, f64, f64, f64), String> {
     let x_extent = extent(
@@ -322,5 +322,146 @@ pub fn step_line(spec: &ChartSpec) -> Result<String, String> {
             &legend_entries(spec)?,
         );
     }
+    Ok(finish(spec, svg))
+}
+
+pub fn stem(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    require_series(spec, "stem")?;
+    validate_xy_points(spec, false)?;
+    if spec
+        .series
+        .iter()
+        .any(|series| finite_points(series).is_empty())
+    {
+        return Err("stem charts require at least one point per series".into());
+    }
+    let (x_min, x_max, mut y_min, mut y_max) = xy_ranges(spec)?;
+    (y_min, y_max) = include_zero(y_min, y_max);
+    let (mut svg, theme) = crate::render::begin(spec);
+    let legend = spec.show_legend && spec.series.len() > 1;
+    let area = cartesian_area(spec, legend);
+    draw_numeric_axes(&mut svg, &theme, area, x_min, x_max, y_min, y_max, spec);
+    let zero_y = scale(
+        0.0_f64.clamp(y_min, y_max),
+        y_min,
+        y_max,
+        area.bottom(),
+        area.y,
+    );
+    for (index, series) in spec.series.iter().enumerate() {
+        let color = series_color(series, index, &spec.palette)?;
+        for point in finite_points(series) {
+            let x = scale(point.x, x_min, x_max, area.x, area.right());
+            let y = scale(point.y, y_min, y_max, area.bottom(), area.y);
+            svg.line(x, zero_y, x, y, &color, 1.6);
+            svg.circle(x, y, 3.2, &color);
+        }
+    }
+    if legend {
+        draw_legend(
+            &mut svg,
+            &theme,
+            spec.width,
+            spec.height,
+            &legend_entries(spec)?,
+        );
+    }
+    Ok(finish(spec, svg))
+}
+
+pub fn hexbin(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    require_series(spec, "hexbin")?;
+    validate_xy_points(spec, false)?;
+    if spec
+        .series
+        .iter()
+        .all(|series| finite_points(series).is_empty())
+    {
+        return Err("hexbin charts require at least one point".into());
+    }
+    let (x_min, x_max, y_min, y_max) = xy_ranges(spec)?;
+    let points: Vec<(f64, f64)> = spec
+        .series
+        .iter()
+        .flat_map(|series| finite_points(series).into_iter())
+        .map(|point| {
+            (
+                scale(point.x, x_min, x_max, 0.0, 1.0),
+                scale(point.y, y_min, y_max, 0.0, 1.0),
+            )
+        })
+        .collect();
+    const COLS: usize = 18;
+    let hex_w = 1.0 / COLS as f64;
+    let hex_h = hex_w * 1.1;
+    let mut bins: std::collections::BTreeMap<(i64, i64), usize> = std::collections::BTreeMap::new();
+    for (nx, ny) in &points {
+        let row = (ny / hex_h).floor() as i64;
+        let offset = if row % 2 == 0 { 0.0 } else { hex_w / 2.0 };
+        let column = ((nx - offset) / hex_w).floor() as i64;
+        *bins.entry((column, row)).or_insert(0) += 1;
+    }
+    let max_count = *bins.values().max().unwrap_or(&1) as f64;
+    let (mut svg, theme) = crate::render::begin(spec);
+    let area = cartesian_area(spec, false);
+    draw_numeric_axes(&mut svg, &theme, area, x_min, x_max, y_min, y_max, spec);
+    let accent = crate::svg::palette_color(&spec.palette, 0)
+        .unwrap_or_else(|_| crate::svg::color_at(0).to_string());
+    let low = crate::svg::mix_color(&theme.background, &accent, 0.18);
+    let plot_w = area.right() - area.x;
+    let plot_h = area.bottom() - area.y;
+    let radius = plot_w / COLS as f64 * 0.55;
+    for ((column, row), count) in &bins {
+        let offset = if row % 2 == 0 { 0.0 } else { hex_w / 2.0 };
+        let cx = area.x + (*column as f64 * hex_w + offset + hex_w / 2.0) * plot_w;
+        let cy = area.bottom() - (*row as f64 * hex_h + hex_h / 2.0) * plot_h;
+        if cx < area.x - radius
+            || cx > area.right() + radius
+            || cy < area.y - radius
+            || cy > area.bottom() + radius
+        {
+            continue;
+        }
+        let fill = crate::svg::mix_color(&low, &accent, (*count as f64 / max_count).powf(0.65));
+        let mut vertices = Vec::with_capacity(6);
+        for corner in 0..6 {
+            let angle = (60.0 * corner as f64 + 30.0).to_radians();
+            vertices.push((cx + radius * angle.cos(), cy + radius * angle.sin()));
+        }
+        let mut d = polyline_path(&vertices);
+        d.push_str(" Z");
+        svg.path(&d, &fill, None);
+    }
+    let gradient_y = spec.height as f64 - 12.0;
+    let gradient_x = spec.width as f64 - 140.0;
+    for step in 0..16 {
+        let color = crate::svg::mix_color(&low, &accent, (step as f64 / 15.0).powf(0.65));
+        svg.rect(
+            gradient_x + step as f64 * 6.0,
+            gradient_y - 7.0,
+            6.5,
+            7.0,
+            &color,
+            0.0,
+        );
+    }
+    svg.text(
+        gradient_x,
+        gradient_y - 11.0,
+        "1",
+        9.5,
+        &theme.muted,
+        "start",
+    );
+    svg.text(
+        gradient_x + 96.0,
+        gradient_y - 11.0,
+        &fmt_num(max_count),
+        9.5,
+        &theme.muted,
+        "end",
+    );
     Ok(finish(spec, svg))
 }

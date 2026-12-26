@@ -5,8 +5,8 @@ use plot::{
 
 #[test]
 fn examples_validate_against_declared_kind() {
-    assert_eq!(chart_types().len(), 39);
-    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 36);
+    assert_eq!(chart_types().len(), 51);
+    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 48);
     for item in chart_types() {
         let example = example_chart(&item.kind).unwrap();
         assert_eq!(example["type"].as_str().unwrap(), item.kind);
@@ -799,5 +799,192 @@ fn beeswarm_and_strip_plot_are_deterministic() {
         let first = render_json(&example).unwrap().svg;
         let second = render_json(&example).unwrap().svg;
         assert_eq!(first, second, "{kind} must be deterministic");
+    }
+}
+
+#[test]
+fn round_two_chart_kind_aliases_are_accepted() {
+    let cases = [
+        (
+            r#"{"type":"needle","series":[{"name":"s","points":[{"x":1,"y":1},{"x":2,"y":2}]}]}"#,
+            "stem",
+        ),
+        (
+            r#"{"type":"hexagonal_binning","series":[{"name":"s","points":[{"x":1,"y":1},{"x":2,"y":2}]}]}"#,
+            "hexbin",
+        ),
+        (
+            r#"{"type":"stacked-area","labels":["a","b"],"series":[{"name":"x","values":[1,2]}]}"#,
+            "stacked_area",
+        ),
+        (
+            r#"{"type":"waffle_chart","values":[{"label":"a","value":1}]}"#,
+            "waffle",
+        ),
+        (
+            r#"{"type":"tornado","labels":["a"],"series":[{"name":"x","values":[1]},{"name":"y","values":[2]}]}"#,
+            "population_pyramid",
+        ),
+        (
+            r#"{"type":"mosaic","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "marimekko",
+        ),
+        (
+            r#"{"type":"horizon_chart","labels":["a","b"],"series":[{"name":"x","values":[1,2]}]}"#,
+            "horizon",
+        ),
+        (
+            r#"{"type":"percent_stacked_column","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "percent_column",
+        ),
+        (
+            r#"{"type":"bullet_graph","labels":["a"],"series":[{"name":"x","values":[1]},{"name":"y","values":[2]}]}"#,
+            "bullet",
+        ),
+        (
+            r#"{"type":"sunburst","values":[{"label":"a/b","value":1}]}"#,
+            "sunburst",
+        ),
+        (
+            r#"{"type":"partition","values":[{"label":"a/b","value":1}]}"#,
+            "icicle",
+        ),
+        (
+            r#"{"type":"balloon","heatmap":{"columns":["a"],"rows":[{"label":"r","values":[1]}]}}"#,
+            "matrix_bubble",
+        ),
+    ];
+    for (spec, kind) in cases {
+        let output = render_json(spec).unwrap_or_else(|error| panic!("{kind}: {error}"));
+        assert_eq!(output.kind, kind);
+    }
+}
+
+#[test]
+fn round_two_chart_types_validate_their_payloads() {
+    let cases = [
+        (
+            r#"{"type":"stacked_area","labels":["a"],"series":[{"name":"x","values":[-1]}]}"#,
+            "negative",
+        ),
+        (
+            r#"{"type":"percent_column","labels":["a"],"series":[{"name":"x","values":[0]}]}"#,
+            "positive total",
+        ),
+        (
+            r#"{"type":"population_pyramid","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "exactly two series",
+        ),
+        (
+            r#"{"type":"marimekko","labels":["a"],"series":[{"name":"x","values":[0]}]}"#,
+            "positive total",
+        ),
+        (
+            r#"{"type":"horizon","labels":["a"],"series":[{"name":"x","values":[-1]}]}"#,
+            "negative",
+        ),
+        (
+            r#"{"type":"bullet","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "exactly two series",
+        ),
+        (
+            r#"{"type":"waffle","values":[{"label":"a","value":0}]}"#,
+            "positive total",
+        ),
+        (
+            r#"{"type":"sunburst","values":[{"label":"/","value":1}]}"#,
+            "must not be empty",
+        ),
+        (
+            r#"{"type":"icicle","values":[{"label":"a","value":-1}]}"#,
+            "negative",
+        ),
+        (r#"{"type":"matrix_bubble"}"#, "heatmap object"),
+        (
+            r#"{"type":"hexbin","series":[{"name":"s","points":[]}]}"#,
+            "at least one point",
+        ),
+    ];
+    for (spec, expected) in cases {
+        let error = render_json(spec).unwrap_err();
+        assert!(
+            error.contains(expected),
+            "{error} should contain {expected}"
+        );
+    }
+}
+
+#[test]
+fn round_two_chart_types_render_distinct_marks() {
+    let stem = render_json(&example_chart("stem").unwrap().to_string()).unwrap();
+    assert!(stem.svg.matches("<line").count() >= 8, "{}", stem.svg);
+    assert!(stem.svg.matches("<circle").count() >= 8, "{}", stem.svg);
+
+    let hexbin = render_json(&example_chart("hexbin").unwrap().to_string()).unwrap();
+    assert!(hexbin.svg.matches("<path").count() >= 10, "{}", hexbin.svg);
+
+    let stacked_area = render_json(&example_chart("stacked_area").unwrap().to_string()).unwrap();
+    assert!(
+        stacked_area.svg.matches(" Z").count() >= 4,
+        "{}",
+        stacked_area.svg
+    );
+
+    let percent_column =
+        render_json(&example_chart("percent_column").unwrap().to_string()).unwrap();
+    assert!(
+        percent_column.svg.contains("100%"),
+        "{}",
+        percent_column.svg
+    );
+
+    let pyramid = render_json(&example_chart("population_pyramid").unwrap().to_string()).unwrap();
+    assert!(pyramid.svg.contains("Male"), "{}", pyramid.svg);
+    assert!(
+        pyramid.svg.matches("<rect").count() >= 12,
+        "{}",
+        pyramid.svg
+    );
+
+    let marimekko = render_json(&example_chart("marimekko").unwrap().to_string()).unwrap();
+    assert!(marimekko.svg.contains("Americas"), "{}", marimekko.svg);
+
+    let horizon = render_json(&example_chart("horizon").unwrap().to_string()).unwrap();
+    assert!(horizon.svg.contains("API"), "{}", horizon.svg);
+    assert!(horizon.svg.matches("<path").count() >= 6, "{}", horizon.svg);
+
+    let bullet = render_json(&example_chart("bullet").unwrap().to_string()).unwrap();
+    assert!(bullet.svg.contains("Revenue"), "{}", bullet.svg);
+
+    let waffle = render_json(&example_chart("waffle").unwrap().to_string()).unwrap();
+    assert!(waffle.svg.matches("<rect").count() >= 100, "{}", waffle.svg);
+
+    for kind in ["sunburst", "icicle"] {
+        let output = render_json(&example_chart(kind).unwrap().to_string())
+            .unwrap_or_else(|error| panic!("{kind}: {error}"));
+        assert!(
+            output.svg.contains("Platform") || output.svg.contains("Media"),
+            "{kind}: {}",
+            output.svg
+        );
+    }
+
+    let matrix_bubble = render_json(&example_chart("matrix_bubble").unwrap().to_string()).unwrap();
+    assert!(
+        matrix_bubble.svg.matches("<circle").count() >= 15,
+        "{}",
+        matrix_bubble.svg
+    );
+}
+
+#[test]
+fn round_two_charts_are_deterministic() {
+    for kind in ["hexbin", "waffle", "horizon", "sunburst", "icicle"] {
+        let example = example_chart(kind).unwrap().to_string();
+        let first = render_json(&example).unwrap().svg;
+        let second = render_json(&example).unwrap().svg;
+        assert_eq!(first, second, "{kind} must be deterministic");
+        assert!(!first.contains("NaN"), "{kind} emitted NaN");
+        assert!(!first.contains("Infinity"), "{kind} emitted Infinity");
     }
 }
