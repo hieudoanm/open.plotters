@@ -36,6 +36,11 @@ JSON array of `{ kind, title, description, data, basic }` for all 78 chart
 types. `data` is a short payload-shape hint; `basic` is true for the 36 general
 statistical kinds and false for map and assembly charts.
 
+### `themes(): string`
+
+JSON array of the twelve built-in themes — `name`, `dark`, chrome `colors` and
+data `palette` — for building theme pickers.
+
 ### `example_chart(kind: string): string | null`
 
 JSON spec for a kind's built-in example, or `null` for unknown kinds. Feed it

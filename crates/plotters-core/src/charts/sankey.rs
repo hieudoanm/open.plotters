@@ -1,6 +1,6 @@
 use crate::model::ChartSpec;
 use crate::render::{begin, finish, validate_size};
-use crate::svg::{alpha_color, color_at, coord, palette_color};
+use crate::svg::{alpha_color, coord, palette_color};
 
 struct Node {
     name: String,
@@ -144,11 +144,7 @@ pub fn sankey(spec: &ChartSpec) -> Result<String, String> {
         let y2 = node_y[*target] + in_offset[*target] + thickness / 2.0;
         out_offset[*source] += thickness;
         in_offset[*target] += thickness;
-        let color = if spec.palette.is_empty() {
-            color_at(*source).to_string()
-        } else {
-            palette_color(&spec.palette, *source)?
-        };
+        let color = palette_color(&spec.palette, *source)?;
         let mid = (x1 + x2) / 2.0;
         svg.path(
             &format!(
@@ -168,11 +164,7 @@ pub fn sankey(spec: &ChartSpec) -> Result<String, String> {
     }
     for (index, node) in nodes.iter().enumerate() {
         let x = x_at(node.depth);
-        let color = if spec.palette.is_empty() {
-            color_at(index).to_string()
-        } else {
-            palette_color(&spec.palette, index)?
-        };
+        let color = palette_color(&spec.palette, index)?;
         svg.rect(x, node_y[index], node_width, node_h[index], &color, 2.0);
         let (label_x, anchor) = if node.depth == columns - 1 && columns > 1 {
             (x - 6.0, "end")

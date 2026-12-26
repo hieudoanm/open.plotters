@@ -368,6 +368,59 @@ pub enum ThemeName {
     #[default]
     Light,
     Dark,
+    Solarized,
+    Ggplot,
+    Tableau,
+    Seaborn,
+    Vivid,
+    Pastel,
+    Noir,
+    Corporate,
+    Retro,
+    Neon,
+}
+
+impl ThemeName {
+    pub const ALL: [ThemeName; 12] = [
+        ThemeName::Light,
+        ThemeName::Dark,
+        ThemeName::Solarized,
+        ThemeName::Ggplot,
+        ThemeName::Tableau,
+        ThemeName::Seaborn,
+        ThemeName::Vivid,
+        ThemeName::Pastel,
+        ThemeName::Noir,
+        ThemeName::Corporate,
+        ThemeName::Retro,
+        ThemeName::Neon,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ThemeName::Light => "light",
+            ThemeName::Dark => "dark",
+            ThemeName::Solarized => "solarized",
+            ThemeName::Ggplot => "ggplot",
+            ThemeName::Tableau => "tableau",
+            ThemeName::Seaborn => "seaborn",
+            ThemeName::Vivid => "vivid",
+            ThemeName::Pastel => "pastel",
+            ThemeName::Noir => "noir",
+            ThemeName::Corporate => "corporate",
+            ThemeName::Retro => "retro",
+            ThemeName::Neon => "neon",
+        }
+    }
+
+    /// Whether the theme paints a dark canvas — renderers use this to flip
+    /// contrast-sensitive details (overlaid text, blending, alpha overlays).
+    pub fn is_dark(self) -> bool {
+        matches!(
+            self,
+            ThemeName::Dark | ThemeName::Solarized | ThemeName::Neon
+        )
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -428,6 +481,11 @@ pub struct ChartSpec {
     pub links: Vec<Link>,
     #[serde(default)]
     pub animation: Option<AnimationSpec>,
+    /// Internal: set by `render` when the palette was auto-filled from the
+    /// theme. Never serialized — renderers use it to preserve custom fallback
+    /// colors (e.g. candlestick green/red) for palette-less specs.
+    #[serde(skip)]
+    pub palette_from_theme: bool,
 }
 
 fn default_width() -> u32 {

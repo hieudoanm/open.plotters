@@ -173,12 +173,13 @@ pub fn candlestick(spec: &ChartSpec) -> Result<String, String> {
     let span = (max - min).max(f64::EPSILON);
     let min = min - span * 0.05;
     let max = max + span * 0.05;
-    let up_color = if spec.palette.is_empty() {
-        "#34d399".to_string()
-    } else {
+    let user_palette = !spec.palette.is_empty() && !spec.palette_from_theme;
+    let up_color = if user_palette {
         palette_color(&spec.palette, 0)?
+    } else {
+        "#34d399".to_string()
     };
-    let down_color = if spec.palette.len() > 1 {
+    let down_color = if user_palette && spec.palette.len() > 1 {
         palette_color(&spec.palette, 1)?
     } else {
         "#fb7185".to_string()

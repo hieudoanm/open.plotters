@@ -1,5 +1,5 @@
 use crate::maps::{self, MapAssetKind};
-use crate::model::{ChartSpec, ThemeName};
+use crate::model::ChartSpec;
 use crate::render::{begin, draw_legend, extent, finish, scale, validate_size};
 use crate::svg::{coord, css_color, fmt_num, hex_color, mix_color};
 
@@ -172,7 +172,7 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
         .map(hex_color)
         .transpose()?
         .unwrap_or_else(|| {
-            if spec.theme == ThemeName::Dark {
+            if spec.theme.is_dark() {
                 "#1d2939".to_string()
             } else {
                 "#dbeafe".to_string()

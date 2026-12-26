@@ -14,6 +14,7 @@ import json
 
 from plotters._core import (
     chart_types as _chart_types,
+    themes as _themes,
     example_chart as _example_chart,
     example_map as _example_map,
     map_catalog as _map_catalog,
@@ -88,3 +89,9 @@ def example_map(code: str, variant: str | None = None) -> dict | None:
     """Deterministic region-level example spec for a map, or ``None``."""
     out = _example_map(code, variant or "")
     return _loads(out) if out is not None else None
+
+
+def themes() -> list[dict]:
+    """The twelve built-in themes: ``name``, ``dark``, chrome ``colors`` and
+    data ``palette`` — everything needed to render a theme picker."""
+    return _loads(_themes())

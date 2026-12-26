@@ -10,6 +10,7 @@ pub mod maps;
 pub mod model;
 pub mod render;
 pub mod svg;
+pub mod themes;
 
 pub use maps::{
     MapCatalogEntry, MapRegionInfo, MapVariant, catalog as map_catalog, regions as map_regions,
@@ -43,6 +44,22 @@ fn validate_style(spec: &ChartSpec) -> Result<(), String> {
 
 pub fn render(spec: &ChartSpec) -> Result<String, String> {
     validate_style(spec)?;
+    // Resolve the effective palette once: an empty spec palette inherits the
+    // theme's data colors, so all renderers read `spec.palette` unchanged.
+    let resolved;
+    let spec = if spec.palette.is_empty() {
+        let mut cloned = spec.clone();
+        cloned.palette = crate::themes::theme_definition(spec.theme)
+            .palette
+            .iter()
+            .map(|color| color.to_string())
+            .collect();
+        cloned.palette_from_theme = true;
+        resolved = cloned;
+        &resolved
+    } else {
+        spec
+    };
     match spec.kind {
         ChartKind::Line => charts::xy::line(spec),
         ChartKind::Area => charts::xy::area_chart(spec),
@@ -188,6 +205,32 @@ pub fn example_map(code: &str, variant: Option<&str>) -> Result<serde_json::Valu
         "title": subject,
         "map": map
     }))
+}
+
+/// The twelve built-in themes: name, dark flag, chrome colors and data
+/// palette — everything a consumer needs to render a theme picker.
+pub fn themes() -> serde_json::Value {
+    serde_json::Value::Array(
+        ThemeName::ALL
+            .iter()
+            .map(|name| {
+                let definition = crate::themes::theme_definition(*name);
+                serde_json::json!({
+                    "name": name.as_str(),
+                    "dark": name.is_dark(),
+                    "colors": {
+                        "background": definition.chrome.background,
+                        "foreground": definition.chrome.foreground,
+                        "muted": definition.chrome.muted,
+                        "grid": definition.chrome.grid,
+                        "axis": definition.chrome.axis,
+                        "panel": definition.chrome.panel,
+                    },
+                    "palette": definition.palette,
+                })
+            })
+            .collect(),
+    )
 }
 
 pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {

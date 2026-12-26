@@ -1,11 +1,8 @@
-use crate::model::{ChartSpec, ThemeName};
+use crate::model::ChartSpec;
 use crate::svg::{PlotArea, Svg, Theme, coord, fmt_num};
 
 pub fn theme_for(spec: &ChartSpec) -> Theme {
-    let mut theme = match spec.theme {
-        ThemeName::Light => Theme::light(),
-        ThemeName::Dark => Theme::dark(),
-    };
+    let mut theme = crate::themes::theme_definition(spec.theme).chrome;
     if let Some(colors) = &spec.colors {
         apply_color(colors.background.as_deref(), &mut theme.background);
         apply_color(colors.foreground.as_deref(), &mut theme.foreground);

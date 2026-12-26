@@ -38,6 +38,7 @@ plotters.render(plotters.example_chart("line"))
 
 ```bash
 uv run python render-figures.py   # regenerate every SVG under figures/svg/
+uv run python render-themes.py    # regenerate the twelve theme showcase figures
 ./svg-to-png.sh                   # convert figures/svg/** to figures/png/** (needs rsvg-convert)
 ```
 

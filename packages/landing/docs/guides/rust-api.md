@@ -14,6 +14,10 @@ Validates an already-parsed spec and returns the SVG document.
 Parses JSON and renders in one call — the shortest path for CLI tools and tests.
 `RenderOutput` is `{ kind, width, height, svg }`.
 
+### `themes() -> serde_json::Value`
+
+The twelve built-in themes — name, dark flag, chrome colors and data palette.
+
 ### `chart_types() -> Vec<ChartTypeInfo>` / `example_chart(kind)`
 
 Enumerate all 78 kinds and fetch built-in example specs. UIs (like the landing

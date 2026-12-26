@@ -104,3 +104,31 @@ def test_cli_render_map(tmp_path):
     out_file = tmp_path / "canada.svg"
     assert main(["render-map", "can", "-o", str(out_file)]) == 0
     assert out_file.read_text().startswith("<svg")
+
+
+def test_themes_export():
+    import plotters
+
+    themes = plotters.themes()
+    assert len(themes) == 12
+    names = {t["name"] for t in themes}
+    assert names == {
+        "light", "dark", "solarized", "ggplot", "tableau", "seaborn",
+        "vivid", "pastel", "noir", "corporate", "retro", "neon",
+    }
+    for theme in themes:
+        assert len(theme["palette"]) >= 6
+        for key in ("background", "foreground", "muted", "grid", "axis", "panel"):
+            assert theme["colors"][key].startswith("#")
+
+
+def test_every_theme_renders():
+    import plotters
+
+    for theme in plotters.themes():
+        out = plotters.render({
+            "type": "column",
+            "theme": theme["name"],
+            "values": [{"label": "A", "value": 1}, {"label": "B", "value": 2}],
+        })
+        assert out["svg"].startswith("<svg"), theme["name"]

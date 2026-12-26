@@ -8,7 +8,7 @@ specs stay forward-compatible as the engine grows.
 | Field       | Type   | Description                                     |
 | ----------- | ------ | ----------------------------------------------- |
 | `type`      | string | Chart kind — required (see chart types).        |
-| `theme`     | string | `"light"` (default) or `"dark"`.                |
+| `theme`     | string | One of twelve built-in themes — see below.      |
 | `palette`   | array  | Data colors cycled when items have none.        |
 | `colors`    | object | Theme color overrides (see below).              |
 | `title`     | string | Chart title rendered above the plot.            |
@@ -45,6 +45,37 @@ backslashes, entity references or `url()` are rejected so user-controlled specs
 cannot break out of SVG attributes or embedded styles. Heatmap and choropleth
 interpolation endpoints (`min_color`/`max_color`) must be hexadecimal `#rgb` or
 `#rrggbb` colors.
+
+### `theme` — twelve built-in looks
+
+`theme` restyles both the chart chrome (canvas, text, gridlines, axes) and the
+data palette in one step:
+
+| Theme       | Look                                                          |
+| ----------- | ------------------------------------------------------------- |
+| `light`     | The default — white canvas, neutral chrome (default palette). |
+| `dark`      | Deep navy canvas for dark surfaces (default palette).         |
+| `solarized` | Solarized dark — teal canvas, Ethan Schoonover's accents.     |
+| `ggplot`    | The R look — grey panel canvas, white gridlines, hue palette. |
+| `tableau`   | Tableau 10 categorical palette on white.                      |
+| `seaborn`   | seaborn's darkgrid style — blue-grey canvas, deep palette.    |
+| `vivid`     | High-saturation palette on white.                             |
+| `pastel`    | Soft pastel palette, warm neutral chrome.                     |
+| `noir`      | Grayscale monochrome ink on white.                            |
+| `corporate` | Business navy/steel palette on a cool canvas.                 |
+| `retro`     | Vintage palette on warm paper.                                |
+| `neon`      | Fluorescent palette on near-black.                            |
+
+```json
+{ "type": "line", "theme": "retro", "series": [] }
+```
+
+Renderers flip contrast-sensitive details on the dark themes (`dark`,
+`solarized`, `neon`). A spec's own `palette` and `colors` always override the
+theme, and candlesticks keep their semantic green/red unless a palette is
+explicitly provided. The engine exposes the full theme metadata — names, dark
+flags, chrome colors and palettes — through `themes()` in Rust, WASM and Python
+for building theme pickers.
 
 ### `palette` — data colors
 

@@ -1563,3 +1563,132 @@ fn animation_background_rect_stays_static() {
         "the canvas background must not animate: {first_rect}"
     );
 }
+
+// ---- themes ----
+
+#[test]
+fn twelve_themes_are_registered() {
+    let themes = plot::themes();
+    let list = themes.as_array().expect("array");
+    assert_eq!(list.len(), 12);
+    for entry in list {
+        assert!(entry["name"].is_string());
+        assert!(entry["dark"].is_boolean());
+        assert!(entry["palette"].as_array().expect("palette").len() >= 6);
+        for key in ["background", "foreground", "muted", "grid", "axis", "panel"] {
+            assert!(entry["colors"][key].is_string(), "missing chrome {key}");
+        }
+    }
+}
+
+#[test]
+fn every_theme_renders_every_family() {
+    for theme in plot::model::ThemeName::ALL {
+        for kind in [
+            "line",
+            "column",
+            "pie",
+            "heatmap",
+            "sankey",
+            "candlestick",
+            "map",
+        ] {
+            let mut example = plot::example_chart(kind).expect("example");
+            example["theme"] = serde_json::json!(theme.as_str());
+            let svg = plot::render_json(&example.to_string())
+                .unwrap_or_else(|error| panic!("{kind} in {}: {error}", theme.as_str()))
+                .svg;
+            assert!(svg.starts_with("<svg"), "{} in {}", kind, theme.as_str());
+        }
+    }
+}
+
+#[test]
+fn theme_palette_replaces_default_data_colors() {
+    let spec = |theme: &str| {
+        format!(r#"{{"type":"column","theme":"{theme}","values":[{{"label":"A","value":4}}]}}"#)
+    };
+    let light = plot::render_json(&spec("light")).unwrap().svg;
+    let noir = plot::render_json(&spec("noir")).unwrap().svg;
+    assert!(light.contains("#2563eb"), "light keeps the default palette");
+    assert!(!noir.contains("#2563eb"), "noir uses its own palette");
+    assert!(noir.contains("#111827"), "noir data ink present");
+}
+
+#[test]
+fn explicit_palette_still_overrides_theme() {
+    let svg = plot::render_json(
+        r##"{"type":"column","theme":"noir","palette":["#ff0000"],"values":[{"label":"A","value":4},{"label":"B","value":5}]}"##,
+    )
+    .unwrap()
+    .svg;
+    assert!(svg.contains("#ff0000"), "user palette wins over theme");
+    assert!(!svg.contains("#111827\"/>") || svg.contains("#ff0000"));
+}
+
+#[test]
+fn candlestick_keeps_semantic_colors_without_user_palette() {
+    for theme in ["light", "noir", "neon"] {
+        let mut example = plot::example_chart("candlestick").unwrap();
+        example["theme"] = serde_json::json!(theme);
+        let svg = plot::render_json(&example.to_string()).unwrap().svg;
+        assert!(
+            svg.contains("#34d399") && svg.contains("#fb7185"),
+            "candles stay green/red in {theme}"
+        );
+    }
+}
+
+#[test]
+fn candlestick_user_palette_overrides() {
+    let mut example = plot::example_chart("candlestick").unwrap();
+    example["palette"] = serde_json::json!(["#111111", "#222222"]);
+    let svg = plot::render_json(&example.to_string()).unwrap().svg;
+    assert!(svg.contains("#111111") && svg.contains("#222222"));
+    assert!(!svg.contains("#34d399"));
+}
+
+#[test]
+fn light_and_dark_are_byte_compatible_with_builtin_palette() {
+    // An explicit copy of the built-in default palette must render exactly
+    // like an empty palette in the light theme — the normalization only
+    // materializes what the fallback chain already produced.
+    let builtin = [
+        "#2563eb", "#dc2626", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#65a30d",
+        "#ea580c", "#4f46e5", "#0f766e", "#9333ea",
+    ];
+    let palette = builtin
+        .iter()
+        .map(|c| format!("\"{c}\""))
+        .collect::<Vec<_>>()
+        .join(",");
+    let explicit = plot::render_json(&format!(
+        r#"{{"type":"line","palette":[{palette}],"series":[{{"name":"a","points":[{{"x":0,"y":1}},{{"x":1,"y":2}}]}}]}}"#
+    ))
+    .unwrap()
+    .svg;
+    let empty = plot::render_json(
+        r#"{"type":"line","series":[{"name":"a","points":[{"x":0,"y":1},{"x":1,"y":2}]}]}"#,
+    )
+    .unwrap()
+    .svg;
+    assert_eq!(explicit, empty);
+}
+
+#[test]
+fn unknown_theme_is_rejected() {
+    let result = plot::render_json(
+        r#"{"type":"column","theme":"nonexistent","values":[{"label":"A","value":4}]}"#,
+    );
+    assert!(result.is_err(), "unknown theme names must not parse");
+}
+
+#[test]
+fn colors_override_applies_on_every_theme() {
+    let svg = plot::render_json(
+        r##"{"type":"column","theme":"retro","colors":{"background":"#123456"},"values":[{"label":"A","value":4}]}"##,
+    )
+    .unwrap()
+    .svg;
+    assert!(svg.contains("#123456"), "chrome overrides beat the theme");
+}

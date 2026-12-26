@@ -28,9 +28,11 @@ byte-identical SVG on every platform.
   - Minimal `column` chart spec in Rust, JavaScript and Python.
 - Chart specification: https://hieudoanm.github.io/open.plotters/docs/concepts/chart-spec/
   - Common fields (`type`, `theme`, `title`, `x_label`, `y_label`, `width`,
-    `height`) plus per-kind payloads; optional `animation` adds declarative
-    CSS-keyframe animation (draw-in lines, growing bars, staggered fade);
-    kind aliases like `doughnut`,
+    `height`) plus per-kind payloads; `theme` selects one of twelve built-in
+    themes (light, dark, solarized, ggplot, tableau, seaborn, vivid, pastel,
+    noir, corporate, retro, neon) restyling chrome and data palette; optional
+    `animation` adds declarative CSS-keyframe animation (draw-in lines,
+    growing bars, staggered fade); kind aliases like `doughnut`,
     `stream_graph`, `rose`, `spider`, `choropleth`, `semicircle`, `westminster`.
   - Colors are controllable per element (`series[].color`, `values[].color`),
     chart-wide via `palette` (data-color cycle) and `colors` (background,

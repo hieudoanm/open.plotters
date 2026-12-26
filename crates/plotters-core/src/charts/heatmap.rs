@@ -61,7 +61,7 @@ pub fn heatmap(spec: &ChartSpec) -> Result<String, String> {
         .map(hex_color)
         .transpose()?
         .unwrap_or_else(|| {
-            if spec.theme == crate::model::ThemeName::Dark {
+            if spec.theme.is_dark() {
                 "#1d2939".to_string()
             } else {
                 "#f2f4f7".to_string()
@@ -212,7 +212,7 @@ pub fn matrix_bubble(spec: &ChartSpec) -> Result<String, String> {
         .map(hex_color)
         .transpose()?
         .unwrap_or_else(|| {
-            if spec.theme == crate::model::ThemeName::Dark {
+            if spec.theme.is_dark() {
                 "#1d2939".to_string()
             } else {
                 "#f2f4f7".to_string()

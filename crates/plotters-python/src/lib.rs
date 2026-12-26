@@ -43,6 +43,13 @@ fn chart_types() -> PyResult<String> {
     to_json(&plot::chart_types())
 }
 
+/// JSON array of the twelve built-in themes (`name`, `dark`, `colors`,
+/// `palette`), matching `themes()` in Rust and WASM.
+#[pyfunction]
+fn themes() -> PyResult<String> {
+    to_json(&plot::themes())
+}
+
 /// JSON spec for a chart kind's built-in example, or `None` for unknown kinds.
 #[pyfunction]
 fn example_chart(kind: &str) -> PyResult<Option<String>> {
@@ -85,6 +92,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(render, m)?)?;
     m.add_function(wrap_pyfunction!(render_diagnostic, m)?)?;
     m.add_function(wrap_pyfunction!(chart_types, m)?)?;
+    m.add_function(wrap_pyfunction!(themes, m)?)?;
     m.add_function(wrap_pyfunction!(example_chart, m)?)?;
     m.add_function(wrap_pyfunction!(map_catalog, m)?)?;
     m.add_function(wrap_pyfunction!(map_regions, m)?)?;

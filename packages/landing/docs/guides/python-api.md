@@ -31,6 +31,11 @@ Never raises for validation failures. Returns either
 `{ "ok": True, "output": ... }` or `{ "ok": False, "error": ... }`, which is
 useful for form validation and batch jobs.
 
+### `themes() -> list[dict]`
+
+The twelve built-in themes — `name`, `dark`, chrome `colors` and data `palette`
+— for building theme pickers.
+
 ### `chart_types() -> list[dict]`
 
 Metadata for all 78 chart kinds: `kind`, `title`, `description`, `data` (a
