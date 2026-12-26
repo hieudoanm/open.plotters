@@ -5,8 +5,8 @@ use plot::{
 
 #[test]
 fn examples_validate_against_declared_kind() {
-    assert_eq!(chart_types().len(), 79);
-    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 72);
+    assert_eq!(chart_types().len(), 103);
+    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 96);
     for item in chart_types() {
         let example = example_chart(&item.kind).unwrap();
         assert_eq!(example["type"].as_str().unwrap(), item.kind);
@@ -1034,11 +1034,11 @@ fn round_three_chart_kind_aliases_are_accepted() {
         ),
         (
             r#"{"type":"ohlc","candles":[{"label":"a","open":1,"high":2,"low":0.5,"close":1.5}]}"#,
-            "candlestick",
+            "ohlc",
         ),
         (
             r#"{"type":"alluvial","links":[{"source":"a","target":"b","value":1}]}"#,
-            "sankey",
+            "alluvial",
         ),
     ];
     for (spec, kind) in cases {

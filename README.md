@@ -10,7 +10,7 @@ native Rust crate, Python, or the browser via WebAssembly.
 
 ## Features
 
-- **72 statistical chart types** — XY, categorical, grouped/stacked,
+- **96 statistical chart types** — XY, categorical, grouped/stacked,
   distribution, matrix, flow and part-to-whole charts, plus geographic maps,
   legislative layouts and football formations.
 - **One JSON spec** — `type`, `theme`, `palette`, `colors`, labels and series

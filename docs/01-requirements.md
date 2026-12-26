@@ -2,7 +2,7 @@
 
 ## Functional
 
-- Parse a JSON `ChartSpec` and render SVG for 79 chart kinds — 72 general
+- Parse a JSON `ChartSpec` and render SVG for 103 chart kinds — 96 general
   statistical kinds plus geographic and legislative charts
 - Support `light` and `dark` themes
 - Return structured errors for invalid specs — never panic on user input

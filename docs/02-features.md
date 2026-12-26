@@ -1,8 +1,8 @@
 # 02 — Features
 
-## Chart kinds (79)
+## Chart kinds (103)
 
-Seventy-two general statistical kinds:
+Ninety-six general statistical kinds:
 
 - XY: `line`, `area`, `step_line`, `stem`, `connected_scatter`, `scatter`,
   `bubble`, `hexbin`

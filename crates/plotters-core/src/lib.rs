@@ -141,6 +141,30 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         | ChartKind::SeatGrid
         | ChartKind::SeatWaffle => legislation::assembly(spec),
         ChartKind::Football => football::football(spec),
+        ChartKind::Spline => charts::xy::spline(spec),
+        ChartKind::StepArea => charts::xy::step_area(spec),
+        ChartKind::PolarScatter => charts::xy::polar_scatter(spec),
+        ChartKind::Sparkline => charts::xy::sparkline(spec),
+        ChartKind::Spiral => charts::xy::spiral(spec),
+        ChartKind::SemiDonut => charts::radial::semi_donut(spec),
+        ChartKind::WindRose => charts::radial::wind_rose(spec),
+        ChartKind::Pyramid => charts::radial::pyramid(spec),
+        ChartKind::NestedDonut => charts::radial::nested_donut(spec),
+        ChartKind::ProportionalArea => charts::radial::proportional_area(spec),
+        ChartKind::RadialArea => charts::radial::radial_area(spec),
+        ChartKind::DivergingBar => charts::dist_extra::diverging_bar(spec),
+        ChartKind::FrequencyPolygon => charts::dist_extra::frequency_polygon(spec),
+        ChartKind::StemLeaf => charts::dist_extra::stem_leaf(spec),
+        ChartKind::RugPlot => charts::dist_extra::rug_plot(spec),
+        ChartKind::Correlogram => charts::matrix_extra::correlogram(spec),
+        ChartKind::AdjacencyMatrix => charts::matrix_extra::adjacency_matrix(spec),
+        ChartKind::ParallelSets => charts::matrix_extra::parallel_sets(spec),
+        ChartKind::CalendarHeatmap => charts::matrix_extra::calendar_heatmap(spec),
+        ChartKind::CirclePacking => charts::hierarchy::circle_packing(spec),
+        ChartKind::RadialTree => charts::hierarchy::radial_tree(spec),
+        ChartKind::Alluvial => charts::sankey::alluvial(spec),
+        ChartKind::Ohlc => charts::timeline::ohlc(spec),
+        ChartKind::Timeline => charts::timeline::timeline(spec),
     }
 }
 
@@ -1066,6 +1090,78 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           }
         }"##
         }
+        ChartKind::Spline => {
+            r##"{"type":"spline","title":"Smoothed conversion trend","series":[{"name":"signups","points":[{"x":0,"y":12},{"x":1,"y":30},{"x":2,"y":22},{"x":3,"y":48},{"x":4,"y":41},{"x":5,"y":64}]}]}"##
+        }
+        ChartKind::StepArea => {
+            r##"{"type":"step_area","title":"Units in stock","series":[{"name":"stock","points":[{"x":0,"y":40},{"x":1,"y":55},{"x":2,"y":38},{"x":3,"y":62},{"x":4,"y":50},{"x":5,"y":71}]}]}"##
+        }
+        ChartKind::PolarScatter => {
+            r##"{"type":"polar_scatter","title":"Sightings by direction and distance","series":[{"name":"north","points":[{"x":0,"y":4},{"x":45,"y":7},{"x":90,"y":3},{"x":135,"y":8},{"x":180,"y":5},{"x":225,"y":9},{"x":270,"y":6},{"x":315,"y":4}]}]}"##
+        }
+        ChartKind::Sparkline => {
+            r##"{"type":"sparkline","title":"Revenue pulse","series":[{"name":"revenue","points":[{"x":0,"y":10},{"x":1,"y":18},{"x":2,"y":14},{"x":3,"y":26},{"x":4,"y":22},{"x":5,"y":34},{"x":6,"y":30},{"x":7,"y":42}]}]}"##
+        }
+        ChartKind::Spiral => {
+            r##"{"type":"spiral","title":"Seasonal cycle","series":[{"name":"temperature","points":[{"x":0,"y":4},{"x":1,"y":7},{"x":2,"y":13},{"x":3,"y":19},{"x":4,"y":24},{"x":5,"y":27},{"x":6,"y":26},{"x":7,"y":21},{"x":8,"y":15},{"x":9,"y":9},{"x":10,"y":5},{"x":11,"y":3},{"x":12,"y":4},{"x":13,"y":8},{"x":14,"y":14},{"x":15,"y":20},{"x":16,"y":25},{"x":17,"y":28},{"x":18,"y":26},{"x":19,"y":20},{"x":20,"y":14},{"x":21,"y":8},{"x":22,"y":5},{"x":23,"y":3}]}]}"##
+        }
+        ChartKind::SemiDonut => {
+            r##"{"type":"semi_donut","title":"Storage used","show_legend":true,"values":[{"label":"Photos","value":46},{"label":"Apps","value":32},{"label":"Documents","value":14},{"label":"Other","value":8}]}"##
+        }
+        ChartKind::WindRose => {
+            r##"{"type":"wind_rose","title":"Wind frequency by direction","labels":["N","NE","E","SE","S","SW","W","NW"],"series":[{"name":"calm","values":[2,3,1,2,4,5,3,2]},{"name":"moderate","values":[4,2,3,2,3,4,5,3]},{"name":"strong","values":[1,1,2,1,2,2,3,4]}]}"##
+        }
+        ChartKind::Pyramid => {
+            r##"{"type":"pyramid_chart","title":"Decision funnel inverted","show_legend":true,"values":[{"label":"Vision","value":40},{"label":"Strategy","value":28},{"label":"Tactics","value":20},{"label":"Execution","value":12}]}"##
+        }
+        ChartKind::NestedDonut => {
+            r##"{"type":"nested_donut","title":"Budget composition, two years","show_legend":true,"labels":["Product","Growth","Operations"],"series":[{"name":"2024","values":[40,35,25]},{"name":"2025","values":[48,30,22]}]}"##
+        }
+        ChartKind::ProportionalArea => {
+            r##"{"type":"proportional_area","title":"Market footprint","values":[{"label":"Alpha","value":52},{"label":"Beta","value":31},{"label":"Gamma","value":17}]}"##
+        }
+        ChartKind::RadialArea => {
+            r##"{"type":"radial_area","title":"Activity through the week","labels":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"series":[{"name":"sessions","values":[12,18,15,22,26,14,8]}]}"##
+        }
+        ChartKind::DivergingBar => {
+            r##"{"type":"diverging_bar","title":"Sentiment by feature","values":[{"label":"Speed","value":42},{"label":"Design","value":28},{"label":"Pricing","value":-18},{"label":"Support","value":-31},{"label":"Reliability","value":12}]}"##
+        }
+        ChartKind::FrequencyPolygon => {
+            r##"{"type":"frequency_polygon","title":"Response time shape","series":[{"name":"ms","values":[42,51,48,55,61,44,49,53,58,66,47,52,50,45,59,63,54,46,57,60,43,51,56,62,48]}]}"##
+        }
+        ChartKind::StemLeaf => {
+            r##"{"type":"stem_leaf","title":"Test scores","series":[{"name":"scores","values":[62,65,68,71,73,74,75,77,78,80,81,82,83,85,86,88,90,91,93,95]}]}"##
+        }
+        ChartKind::RugPlot => {
+            r##"{"type":"rug_plot","title":"Observed event times","series":[{"name":"events","values":[1.2,1.8,2.4,2.9,3.1,3.6,4.0,4.4,4.8,5.5,6.1,6.7,7.2]}]}"##
+        }
+        ChartKind::Correlogram => {
+            r##"{"type":"correlogram","title":"Metric correlations","series":[{"name":"height","values":[150,160,170,165,180,155,175,168]},{"name":"weight","values":[55,65,72,68,82,58,78,70]},{"name":"age","values":[25,32,41,36,52,28,47,39]},{"name":"income","values":[42,55,61,58,88,47,79,66]}]}"##
+        }
+        ChartKind::AdjacencyMatrix => {
+            r##"{"type":"adjacency_matrix","title":"Collaboration matrix","links":[{"source":"ana","target":"bo","value":4},{"source":"ana","target":"cy","value":2},{"source":"bo","target":"cy","value":6},{"source":"bo","target":"di","value":1},{"source":"cy","target":"di","value":3}]}"##
+        }
+        ChartKind::ParallelSets => {
+            r##"{"type":"parallel_sets","title":"Signup source by plan","links":[{"source":"ads","target":"free","value":30},{"source":"ads","target":"pro","value":12},{"source":"organic","target":"free","value":42},{"source":"organic","target":"pro","value":28},{"source":"referral","target":"free","value":14},{"source":"referral","target":"pro","value":22}]}"##
+        }
+        ChartKind::CalendarHeatmap => {
+            r##"{"type":"calendar_heatmap","title":"Commit activity","values":[{"label":"2025-01-06","value":3},{"label":"2025-01-07","value":7},{"label":"2025-01-08","value":2},{"label":"2025-01-09","value":9},{"label":"2025-01-10","value":5},{"label":"2025-01-13","value":6},{"label":"2025-01-14","value":1},{"label":"2025-01-15","value":8},{"label":"2025-01-16","value":4},{"label":"2025-01-17","value":7},{"label":"2025-01-20","value":2},{"label":"2025-01-21","value":5},{"label":"2025-01-22","value":9},{"label":"2025-01-23","value":3},{"label":"2025-01-24","value":6},{"label":"2025-01-28","value":4},{"label":"2025-01-29","value":7},{"label":"2025-01-30","value":2}]}"##
+        }
+        ChartKind::CirclePacking => {
+            r##"{"type":"circle_packing","title":"Org size","values":[{"label":"core/frontend","value":12},{"label":"core/backend","value":18},{"label":"core/platform","value":8},{"label":"growth/ads","value":6},{"label":"growth/content","value":5}]}"##
+        }
+        ChartKind::RadialTree => {
+            r##"{"type":"radial_tree","title":"Site structure","values":[{"label":"home/product/features","value":1},{"label":"home/product/pricing","value":1},{"label":"home/product/roadmap","value":1},{"label":"home/docs/guides","value":1},{"label":"home/docs/api","value":1},{"label":"home/docs/examples","value":1},{"label":"home/docs/faq","value":1},{"label":"home/blog/engineering","value":1},{"label":"home/blog/releases","value":1},{"label":"home/about/team","value":1},{"label":"home/about/contact","value":1}]}"##
+        }
+        ChartKind::Alluvial => {
+            r##"{"type":"alluvial","title":"Plan migration across quarters","links":[{"source":"free-q1","target":"free-q2","value":22},{"source":"free-q1","target":"pro-q2","value":9},{"source":"pro-q1","target":"pro-q2","value":18},{"source":"pro-q1","target":"enterprise-q2","value":4}]}"##
+        }
+        ChartKind::Ohlc => {
+            r##"{"type":"ohlc","title":"Weekly price bars","candles":[{"label":"W1","open":42,"high":47,"low":40,"close":45},{"label":"W2","open":45,"high":49,"low":43,"close":44},{"label":"W3","open":44,"high":51,"low":44,"close":50},{"label":"W4","open":50,"high":53,"low":46,"close":47},{"label":"W5","open":47,"high":52,"low":45,"close":51},{"label":"W6","open":51,"high":56,"low":50,"close":55}]}"##
+        }
+        ChartKind::Timeline => {
+            r##"{"type":"timeline","title":"Product milestones","values":[{"label":"alpha","value":1.5},{"label":"beta","value":3.2},{"label":"launch","value":5.0},{"label":"v2","value":8.4},{"label":"intl","value":11.0}]}"##
+        }
     };
     serde_json::from_str(json).map_err(|error| format!("invalid built-in example: {error}"))
 }
@@ -1075,9 +1171,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn seventy_two_general_chart_types_are_registered() {
+    fn ninety_six_general_chart_types_are_registered() {
         let basic = chart_types().into_iter().filter(|item| item.basic).count();
-        assert_eq!(basic, 72);
+        assert_eq!(basic, 96);
     }
 
     #[test]

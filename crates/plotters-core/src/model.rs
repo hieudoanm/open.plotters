@@ -85,6 +85,30 @@ pub enum ChartKind {
     SeatGrid,
     SeatWaffle,
     Football,
+    Spline,
+    StepArea,
+    PolarScatter,
+    Sparkline,
+    Spiral,
+    SemiDonut,
+    WindRose,
+    Pyramid,
+    NestedDonut,
+    ProportionalArea,
+    RadialArea,
+    DivergingBar,
+    FrequencyPolygon,
+    StemLeaf,
+    RugPlot,
+    Correlogram,
+    AdjacencyMatrix,
+    ParallelSets,
+    CalendarHeatmap,
+    CirclePacking,
+    RadialTree,
+    Alluvial,
+    Ohlc,
+    Timeline,
 }
 
 impl<'de> Deserialize<'de> for ChartKind {
@@ -180,6 +204,30 @@ impl ChartKind {
             Self::SeatGrid => "seat_grid",
             Self::SeatWaffle => "seat_waffle",
             Self::Football => "football",
+            Self::Spline => "spline",
+            Self::StepArea => "step_area",
+            Self::PolarScatter => "polar_scatter",
+            Self::Sparkline => "sparkline",
+            Self::Spiral => "spiral",
+            Self::SemiDonut => "semi_donut",
+            Self::WindRose => "wind_rose",
+            Self::Pyramid => "pyramid_chart",
+            Self::NestedDonut => "nested_donut",
+            Self::ProportionalArea => "proportional_area",
+            Self::RadialArea => "radial_area",
+            Self::DivergingBar => "diverging_bar",
+            Self::FrequencyPolygon => "frequency_polygon",
+            Self::StemLeaf => "stem_leaf",
+            Self::RugPlot => "rug_plot",
+            Self::Correlogram => "correlogram",
+            Self::AdjacencyMatrix => "adjacency_matrix",
+            Self::ParallelSets => "parallel_sets",
+            Self::CalendarHeatmap => "calendar_heatmap",
+            Self::CirclePacking => "circle_packing",
+            Self::RadialTree => "radial_tree",
+            Self::Alluvial => "alluvial",
+            Self::Ohlc => "ohlc",
+            Self::Timeline => "timeline",
         }
     }
 
@@ -247,8 +295,8 @@ impl ChartKind {
             "qq_plot" | "qq" | "q-q" | "quantile_quantile" => Some(Self::QqPlot),
             "raincloud" | "raincloud_plot" => Some(Self::Raincloud),
             "gantt" | "gantt_chart" => Some(Self::Gantt),
-            "candlestick" | "candles" | "ohlc" => Some(Self::Candlestick),
-            "sankey" | "sankey_diagram" | "alluvial" => Some(Self::Sankey),
+            "candlestick" | "candles" => Some(Self::Candlestick),
+            "sankey" | "sankey_diagram" => Some(Self::Sankey),
             "splom" | "scatter_matrix" | "scatterplot_matrix" | "pairs" => Some(Self::Splom),
             "chord" | "chord_diagram" => Some(Self::Chord),
             "arc" | "arc_diagram" => Some(Self::Arc),
@@ -284,6 +332,50 @@ impl ChartKind {
             "football" | "soccer" | "formation" | "football_formation" | "lineup" => {
                 Some(Self::Football)
             }
+            "spline" | "smooth_line" | "spline_line" => Some(Self::Spline),
+            "step_area" | "step-area" | "stepped_area" => Some(Self::StepArea),
+            "polar_scatter" | "polar-scatter" | "polar_plot" => Some(Self::PolarScatter),
+            "sparkline" | "spark_line" | "microline" => Some(Self::Sparkline),
+            "spiral" | "spiral_plot" | "time_spiral" => Some(Self::Spiral),
+            "semi_donut" | "semi-donut" | "half_donut" | "half-donut" | "semicircle_donut" => {
+                Some(Self::SemiDonut)
+            }
+            "wind_rose" | "wind-rose" | "windrose" => Some(Self::WindRose),
+            "pyramid_chart" | "inverted_funnel" | "pyramid_slices" => Some(Self::Pyramid),
+            "nested_donut" | "nested-donut" | "multi_ring" | "multi-level_donut" => {
+                Some(Self::NestedDonut)
+            }
+            "proportional_area" | "proportional-area" | "area_symbols" | "proportional_squares" => {
+                Some(Self::ProportionalArea)
+            }
+            "radial_area" | "radial-area" | "polar_area_line" | "radar_area" => {
+                Some(Self::RadialArea)
+            }
+            "diverging_bar" | "diverging-bar" | "diverging_column" | "likert" => {
+                Some(Self::DivergingBar)
+            }
+            "frequency_polygon" | "frequency-polygon" | "freq_polygon" => {
+                Some(Self::FrequencyPolygon)
+            }
+            "stem_leaf" | "stem-leaf" | "stem_and_leaf" | "stem-and-leaf" | "stemplot" => {
+                Some(Self::StemLeaf)
+            }
+            "rug_plot" | "rug-plot" | "rug" | "rugplot" => Some(Self::RugPlot),
+            "correlogram" | "correlation_matrix" | "correlation-matrix" => Some(Self::Correlogram),
+            "adjacency_matrix" | "adjacency-matrix" | "matrix_diagram" => {
+                Some(Self::AdjacencyMatrix)
+            }
+            "parallel_sets" | "parallel-sets" | "parsets" => Some(Self::ParallelSets),
+            "calendar_heatmap" | "calendar-heatmap" | "calendar" | "github_heatmap" => {
+                Some(Self::CalendarHeatmap)
+            }
+            "circle_packing" | "circle-packing" | "packed_circles" | "circular_packing" => {
+                Some(Self::CirclePacking)
+            }
+            "radial_tree" | "radial-tree" | "radial_dendrogram" => Some(Self::RadialTree),
+            "alluvial" | "alluvial_diagram" => Some(Self::Alluvial),
+            "ohlc" | "ohlc_chart" | "open_high_low_close" => Some(Self::Ohlc),
+            "timeline" | "milestone" | "milestones" | "event_timeline" => Some(Self::Timeline),
             _ => None,
         }
     }
@@ -363,6 +455,30 @@ impl ChartKind {
                 | Self::Gantt
                 | Self::Candlestick
                 | Self::Sankey
+                | Self::Spline
+                | Self::StepArea
+                | Self::PolarScatter
+                | Self::Sparkline
+                | Self::Spiral
+                | Self::SemiDonut
+                | Self::WindRose
+                | Self::Pyramid
+                | Self::NestedDonut
+                | Self::ProportionalArea
+                | Self::RadialArea
+                | Self::DivergingBar
+                | Self::FrequencyPolygon
+                | Self::StemLeaf
+                | Self::RugPlot
+                | Self::Correlogram
+                | Self::AdjacencyMatrix
+                | Self::ParallelSets
+                | Self::CalendarHeatmap
+                | Self::CirclePacking
+                | Self::RadialTree
+                | Self::Alluvial
+                | Self::Ohlc
+                | Self::Timeline
         )
     }
 }
@@ -1245,6 +1361,150 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "Football",
             "One or two team formations positioned on a football pitch.",
             "football{home{formation,color?,players?[11]},away?{...}}",
+        ),
+        (
+            Spline,
+            "Spline",
+            "Smoothed trends through every point with cubic spline interpolation.",
+            "series[].points",
+        ),
+        (
+            StepArea,
+            "Step area",
+            "Stepwise filled area for piecewise-constant quantities.",
+            "series[].points",
+        ),
+        (
+            PolarScatter,
+            "Polar scatter",
+            "Scatter points positioned by angle and radius on a polar grid.",
+            "series[].points (x=angle, y=radius)",
+        ),
+        (
+            Sparkline,
+            "Sparkline",
+            "Compact axes-free trend line with a subtle area fill.",
+            "series[].points",
+        ),
+        (
+            Spiral,
+            "Spiral",
+            "Cyclical time series wound around a spiral axis.",
+            "series[].points",
+        ),
+        (
+            SemiDonut,
+            "Semi donut",
+            "Part-to-whole composition over a half-circle ring.",
+            "values[{label,value}]",
+        ),
+        (
+            WindRose,
+            "Wind rose",
+            "Stacked radial sectors for directional intensity by category.",
+            "labels + series[].values[]",
+        ),
+        (
+            Pyramid,
+            "Pyramid",
+            "Inverted funnel of centered trapezoid slices tapering to the apex.",
+            "values[{label,value}]",
+        ),
+        (
+            NestedDonut,
+            "Nested donut",
+            "Concentric rings each composing a whole per series.",
+            "labels + series[].values[]",
+        ),
+        (
+            ProportionalArea,
+            "Proportional area",
+            "Squares sized by value for direct area comparison.",
+            "values[{label,value}]",
+        ),
+        (
+            RadialArea,
+            "Radial area",
+            "Filled area wrapped around a polar grid.",
+            "labels + series[].values[]",
+        ),
+        (
+            DivergingBar,
+            "Diverging bar",
+            "Positive and negative values extending from a central baseline.",
+            "values[{label,value}] signed",
+        ),
+        (
+            FrequencyPolygon,
+            "Frequency polygon",
+            "Binned distribution drawn as a closed polyline anchored at zero.",
+            "series[].values",
+        ),
+        (
+            StemLeaf,
+            "Stem-and-leaf",
+            "Tukey stem-and-leaf display of every sample digit.",
+            "series[].values",
+        ),
+        (
+            RugPlot,
+            "Rug plot",
+            "One tick per observation along a numeric axis.",
+            "series[].values",
+        ),
+        (
+            Correlogram,
+            "Correlogram",
+            "Pairwise Pearson correlations as an intensity matrix.",
+            "series[].values aligned observations",
+        ),
+        (
+            AdjacencyMatrix,
+            "Adjacency matrix",
+            "Network structure as a symmetric matrix of link intensities.",
+            "links[{source,target,value}]",
+        ),
+        (
+            ParallelSets,
+            "Parallel sets",
+            "Categorical co-occurrence flows between two axes as ribbons.",
+            "links[{source,target,value}]",
+        ),
+        (
+            CalendarHeatmap,
+            "Calendar heatmap",
+            "Daily intensities on a weeks-by-weekday calendar grid.",
+            "values[{label:YYYY-MM-DD,value}]",
+        ),
+        (
+            CirclePacking,
+            "Circle packing",
+            "Nested circles for hierarchical part-to-whole structure.",
+            "values[{label:path/with/slashes,value}]",
+        ),
+        (
+            RadialTree,
+            "Radial tree",
+            "Node-link hierarchy radiating from the center.",
+            "values[{label:path/with/slashes,value}]",
+        ),
+        (
+            Alluvial,
+            "Alluvial",
+            "Category redistribution across stages as full-height ribbons.",
+            "links[{source,target,value}]",
+        ),
+        (
+            Ohlc,
+            "OHLC",
+            "Open-high-low-close price movement as ticked bars.",
+            "candles[{label,open,high,low,close}]",
+        ),
+        (
+            Timeline,
+            "Timeline",
+            "Events positioned on a numeric time axis with alternating callouts.",
+            "values[{label,value}]",
         ),
     ]
     .into_iter()

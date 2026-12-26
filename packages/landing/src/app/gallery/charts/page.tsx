@@ -5,7 +5,7 @@ import SectionHead from '@/components/molecules/SectionHead';
 export const metadata: Metadata = {
   title: 'Charts gallery',
   description:
-    'All seventy-two OpenPlotters statistical chart types rendered live in your browser — search by name, filter by chart family, and inspect the payload each kind expects.',
+    'All ninety-six OpenPlotters statistical chart types rendered live in your browser — search by name, filter by chart family, and inspect the payload each kind expects.',
   alternates: { canonical: '/gallery/charts/' },
 };
 

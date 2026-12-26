@@ -22,7 +22,7 @@ const SECTIONS: GalleryCard[] = [
     href: '/gallery/charts/',
     title: 'Charts',
     description:
-      'Seventy-two statistical kinds — XY, categorical, distribution, matrix, flow and part-to-whole charts sharing one JSON model.',
+      'Ninety-six statistical kinds — XY, categorical, distribution, matrix, flow and part-to-whole charts sharing one JSON model.',
     icon: PiChartLineUp,
   },
   {

@@ -342,3 +342,162 @@ pub fn network(spec: &ChartSpec) -> Result<String, String> {
     }
     Ok(finish(spec, svg))
 }
+
+/// Alluvial diagram — sankey-style flows where every stage column spans the
+/// full plot height, emphasizing how categories redistribute across stages.
+pub fn alluvial(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    if spec.links.is_empty() {
+        return Err("alluvial charts require links[]".into());
+    }
+    for link in &spec.links {
+        if link.source.trim().is_empty() || link.target.trim().is_empty() {
+            return Err("alluvial link source/target must not be empty".into());
+        }
+        if link.source == link.target {
+            return Err("alluvial links must not reference the same node twice".into());
+        }
+        if !link.value.is_finite() || link.value <= 0.0 {
+            return Err("alluvial link values must be positive finite numbers".into());
+        }
+    }
+    let mut names: Vec<String> = Vec::new();
+    for link in &spec.links {
+        if !names.contains(&link.source) {
+            names.push(link.source.clone());
+        }
+        if !names.contains(&link.target) {
+            names.push(link.target.clone());
+        }
+    }
+    let index_of = |name: &str| names.iter().position(|n| n == name).unwrap();
+    let mut edges: Vec<(usize, usize, f64)> = Vec::new();
+    let mut flow: Vec<f64> = vec![0.0; names.len()];
+    for link in &spec.links {
+        let source = index_of(&link.source);
+        let target = index_of(&link.target);
+        edges.push((source, target, link.value));
+        flow[source] += link.value;
+        flow[target] += link.value;
+    }
+    // Depth layering by longest path.
+    let mut indegree: Vec<usize> = vec![0; names.len()];
+    for (_, target, _) in &edges {
+        indegree[*target] += 1;
+    }
+    let mut depth: Vec<usize> = vec![0; names.len()];
+    let mut queue: Vec<usize> = (0..names.len()).filter(|i| indegree[*i] == 0).collect();
+    queue.sort_unstable();
+    let mut processed = 0usize;
+    while let Some(node) = queue.first().copied() {
+        queue.remove(0);
+        processed += 1;
+        for (source, target, _) in &edges {
+            if *source == node {
+                depth[*target] = depth[*target].max(depth[node] + 1);
+                indegree[*target] -= 1;
+                if indegree[*target] == 0 {
+                    queue.push(*target);
+                }
+            }
+        }
+    }
+    if processed < names.len() {
+        return Err("alluvial links must not contain cycles".into());
+    }
+    let stages = depth.iter().copied().max().unwrap_or(0) + 1;
+    if stages < 2 {
+        return Err("alluvial charts require at least two stages".into());
+    }
+    let (mut svg, theme) = crate::render::begin(spec);
+    let top = if spec.title.is_some() { 64.0 } else { 36.0 };
+    let bottom = spec.height as f64 - 40.0;
+    let height = bottom - top;
+    let left = 70.0f64;
+    let right = spec.width as f64 - 90.0;
+    let column_x = |stage: usize| left + (right - left) * stage as f64 / (stages - 1) as f64;
+    // Each column spans the full height — node length proportional to share of
+    // the total flow passing through it.
+    let mut spans: Vec<(f64, f64, f64)> = vec![(0.0, 0.0, 0.0); names.len()]; // x, y_offset, length
+    let mut cursors: Vec<f64> = vec![0.0; stages];
+    for (stage, cursor) in cursors.iter_mut().enumerate() {
+        let stage_flow: f64 = (0..names.len())
+            .filter(|i| depth[*i] == stage)
+            .map(|i| flow[i])
+            .sum();
+        for node in 0..names.len() {
+            if depth[node] != stage {
+                continue;
+            }
+            // Share of this stage's flow mapped onto the full height.
+            let length = flow[node] / stage_flow * height;
+            spans[node] = (column_x(stage), *cursor, length);
+            *cursor += length;
+        }
+    }
+    // Ribbons — track running offsets per node.
+    let mut source_used: Vec<f64> = vec![0.0; names.len()];
+    let mut target_used: Vec<f64> = vec![0.0; names.len()];
+    for (source, target, value) in &edges {
+        let (x1, y1off, len1) = spans[*source];
+        let (x2, y2off, len2) = spans[*target];
+        let thickness1 = value / flow[*source] * len1;
+        let thickness2 = value / flow[*target] * len2;
+        let thickness = thickness1.min(thickness2);
+        let y1 = top + y1off + source_used[*source];
+        let y2 = top + y2off + target_used[*target];
+        source_used[*source] += thickness1;
+        target_used[*target] += thickness2;
+        let color = palette_color(&spec.palette, *source)?;
+        let bar_x1 = x1 + 12.0;
+        let bar_x2 = x2 - 12.0;
+        let mid = (bar_x1 + bar_x2) / 2.0;
+        svg.path(
+            &format!(
+                "M {} {} C {} {} {} {} {} {} L {} {} C {} {} {} {} {} {} Z",
+                coord(bar_x1),
+                coord(y1),
+                coord(mid),
+                coord(y1),
+                coord(mid),
+                coord(y2),
+                coord(bar_x2),
+                coord(y2),
+                coord(bar_x2),
+                coord(y2 + thickness),
+                coord(mid),
+                coord(y2 + thickness),
+                coord(mid),
+                coord(y1 + thickness),
+                coord(bar_x1),
+                coord(y1 + thickness)
+            ),
+            &alpha_color(&color, "59"),
+            None,
+        );
+    }
+    // Node bars and labels.
+    for node in 0..names.len() {
+        let (x, offset, length) = spans[node];
+        let color = palette_color(&spec.palette, node)?;
+        svg.rect(x - 12.0, top + offset, 24.0, length.max(2.0), &color, 2.0);
+        let anchor = if depth[node] == 0 { "start" } else { "end" };
+        let label_x = if depth[node] == 0 { x - 18.0 } else { x + 18.0 };
+        svg.text(
+            if depth[node] == 0 { x - 18.0 } else { x + 18.0 },
+            top + offset + length / 2.0 + 4.0,
+            &names[node],
+            10.5,
+            &theme.foreground,
+            if depth[node] == 0 {
+                "end"
+            } else if depth[node] == stages - 1 {
+                "start"
+            } else {
+                anchor
+            },
+        );
+        let _ = label_x;
+    }
+    Ok(finish(spec, svg))
+}

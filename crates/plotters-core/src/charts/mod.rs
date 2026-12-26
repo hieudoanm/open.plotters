@@ -1,5 +1,6 @@
 pub mod categorical;
 pub mod circular;
+pub mod dist_extra;
 pub mod distribution;
 pub mod flow;
 pub mod gauge;
@@ -7,8 +8,10 @@ pub mod heatmap;
 pub mod hierarchy;
 pub mod lollipop;
 pub mod matrix;
+pub mod matrix_extra;
 pub mod polar_area;
 pub mod radar;
+pub mod radial;
 pub mod radial_bar;
 pub mod sankey;
 pub mod streamgraph;

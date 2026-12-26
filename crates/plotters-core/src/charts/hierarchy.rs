@@ -882,3 +882,315 @@ pub fn venn(spec: &ChartSpec) -> Result<String, String> {
     }
     Ok(finish(spec, svg))
 }
+
+// ---- circle packing ---------------------------------------------------------
+
+#[allow(clippy::too_many_arguments)]
+fn pack_children(
+    svg: &mut crate::svg::Svg,
+    spec: &ChartSpec,
+    node: &TreeNode,
+    cx: f64,
+    cy: f64,
+    radius: f64,
+    branch: usize,
+    depth: usize,
+) -> Result<(), String> {
+    if node.children.is_empty() || radius < 6.0 {
+        return Ok(());
+    }
+    let total: f64 = node.children.iter().map(|child| child.value).sum();
+    if total <= 0.0 {
+        return Ok(());
+    }
+    let count = node.children.len();
+    // Child radii proportional to sqrt(value), scaled to fit inside the parent.
+    let weights: Vec<f64> = node
+        .children
+        .iter()
+        .map(|child| (child.value / total).sqrt())
+        .collect();
+    let weight_sum: f64 = weights.iter().sum();
+    let ring_radius = radius * 0.45;
+    let max_child = if count == 1 {
+        radius * 0.8
+    } else {
+        // Bound child size so circles fit along the inner ring without
+        // overlapping the parent rim.
+        ((radius - ring_radius) * 0.9).min(ring_radius * std::f64::consts::PI / count as f64) * 0.9
+    };
+    // Uniformly scale child radii so adjacent circles on the ring do not
+    // overlap: the sum of diameters must fit inside the ring circumference.
+    let raw: Vec<f64> = weights
+        .iter()
+        .map(|weight| {
+            (weight / weight_sum * count as f64 * max_child).clamp(max_child * 0.45, max_child)
+        })
+        .collect();
+    let diameter_sum: f64 = raw.iter().sum::<f64>() * 2.0;
+    let circumference = 2.0 * std::f64::consts::PI * ring_radius;
+    let fit = if count > 1 && diameter_sum > circumference * 0.92 {
+        circumference * 0.92 / diameter_sum
+    } else {
+        1.0
+    };
+    for (index, child) in node.children.iter().enumerate() {
+        let child_radius = raw[index] * fit;
+        let (child_cx, child_cy) = if count == 1 {
+            (cx, cy)
+        } else {
+            let angle = index as f64 / count as f64 * 360.0 - 90.0;
+            let ring = (radius - child_radius).min(ring_radius);
+            crate::svg::polar(cx, cy, ring.max(0.0), angle)
+        };
+        let color = branch_color(spec, branch, depth)?;
+        svg.stroked_circle(
+            child_cx,
+            child_cy,
+            child_radius,
+            &crate::svg::alpha_color(&color, "99"),
+            &color,
+            1.2,
+        );
+        if child_radius > 16.0 {
+            svg.text(
+                child_cx,
+                child_cy + 3.5,
+                &child.name,
+                (child_radius * 0.34).clamp(7.0, 11.0),
+                "#ffffff",
+                "middle",
+            );
+        }
+        pack_children(
+            svg,
+            spec,
+            child,
+            child_cx,
+            child_cy,
+            child_radius * 0.86,
+            branch,
+            depth + 1,
+        )?;
+    }
+    Ok(())
+}
+
+pub fn circle_packing(spec: &ChartSpec) -> Result<String, String> {
+    let (roots, _) = build_tree(spec, "circle packing")?;
+    let (mut svg, theme) = begin(spec);
+    let _ = theme;
+    let total: f64 = roots.iter().map(|node| node.value).sum();
+    let cx = spec.width as f64 / 2.0;
+    let cy = spec.height as f64 / 2.0 + if spec.title.is_some() { 12.0 } else { 0.0 };
+    let bounds = (spec.width.min(spec.height) as f64 * 0.42).max(50.0);
+    if roots.len() == 1 {
+        let root = &roots[0];
+        let color = crate::svg::palette_color(&spec.palette, 0)?;
+        svg.stroked_circle(
+            cx,
+            cy,
+            bounds,
+            &crate::svg::alpha_color(&color, "33"),
+            &color,
+            1.6,
+        );
+        pack_children(&mut svg, spec, root, cx, cy, bounds * 0.92, 0, 1)?;
+    } else {
+        // Multiple roots — one circle per root packed horizontally.
+        let weights: Vec<f64> = roots
+            .iter()
+            .map(|node| (node.value / total).sqrt())
+            .collect();
+        let weight_sum: f64 = weights.iter().sum();
+        let count = roots.len();
+        for (index, root) in roots.iter().enumerate() {
+            let share = weights[index] / weight_sum;
+            let radius = (share * count as f64 * bounds * 0.34).max(bounds * 0.16);
+            let angle = index as f64 / count as f64 * 360.0 - 90.0;
+            let (rcx, rcy) = if count == 1 {
+                (cx, cy)
+            } else {
+                crate::svg::polar(cx, cy, bounds * 0.4, angle)
+            };
+            let color = crate::svg::palette_color(&spec.palette, index)?;
+            svg.stroked_circle(
+                rcx,
+                rcy,
+                radius,
+                &crate::svg::alpha_color(&color, "33"),
+                &color,
+                1.4,
+            );
+            svg.text(
+                rcx,
+                rcy - radius - 6.0,
+                &root.name,
+                10.5,
+                &theme.muted,
+                "middle",
+            );
+            pack_children(&mut svg, spec, root, rcx, rcy, radius * 0.9, index, 1)?;
+        }
+    }
+    Ok(finish(spec, svg))
+}
+
+// ---- radial tree ------------------------------------------------------------
+
+fn count_leaves(node: &TreeNode) -> usize {
+    if node.children.is_empty() {
+        1
+    } else {
+        node.children.iter().map(count_leaves).sum()
+    }
+}
+
+pub fn radial_tree(spec: &ChartSpec) -> Result<String, String> {
+    let (roots, max_depth) = build_tree(spec, "radial tree")?;
+    let (mut svg, theme) = begin(spec);
+    let cx = spec.width as f64 / 2.0;
+    let cy = spec.height as f64 / 2.0 + if spec.title.is_some() { 10.0 } else { 0.0 };
+    let max_radius = (spec.width.min(spec.height) as f64 * 0.38).max(50.0);
+    let depth_step = max_radius / max_depth.max(1) as f64;
+    // Assign angular slots to leaves, then center parents over their children.
+    let leaf_total: usize = roots.iter().map(count_leaves).sum();
+    let mut slot = 0usize;
+    // Links need parent angle too — record post-pass. Simpler: second walk storing node positions by identity.
+    struct Frame<'a> {
+        node: &'a TreeNode,
+        depth: usize,
+        branch: usize,
+    }
+    let mut node_positions: Vec<(*const TreeNode, f64, f64, usize)> = Vec::new();
+    fn walk2<'a>(
+        frame: Frame<'a>,
+        slot: &mut usize,
+        leaf_total: usize,
+        depth_step: f64,
+        positions: &mut Vec<(*const TreeNode, f64, f64, usize)>,
+    ) -> f64 {
+        let radius = depth_step * frame.depth as f64;
+        let angle = if frame.node.children.is_empty() {
+            let a = *slot as f64 / leaf_total.max(1) as f64 * 360.0 - 90.0;
+            *slot += 1;
+            a
+        } else {
+            let mut sum = 0.0;
+            let mut count = 0usize;
+            for child in &frame.node.children {
+                sum += walk2(
+                    Frame {
+                        node: child,
+                        depth: frame.depth + 1,
+                        branch: frame.branch,
+                    },
+                    slot,
+                    leaf_total,
+                    depth_step,
+                    positions,
+                );
+                count += 1;
+            }
+            sum / count.max(1) as f64
+        };
+        positions.push((frame.node as *const TreeNode, angle, radius, frame.branch));
+        angle
+    }
+    let mut root_entries: Vec<(*const TreeNode, f64, f64)> = Vec::new();
+    for (branch, root) in roots.iter().enumerate() {
+        let angle = walk2(
+            Frame {
+                node: root,
+                depth: 1,
+                branch,
+            },
+            &mut slot,
+            leaf_total,
+            depth_step,
+            &mut node_positions,
+        );
+        root_entries.push((root as *const TreeNode, angle, depth_step));
+    }
+    let lookup = |ptr: *const TreeNode| -> Option<(f64, f64, usize)> {
+        node_positions
+            .iter()
+            .find(|(p, _, _, _)| *p == ptr)
+            .map(|(_, a, r, b)| (*a, *r, *b))
+    };
+    // Draw links parent→child with curved connectors.
+    fn draw_links(
+        svg: &mut crate::svg::Svg,
+        node: &TreeNode,
+        cx: f64,
+        cy: f64,
+        lookup: &dyn Fn(*const TreeNode) -> Option<(f64, f64, usize)>,
+        color: &str,
+    ) {
+        if let Some((parent_angle, parent_radius, _)) = lookup(node as *const TreeNode) {
+            let (px, py) = crate::svg::polar(cx, cy, parent_radius, parent_angle);
+            for child in &node.children {
+                if let Some((child_angle, child_radius, _)) = lookup(child as *const TreeNode) {
+                    let (cx2, cy2) = crate::svg::polar(cx, cy, child_radius, child_angle);
+                    let mid_radius = (parent_radius + child_radius) / 2.0;
+                    let (m1x, m1y) = crate::svg::polar(cx, cy, mid_radius, parent_angle);
+                    let (m2x, m2y) = crate::svg::polar(cx, cy, mid_radius, child_angle);
+                    svg.path(
+                        &format!(
+                            "M {} {} C {} {} {} {} {} {}",
+                            coord(px),
+                            coord(py),
+                            coord(m1x),
+                            coord(m1y),
+                            coord(m2x),
+                            coord(m2y),
+                            coord(cx2),
+                            coord(cy2)
+                        ),
+                        "none",
+                        Some((color, 1.3)),
+                    );
+                    draw_links(svg, child, cx, cy, lookup, color);
+                }
+            }
+        }
+    }
+    for (branch, root) in roots.iter().enumerate() {
+        let color = crate::svg::palette_color(&spec.palette, branch)?;
+        draw_links(&mut svg, root, cx, cy, &lookup, &color);
+    }
+    // Nodes on top.
+    fn draw_nodes(
+        svg: &mut crate::svg::Svg,
+        node: &TreeNode,
+        cx: f64,
+        cy: f64,
+        lookup: &dyn Fn(*const TreeNode) -> Option<(f64, f64, usize)>,
+        color: &str,
+        theme: &crate::svg::Theme,
+    ) {
+        if let Some((angle, radius, _)) = lookup(node as *const TreeNode) {
+            let (x, y) = crate::svg::polar(cx, cy, radius, angle);
+            svg.stroked_circle(x, y, 3.6, color, "#ffffff", 1.2);
+            if node.children.is_empty() {
+                let anchor = if angle > -80.0 && angle < 100.0 {
+                    "start"
+                } else {
+                    "end"
+                };
+                let (lx, ly) = crate::svg::polar(cx, cy, radius + 12.0, angle);
+                svg.text(lx, ly + 3.0, &node.name, 9.0, &theme.muted, anchor);
+            }
+            for child in &node.children {
+                draw_nodes(svg, child, cx, cy, lookup, color, theme);
+            }
+        }
+    }
+    for (branch, root) in roots.iter().enumerate() {
+        let color = crate::svg::palette_color(&spec.palette, branch)?;
+        svg.stroked_circle(cx, cy, 4.6, &color, "#ffffff", 1.4);
+        draw_nodes(&mut svg, root, cx, cy, &lookup, &color, &theme);
+    }
+    let _ = root_entries;
+    Ok(finish(spec, svg))
+}

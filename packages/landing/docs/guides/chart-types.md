@@ -1,9 +1,9 @@
 # Chart types
 
-Seventy-eight chart kinds ship with the engine. `chart_types()` enumerates them
+One hundred and three chart kinds ship with the engine. `chart_types()` enumerates them
 in Rust, WASM and Python with titles, descriptions and payload hints — the
 gallery and gallery are driven by that same list, so docs and UI never drift
-apart. Seventy-two kinds are general statistical charts; `map` is the geographic
+apart. Ninety-six kinds are general statistical charts; `map` is the geographic
 kind and `hemicycle`, `opposing_benches`, `horseshoe`, `seat_grid` and
 `seat_waffle` are the specialized legislative kinds.
 
@@ -19,6 +19,11 @@ kind and `hemicycle`, `opposing_benches`, `horseshoe`, `seat_grid` and
 | `bubble`            | `series[].points[{x,y,size}]` | Marker size encodes a third variable.                          |
 | `hexbin`            | `series[].points[{x,y}]`      | Hexagonal density binning for dense point clouds.              |
 | `connected_scatter` | `series[].points[{x,y}]`      | Points connected in input order — a trajectory (`trajectory`). |
+| `spline`            | `series[].points[{x,y}]`      | Cubic spline smoothing through every point (`smooth_line`).    |
+| `step_area`         | `series[].points[{x,y}]`      | Step interpolation with a filled area.                         |
+| `polar_scatter`     | `series[].points[{x,y}]`      | x is the angular coordinate, y the radius (`polar_plot`).      |
+| `sparkline`         | `series[].points[{x,y}]`      | Axes-free compact trend with subtle fill.                      |
+| `spiral`            | `series[].points[{x,y}]`      | Cyclical series wound around a spiral (`time_spiral`).         |
 
 ## Single-series categorical charts
 
@@ -38,6 +43,9 @@ kind and `hemicycle`, `opposing_benches`, `horseshoe`, `seat_grid` and
 | `packed_bubble` | `values[{label,value,color?}]` | Proportionally sized non-overlapping circles.            |
 | `word_cloud`    | `values[{label,value,color?}]` | Frequency-scaled words in a deterministic spiral.        |
 | `venn`          | `values[{label,value}]`        | Two/three-set overlaps; labels join sets with `&`.       |
+| `semi_donut`    | `values[{label,value,color?}]` | Half-circle ring composition (`half_donut`).             |
+| `pyramid_chart` | `values[{label,value,color?}]` | Inverted funnel tapering to the apex (`inverted_funnel`). |
+| `proportional_area` | `values[{label,value,color?}]` | Squares sized by value (`proportional_squares`).     |
 
 ## Multi-series categorical charts
 
@@ -72,6 +80,10 @@ labels.
 | `difference_area`      | horizontal    | Sign-split deviation fill; exactly two series.            |
 | `bar_in_bar`           | horizontal    | Nested bars comparing two series (`nested_bar`).          |
 | `bump`                 | horizontal    | Rank changes across ordered points (`bump_chart`).        |
+| `wind_rose`            | radial        | Stacked directional sectors (`windrose`).               |
+| `nested_donut`         | radial        | Concentric composition rings per series (`multi_ring`). |
+| `radial_area`          | radial        | Filled area wrapped around a polar grid.                |
+| `diverging_bar`        | horizontal    | Signed values from a center baseline (`likert`).        |
 
 ## Distribution charts
 
@@ -87,6 +99,9 @@ labels.
 | `ecdf`       | `series[].values[]` samples         | Empirical cumulative distribution steps (`empirical_cdf`).  |
 | `qq_plot`    | `series[].values[]` samples         | Sample vs theoretical normal quantiles (`qq`).              |
 | `raincloud`  | `series[].values[]` samples         | Half-violin, boxplot and jittered samples combined.         |
+| `frequency_polygon` | `series[].values[]` samples         | Binned distribution as a closed polyline.                  |
+| `stem_leaf`   | `series[].values[]` samples         | Tukey stem-and-leaf digit display (`stemplot`).             |
+| `rug_plot`    | `series[].values[]` samples         | One tick per observation along the axis (`rug`).            |
 
 ## Matrix and multivariate charts
 
@@ -97,6 +112,10 @@ labels.
 | `radar`         | `labels` + `series[].values[]`                     | One value per label (`spider`).                  |
 | `splom`         | `labels` + `series[].values[]`                     | Scatter plot matrix across dimensions (`pairs`). |
 | `chord`         | `heatmap.rows[{label,values}]` square matrix       | Ribbons joining entity arcs (`chord_diagram`).   |
+| `correlogram`    | `series[].values[]` aligned observations            | Pairwise Pearson correlations (`correlation_matrix`). |
+| `adjacency_matrix` | `links[{source,target,value}]`                | Network as a symmetric matrix (`matrix_diagram`).       |
+| `parallel_sets` | `links[{source,target,value}]`                     | Categorical co-occurrence ribbons (`parsets`).       |
+| `calendar_heatmap` | `values[{label:YYYY-MM-DD,value}]`            | Daily intensities on a calendar grid (`calendar`).      |
 
 ## Flow and part-to-whole charts
 
@@ -108,21 +127,27 @@ labels.
 | `treemap`   | `values[{label,value,color?}]`      | Non-negative proportions as rectangular areas.                  |
 | `sunburst`  | `values[{label,value}]` path labels | Hierarchical radial partition; labels use `parent/child` paths. |
 | `icicle`    | `values[{label,value}]` path labels | Hierarchical rectangular partition (`partition`).               |
+| `tree`     | `values[{label,value}]` path labels | Node-link hierarchy from slash-separated paths.             |
+| `circle_packing` | `values[{label,value}]` path labels | Nested circles for hierarchy (`packed_circles`).        |
+| `radial_tree` | `values[{label,value}]` path labels    | Node-link hierarchy radiating from the center.          |
 
 ## Timeline and financial charts
 
 | Kind          | Payload                                | Notes                                           |
 | ------------- | -------------------------------------- | ----------------------------------------------- |
 | `gantt`       | `intervals[{label,start,end,group?}]`  | Task bars on a shared timeline (`gantt_chart`). |
-| `candlestick` | `candles[{label,open,high,low,close}]` | OHLC price candles (`ohlc`).                    |
+| `candlestick` | `candles[{label,open,high,low,close}]` | OHLC price candles.                    |
+| `ohlc`        | `candles[{label,open,high,low,close}]` | Ticked open/close bars instead of candle bodies.      |
+| `timeline`    | `values[{label,value}]`                | Milestones on a numeric axis with alternating callouts. |
 
 ## Flow network charts
 
 | Kind      | Payload                        | Notes                                                   |
 | --------- | ------------------------------ | ------------------------------------------------------- |
-| `sankey`  | `links[{source,target,value}]` | Weighted flow ribbons between nodes (`alluvial`).       |
+| `sankey`  | `links[{source,target,value}]` | Weighted flow ribbons between nodes.            |       |
 | `arc`     | `links[{source,target,value}]` | Nodes on a baseline joined by arcs (`arc_diagram`).     |
 | `network` | `links[{source,target,value}]` | Circular node-link layout by flow volume (`node_link`). |
+| `alluvial` | `links[{source,target,value}]`          | Full-height stage columns with redistribution ribbons.   |
 
 Sankey links must form a directed acyclic graph — cyclic links are rejected with
 a diagnostic. Node columns are assigned by longest-path layering.
@@ -197,7 +222,7 @@ for the home side and blue for the away side; `name` feeds the legend when
 `band`, `confidence_band`, `span_area`, `radial-column`, `circular_barplot`,
 `radial_barplot`, `packed-bubble`, `proportional_circles`, `qq`, `q-q`,
 `quantile_quantile`, `raincloud_plot`, `trellis`, `small-multiples`, `facets`,
-`tree_diagram`, `gantt_chart`, `candles`, `ohlc`, `sankey_diagram`, `alluvial`,
+`tree_diagram`, `gantt_chart`, `candles`, `sankey_diagram`,
 `scatter_matrix`, `scatterplot_matrix`, `pairs`, `chord_diagram`, `arc_diagram`,
 `node_link`, `graph`, `wordcloud`, `tag_cloud`, `venn_diagram`, `bump_chart`,
 `ranking`, `difference`, `deviation_area`, `bar-in-bar`, `nested_bar`,
@@ -249,4 +274,20 @@ for the home side and blue for the away side; `name` feeds the legend when
 - Legislative seat allocation → `hemicycle` / `opposing_benches`; U-shaped
   chamber → `horseshoe`; rectangular party blocks → `seat_grid`; per-seat tile
   grid → `seat_waffle`
+- Smoothed or stepped trends → `spline` / `step_area`; compact inline trend →
+  `sparkline`; cyclical time series → `spiral`; angular position data →
+  `polar_scatter`
+- Half-ring KPI composition → `semi_donut`; inverted funnel hierarchy of
+  priorities → `pyramid_chart`; direct area comparison → `proportional_area`;
+  directional intensity → `wind_rose`; multi-ring composition → `nested_donut`;
+  filled polar profile → `radial_area`
+- Signed sentiment/deviation per category → `diverging_bar`
+- Distribution shape alternatives → `frequency_polygon` / `stem_leaf` /
+  `rug_plot`
+- Pairwise correlations → `correlogram`; network as matrix →
+  `adjacency_matrix`; category co-occurrence → `parallel_sets`; daily activity
+  → `calendar_heatmap`
+- Nested hierarchy circles → `circle_packing`; radiating hierarchy →
+  `radial_tree`; stage-to-stage redistribution → `alluvial`
+- Tick-mark price bars → `ohlc`; milestone events → `timeline`
 - Team formations on a pitch → `football`

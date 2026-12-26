@@ -146,7 +146,7 @@ const HomePage: NextPage = () => (
       primary={{ label: 'Browse the gallery', href: '/gallery/' }}
       secondary={{ label: 'View on GitHub', href: GITHUB_URL, external: true }}
       stats={[
-        { value: '72', label: 'chart types' },
+        { value: '96', label: 'chart types' },
         { value: '226', label: 'embedded maps' },
         { value: '0', label: 'server calls' },
       ]}>
