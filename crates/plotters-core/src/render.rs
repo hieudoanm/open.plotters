@@ -2,9 +2,24 @@ use crate::model::{ChartSpec, ThemeName};
 use crate::svg::{PlotArea, Svg, Theme, coord, fmt_num};
 
 pub fn theme_for(spec: &ChartSpec) -> Theme {
-    match spec.theme {
+    let mut theme = match spec.theme {
         ThemeName::Light => Theme::light(),
         ThemeName::Dark => Theme::dark(),
+    };
+    if let Some(colors) = &spec.colors {
+        apply_color(colors.background.as_deref(), &mut theme.background);
+        apply_color(colors.foreground.as_deref(), &mut theme.foreground);
+        apply_color(colors.muted.as_deref(), &mut theme.muted);
+        apply_color(colors.grid.as_deref(), &mut theme.grid);
+        apply_color(colors.axis.as_deref(), &mut theme.axis);
+        apply_color(colors.panel.as_deref(), &mut theme.panel);
+    }
+    theme
+}
+
+fn apply_color(color: Option<&str>, target: &mut String) {
+    if let Some(value) = color.and_then(|value| crate::svg::css_color(value).ok()) {
+        *target = value;
     }
 }
 
@@ -16,7 +31,7 @@ pub fn begin(spec: &ChartSpec) -> (Svg, Theme) {
         0.0,
         spec.width as f64,
         spec.height as f64,
-        theme.background,
+        &theme.background,
         0.0,
     );
     if let Some(title) = &spec.title {
@@ -25,7 +40,7 @@ pub fn begin(spec: &ChartSpec) -> (Svg, Theme) {
             30.0,
             title,
             18.0,
-            theme.foreground,
+            &theme.foreground,
             "middle",
         );
     }
@@ -157,7 +172,7 @@ pub fn scale(value: f64, min: f64, max: f64, start: f64, end: f64) -> f64 {
 #[allow(clippy::too_many_arguments)]
 pub fn draw_numeric_axes(
     svg: &mut Svg,
-    theme: Theme,
+    theme: &Theme,
     area: PlotArea,
     x_min: f64,
     x_max: f64,
@@ -167,25 +182,25 @@ pub fn draw_numeric_axes(
 ) {
     for tick in ticks(y_min, y_max, 5) {
         let y = scale(tick, y_min, y_max, area.bottom(), area.y);
-        svg.line(area.x, y, area.right(), y, theme.grid, 1.0);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
         svg.text(
             area.x - 8.0,
             y + 4.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }
     for tick in ticks(x_min, x_max, 6) {
         let x = scale(tick, x_min, x_max, area.x, area.right());
-        svg.line(x, area.y, x, area.bottom(), theme.grid, 0.7);
+        svg.line(x, area.y, x, area.bottom(), &theme.grid, 0.7);
         svg.text(
             x,
             area.bottom() + 18.0,
             &fmt_num(tick),
             11.0,
-            theme.muted,
+            &theme.muted,
             "middle",
         );
     }
@@ -194,17 +209,17 @@ pub fn draw_numeric_axes(
         area.bottom(),
         area.right(),
         area.bottom(),
-        theme.axis,
+        &theme.axis,
         1.2,
     );
-    svg.line(area.x, area.y, area.x, area.bottom(), theme.axis, 1.2);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
     if let Some(label) = &spec.x_label {
         svg.text(
             area.x + area.width / 2.0,
             spec.height as f64 - 30.0,
             label,
             12.0,
-            theme.muted,
+            &theme.muted,
             "middle",
         );
     }
@@ -214,7 +229,7 @@ pub fn draw_numeric_axes(
             area.y + area.height / 2.0,
             label,
             12.0,
-            theme.muted,
+            &theme.muted,
             "middle",
             -90.0,
         );
@@ -223,7 +238,7 @@ pub fn draw_numeric_axes(
 
 pub fn draw_legend(
     svg: &mut Svg,
-    theme: Theme,
+    theme: &Theme,
     width: u32,
     height: u32,
     entries: &[(String, String)],
@@ -239,7 +254,7 @@ pub fn draw_legend(
     let mut x = ((width as f64 - estimated) / 2.0).max(12.0);
     for (label, color) in entries.iter().take(8) {
         svg.circle(x + 5.0, y - 4.0, 4.0, color);
-        svg.text(x + 13.0, y, label, 11.0, theme.muted, "start");
+        svg.text(x + 13.0, y, label, 11.0, &theme.muted, "start");
         x += 24.0 + label.len() as f64 * 6.4;
     }
 }
@@ -256,8 +271,12 @@ pub fn polyline_path(points: &[(f64, f64)]) -> String {
     d
 }
 
-pub fn series_color(series: &crate::model::Series, index: usize) -> Result<String, String> {
-    crate::svg::color_or_default(series.color.as_deref(), index)
+pub fn series_color(
+    series: &crate::model::Series,
+    index: usize,
+    palette: &[String],
+) -> Result<String, String> {
+    crate::svg::color_or_default(series.color.as_deref(), index, palette)
 }
 
 pub fn finite_points(series: &crate::model::Series) -> Vec<crate::model::Point> {

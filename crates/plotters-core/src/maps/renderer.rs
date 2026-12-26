@@ -189,13 +189,13 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
         .as_deref()
         .map(css_color)
         .transpose()?
-        .unwrap_or_else(|| theme.panel.to_string());
+        .unwrap_or_else(|| theme.panel.clone());
     let border = data
         .border_color
         .as_deref()
         .map(css_color)
         .transpose()?
-        .unwrap_or_else(|| theme.axis.to_string());
+        .unwrap_or_else(|| theme.axis.clone());
 
     let mut selectors = Vec::new();
     let mut unmatched = Vec::new();
@@ -299,7 +299,7 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
     svg.raw("</svg>");
 
     if legend {
-        draw_legend(&mut svg, theme, spec.width, spec.height, &legend_entries);
+        draw_legend(&mut svg, &theme, spec.width, spec.height, &legend_entries);
     }
     if let Some((min, max)) = numeric_extent {
         let gradient_w = 110.0;
@@ -321,7 +321,7 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
             gradient_y + 8.0,
             &fmt_num(min),
             10.0,
-            theme.muted,
+            &theme.muted,
             "start",
         );
         svg.text(
@@ -329,7 +329,7 @@ pub fn map(spec: &ChartSpec) -> Result<String, String> {
             gradient_y + 8.0,
             &fmt_num(max),
             10.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }

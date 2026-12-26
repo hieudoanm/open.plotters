@@ -115,7 +115,7 @@ pub fn streamgraph(spec: &ChartSpec) -> Result<String, String> {
         center_y,
         area.right(),
         center_y,
-        theme.grid,
+        &theme.grid,
         0.9,
         "4 5",
     );
@@ -138,12 +138,12 @@ pub fn streamgraph(spec: &ChartSpec) -> Result<String, String> {
             top_points.push((xs[index], top_y));
             bottom_points.push((xs[index], bottom_y));
         }
-        let color = series_color(series, series_index)?;
+        let color = series_color(series, series_index, &spec.palette)?;
         let fill = alpha_color(&color, "cc");
         svg.path(
             &layer_path(&top_points, &bottom_points),
             &fill,
-            Some((theme.background, 0.8)),
+            Some((&theme.background, 0.8)),
         );
     }
 
@@ -154,7 +154,7 @@ pub fn streamgraph(spec: &ChartSpec) -> Result<String, String> {
                 area.bottom() + 18.0,
                 label,
                 10.5,
-                theme.muted,
+                &theme.muted,
                 "end",
                 -35.0,
             );
@@ -164,7 +164,7 @@ pub fn streamgraph(spec: &ChartSpec) -> Result<String, String> {
                 area.bottom() + 20.0,
                 label,
                 11.0,
-                theme.muted,
+                &theme.muted,
                 "middle",
             );
         }
@@ -175,7 +175,7 @@ pub fn streamgraph(spec: &ChartSpec) -> Result<String, String> {
             spec.height as f64 - if legend { 32.0 } else { 10.0 },
             label,
             12.0,
-            theme.muted,
+            &theme.muted,
             "middle",
         );
     }
@@ -185,10 +185,10 @@ pub fn streamgraph(spec: &ChartSpec) -> Result<String, String> {
             .iter()
             .enumerate()
             .map(|(index, series)| {
-                series_color(series, index).map(|color| (series.name.clone(), color))
+                series_color(series, index, &spec.palette).map(|color| (series.name.clone(), color))
             })
             .collect::<Result<_, _>>()?;
-        draw_legend(&mut svg, theme, spec.width, spec.height, &entries);
+        draw_legend(&mut svg, &theme, spec.width, spec.height, &entries);
     }
     Ok(finish(spec, svg))
 }

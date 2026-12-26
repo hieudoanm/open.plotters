@@ -1,35 +1,35 @@
 use std::fmt::Write as _;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Theme {
-    pub background: &'static str,
-    pub foreground: &'static str,
-    pub muted: &'static str,
-    pub grid: &'static str,
-    pub axis: &'static str,
-    pub panel: &'static str,
+    pub background: String,
+    pub foreground: String,
+    pub muted: String,
+    pub grid: String,
+    pub axis: String,
+    pub panel: String,
 }
 
 impl Theme {
     pub fn light() -> Self {
         Self {
-            background: "#ffffff",
-            foreground: "#182230",
-            muted: "#667085",
-            grid: "#e4e7ec",
-            axis: "#98a2b3",
-            panel: "#f9fafb",
+            background: "#ffffff".into(),
+            foreground: "#182230".into(),
+            muted: "#667085".into(),
+            grid: "#e4e7ec".into(),
+            axis: "#98a2b3".into(),
+            panel: "#f9fafb".into(),
         }
     }
 
     pub fn dark() -> Self {
         Self {
-            background: "#101828",
-            foreground: "#f2f4f7",
-            muted: "#98a2b3",
-            grid: "#344054",
-            axis: "#667085",
-            panel: "#1d2939",
+            background: "#101828".into(),
+            foreground: "#f2f4f7".into(),
+            muted: "#98a2b3".into(),
+            grid: "#344054".into(),
+            axis: "#667085".into(),
+            panel: "#1d2939".into(),
         }
     }
 }
@@ -72,10 +72,21 @@ pub fn hex_color(color: &str) -> Result<String, String> {
     }
 }
 
-pub fn color_or_default(color: Option<&str>, index: usize) -> Result<String, String> {
+pub fn palette_color(palette: &[String], index: usize) -> Result<String, String> {
+    if palette.is_empty() {
+        return Ok(color_at(index).to_string());
+    }
+    css_color(&palette[index % palette.len()])
+}
+
+pub fn color_or_default(
+    color: Option<&str>,
+    index: usize,
+    palette: &[String],
+) -> Result<String, String> {
     color
         .map(css_color)
-        .unwrap_or_else(|| Ok(color_at(index).to_string()))
+        .unwrap_or_else(|| palette_color(palette, index))
 }
 
 pub fn escape(value: &str) -> String {

@@ -553,3 +553,71 @@ fn every_embedded_map_asset_renders() {
     }
     assert_eq!(count, 421);
 }
+
+#[test]
+fn palette_overrides_default_data_colors() {
+    let svg = render_json(
+        r##"{"type":"pie","palette":["#ff0000","#00ff00","#0000ff"],
+        "values":[{"label":"a","value":1},{"label":"b","value":2},{"label":"c","value":3},{"label":"d","value":4}]}"##,
+    )
+    .unwrap()
+    .svg;
+    assert!(svg.contains("#ff0000"), "{svg}");
+    assert!(svg.contains("#00ff00"), "{svg}");
+    assert!(svg.contains("#0000ff"), "{svg}");
+    // the fourth slice cycles back to the first palette color (slice + legend swatch)
+    assert_eq!(svg.matches("#ff0000").count(), 4, "{svg}");
+    assert!(!svg.contains("#2563eb"), "{svg}");
+}
+
+#[test]
+fn palette_applies_to_series_colors() {
+    let svg = render_json(
+        r##"{"type":"line","palette":["#111111","#222222"],
+        "series":[
+          {"name":"a","points":[{"x":1,"y":1},{"x":2,"y":2}]},
+          {"name":"b","color":"#abcdef","points":[{"x":1,"y":2},{"x":2,"y":1}]}
+        ]}"##,
+    )
+    .unwrap()
+    .svg;
+    assert!(svg.contains("#111111"), "{svg}");
+    // explicit series colors still win over the palette
+    assert!(svg.contains("#abcdef"), "{svg}");
+    assert!(!svg.contains("#222222"), "{svg}");
+}
+
+#[test]
+fn theme_color_overrides_restyle_chart_chrome() {
+    let svg = render_json(
+        r##"{"type":"column","title":"T","colors":{"background":"#000000","foreground":"#eeeeee","grid":"#333333","axis":"#555555","muted":"#777777","panel":"#111111"},
+        "values":[{"label":"a","value":1}]}"##,
+    )
+    .unwrap()
+    .svg;
+    assert!(svg.contains("fill=\"#000000\""), "{svg}");
+    assert!(svg.contains("#eeeeee"), "{svg}");
+    assert!(svg.contains("#333333"), "{svg}");
+    assert!(svg.contains("#555555"), "{svg}");
+}
+
+#[test]
+fn invalid_palette_and_theme_colors_are_rejected() {
+    for spec in [
+        r##"{"type":"pie","palette":["url(evil)"],"values":[{"label":"a","value":1}]}"##,
+        r##"{"type":"pie","palette":["red;"],"values":[{"label":"a","value":1}]}"##,
+        r##"{"type":"pie","colors":{"background":"<script>"},"values":[{"label":"a","value":1}]}"##,
+        r##"{"type":"pie","colors":{"grid":"url(x)"},"values":[{"label":"a","value":1}]}"##,
+    ] {
+        let error = render_json(spec).unwrap_err();
+        assert!(error.contains("invalid color"), "{error}");
+    }
+}
+
+#[test]
+fn empty_palette_falls_back_to_default_colors() {
+    let svg = render_json(r##"{"type":"pie","palette":[],"values":[{"label":"a","value":1}]}"##)
+        .unwrap()
+        .svg;
+    assert!(svg.contains("#2563eb"), "{svg}");
+}

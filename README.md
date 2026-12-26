@@ -13,8 +13,8 @@ native Rust crate, Python, or the browser via WebAssembly.
 - **24 statistical chart types** — XY, categorical, grouped/stacked,
   distribution, matrix, flow and part-to-whole charts, plus geographic maps and
   legislative layouts.
-- **One JSON spec** — `type`, `theme`, labels and series in, one self-contained
-  `<svg>` document out. No canvas, no DOM required.
+- **One JSON spec** — `type`, `theme`, `palette`, `colors`, labels and series
+  in, one self-contained `<svg>` document out. No canvas, no DOM required.
 - **Runs anywhere** — pure Rust core compiles to native and
   `wasm32-unknown-unknown`; output is byte-identical on every platform.
 - **Embedded world atlas** — a 226-entry atlas of outline and hexagon SVG maps

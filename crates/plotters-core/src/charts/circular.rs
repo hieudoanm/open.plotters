@@ -74,7 +74,7 @@ pub fn circular(spec: &ChartSpec, donut: bool) -> Result<String, String> {
             continue;
         }
         let sweep = value.value / total * 360.0;
-        let color = color_or_default(value.color.as_deref(), index)?;
+        let color = color_or_default(value.color.as_deref(), index, &spec.palette)?;
         if positive_count == 1 && sweep >= 359.999 {
             if donut {
                 svg.stroked_circle(
@@ -92,7 +92,7 @@ pub fn circular(spec: &ChartSpec, donut: bool) -> Result<String, String> {
             svg.path(
                 &slice_path(cx, cy, radius, inner, angle, angle + sweep),
                 &color,
-                Some((theme.background, 1.0)),
+                Some((&theme.background, 1.0)),
             );
         }
         if sweep >= 18.0 {
@@ -113,24 +113,24 @@ pub fn circular(spec: &ChartSpec, donut: bool) -> Result<String, String> {
             cy - 2.0,
             &fmt_num(total),
             20.0,
-            theme.foreground,
+            &theme.foreground,
             "middle",
         );
-        svg.text(cx, cy + 17.0, "total", 11.0, theme.muted, "middle");
+        svg.text(cx, cy + 17.0, "total", 11.0, &theme.muted, "middle");
     }
     let legend_x = spec.width as f64 * 0.64;
     let rows = spec.values.len();
     let start_y = (cy - rows as f64 * 11.0).max(48.0);
     for (index, value) in spec.values.iter().enumerate() {
         let y = start_y + index as f64 * 23.0;
-        let color = color_or_default(value.color.as_deref(), index)?;
+        let color = color_or_default(value.color.as_deref(), index, &spec.palette)?;
         svg.circle(legend_x, y - 4.0, 5.0, &color);
         svg.text(
             legend_x + 12.0,
             y,
             &value.label,
             12.0,
-            theme.foreground,
+            &theme.foreground,
             "start",
         );
         let detail = format!(
@@ -143,7 +143,7 @@ pub fn circular(spec: &ChartSpec, donut: bool) -> Result<String, String> {
             y,
             &detail,
             11.0,
-            theme.muted,
+            &theme.muted,
             "end",
         );
     }

@@ -105,13 +105,13 @@ pub(super) fn hemicycle(spec: &ChartSpec, total: usize) -> String {
     svg.raw("</g>");
 
     let majority = total / 2 + 1;
-    svg.dashed_line(cx, cy - outer - 3.0, cx, cy + 2.0, theme.axis, 1.2, "4 4");
+    svg.dashed_line(cx, cy - outer - 3.0, cx, cy + 2.0, &theme.axis, 1.2, "4 4");
     svg.text(
         cx + 5.0,
         cy - outer - 7.0,
         &format!("majority {majority}"),
         10.5,
-        theme.muted,
+        &theme.muted,
         "start",
     );
     svg.bold_text(
@@ -119,7 +119,7 @@ pub(super) fn hemicycle(spec: &ChartSpec, total: usize) -> String {
         cy - inner * 0.48,
         &total.to_string(),
         24.0,
-        theme.foreground,
+        &theme.foreground,
         "middle",
     );
     svg.text(
@@ -127,11 +127,11 @@ pub(super) fn hemicycle(spec: &ChartSpec, total: usize) -> String {
         cy - inner * 0.48 + 18.0,
         "seats",
         11.0,
-        theme.muted,
+        &theme.muted,
         "middle",
     );
-    svg.line(cx - outer - 8.0, cy, cx + outer + 8.0, cy, theme.axis, 1.1);
-    draw_legend(&mut svg, theme, spec);
+    svg.line(cx - outer - 8.0, cy, cx + outer + 8.0, cy, &theme.axis, 1.1);
+    draw_legend(&mut svg, &theme, spec);
     finish(spec, svg)
 }
 

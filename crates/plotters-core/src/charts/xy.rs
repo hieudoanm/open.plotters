@@ -54,7 +54,7 @@ fn legend_entries(spec: &ChartSpec) -> Result<Vec<(String, String)>, String> {
         .iter()
         .enumerate()
         .map(|(index, series)| {
-            series_color(series, index).map(|color| (series.name.clone(), color))
+            series_color(series, index, &spec.palette).map(|color| (series.name.clone(), color))
         })
         .collect()
 }
@@ -74,9 +74,9 @@ pub fn line(spec: &ChartSpec) -> Result<String, String> {
     let (mut svg, theme) = crate::render::begin(spec);
     let legend = spec.show_legend && spec.series.len() > 1;
     let area = cartesian_area(spec, legend);
-    draw_numeric_axes(&mut svg, theme, area, x_min, x_max, y_min, y_max, spec);
+    draw_numeric_axes(&mut svg, &theme, area, x_min, x_max, y_min, y_max, spec);
     for (index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, index)?;
+        let color = series_color(series, index, &spec.palette)?;
         let mut points = finite_points(series);
         points.sort_by(|a, b| a.x.total_cmp(&b.x));
         let coords: Vec<(f64, f64)> = points
@@ -90,13 +90,13 @@ pub fn line(spec: &ChartSpec) -> Result<String, String> {
             .collect();
         svg.path(&polyline_path(&coords), "none", Some((&color, 2.4)));
         for (x, y) in coords {
-            svg.stroked_circle(x, y, 3.2, theme.background, &color, 1.8);
+            svg.stroked_circle(x, y, 3.2, &theme.background, &color, 1.8);
         }
     }
     if legend {
         draw_legend(
             &mut svg,
-            theme,
+            &theme,
             spec.width,
             spec.height,
             &legend_entries(spec)?,
@@ -121,7 +121,7 @@ pub fn area_chart(spec: &ChartSpec) -> Result<String, String> {
     let (mut svg, theme) = crate::render::begin(spec);
     let legend = spec.show_legend && spec.series.len() > 1;
     let area = cartesian_area(spec, legend);
-    draw_numeric_axes(&mut svg, theme, area, x_min, x_max, y_min, y_max, spec);
+    draw_numeric_axes(&mut svg, &theme, area, x_min, x_max, y_min, y_max, spec);
     let zero_y = scale(
         0.0_f64.clamp(y_min, y_max),
         y_min,
@@ -130,7 +130,7 @@ pub fn area_chart(spec: &ChartSpec) -> Result<String, String> {
         area.y,
     );
     for (index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, index)?;
+        let color = series_color(series, index, &spec.palette)?;
         let mut points = finite_points(series);
         points.sort_by(|a, b| a.x.total_cmp(&b.x));
         let coords: Vec<(f64, f64)> = points
@@ -158,7 +158,7 @@ pub fn area_chart(spec: &ChartSpec) -> Result<String, String> {
     if legend {
         draw_legend(
             &mut svg,
-            theme,
+            &theme,
             spec.width,
             spec.height,
             &legend_entries(spec)?,
@@ -182,19 +182,19 @@ pub fn scatter(spec: &ChartSpec) -> Result<String, String> {
     let (mut svg, theme) = crate::render::begin(spec);
     let legend = spec.show_legend && spec.series.len() > 1;
     let area = cartesian_area(spec, legend);
-    draw_numeric_axes(&mut svg, theme, area, x_min, x_max, y_min, y_max, spec);
+    draw_numeric_axes(&mut svg, &theme, area, x_min, x_max, y_min, y_max, spec);
     for (index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, index)?;
+        let color = series_color(series, index, &spec.palette)?;
         for point in finite_points(series) {
             let x = scale(point.x, x_min, x_max, area.x, area.right());
             let y = scale(point.y, y_min, y_max, area.bottom(), area.y);
-            svg.stroked_circle(x, y, 4.2, &color, theme.background, 1.2);
+            svg.stroked_circle(x, y, 4.2, &color, &theme.background, 1.2);
         }
     }
     if legend {
         draw_legend(
             &mut svg,
-            theme,
+            &theme,
             spec.width,
             spec.height,
             &legend_entries(spec)?,
@@ -225,9 +225,9 @@ pub fn bubble(spec: &ChartSpec) -> Result<String, String> {
     let (mut svg, theme) = crate::render::begin(spec);
     let legend = spec.show_legend && spec.series.len() > 1;
     let area = cartesian_area(spec, legend);
-    draw_numeric_axes(&mut svg, theme, area, x_min, x_max, y_min, y_max, spec);
+    draw_numeric_axes(&mut svg, &theme, area, x_min, x_max, y_min, y_max, spec);
     for (index, series) in spec.series.iter().enumerate() {
-        let color = series_color(series, index)?;
+        let color = series_color(series, index, &spec.palette)?;
         for point in finite_points(series) {
             let x = scale(point.x, x_min, x_max, area.x, area.right());
             let y = scale(point.y, y_min, y_max, area.bottom(), area.y);
@@ -251,7 +251,7 @@ pub fn bubble(spec: &ChartSpec) -> Result<String, String> {
     if legend {
         draw_legend(
             &mut svg,
-            theme,
+            &theme,
             spec.width,
             spec.height,
             &legend_entries(spec)?,
