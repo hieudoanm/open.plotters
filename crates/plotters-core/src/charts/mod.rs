@@ -9,5 +9,6 @@ pub mod lollipop;
 pub mod matrix;
 pub mod polar_area;
 pub mod radar;
+pub mod radial_bar;
 pub mod streamgraph;
 pub mod xy;

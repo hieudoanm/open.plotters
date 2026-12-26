@@ -1,7 +1,7 @@
 use crate::model::ChartSpec;
 use crate::render::{
-    begin, cartesian_area, draw_legend, extent, finish, include_zero, pad_range, require_series,
-    scale, series_color, ticks, validate_size,
+    begin, cartesian_area, draw_legend, extent, finish, include_zero, pad_range, polyline_path,
+    require_series, scale, series_color, ticks, validate_size,
 };
 use crate::svg::{alpha_color, color_or_default, coord, fmt_num};
 
@@ -372,5 +372,423 @@ pub fn violin(spec: &ChartSpec) -> Result<String, String> {
             );
         }
     }
+    Ok(finish(spec, svg))
+}
+
+fn shared_value_range(datasets: &[Vec<f64>], what: &str) -> Result<(f64, f64), String> {
+    let Some((raw_min, raw_max)) = extent(datasets.iter().flatten().copied()) else {
+        return Err(format!("{what} requires numeric values"));
+    };
+    if (raw_max - raw_min).abs() < f64::EPSILON {
+        return Err(format!("{what} values must not all be identical"));
+    }
+    Ok((raw_min, raw_max))
+}
+
+fn kernel_densities(values: &[f64], raw_min: f64, range: f64, samples: usize) -> Vec<(f64, f64)> {
+    let bandwidth = (range / 8.0).max(f64::EPSILON);
+    let normalization = values.len() as f64 * bandwidth * (2.0 * std::f64::consts::PI).sqrt();
+    (0..samples)
+        .map(|sample| {
+            let ratio = sample as f64 / (samples - 1) as f64;
+            let center = raw_min + ratio * range;
+            let density = values
+                .iter()
+                .map(|value| {
+                    let distance = (value - center) / bandwidth;
+                    (-0.5 * distance * distance).exp()
+                })
+                .sum::<f64>()
+                / normalization;
+            (center, density)
+        })
+        .collect()
+}
+
+fn horizontal_value_axis(
+    svg: &mut crate::svg::Svg,
+    theme: &crate::svg::Theme,
+    area: crate::svg::PlotArea,
+    min: f64,
+    max: f64,
+) {
+    for tick in ticks(min, max, 6) {
+        let x = scale(tick, min, max, area.x, area.right());
+        svg.line(x, area.y, x, area.bottom(), &theme.grid, 0.7);
+        svg.text(
+            x,
+            area.bottom() + 18.0,
+            &fmt_num(tick),
+            11.0,
+            &theme.muted,
+            "middle",
+        );
+    }
+    svg.line(
+        area.x,
+        area.bottom(),
+        area.right(),
+        area.bottom(),
+        &theme.axis,
+        1.2,
+    );
+}
+
+fn sample_legend(
+    spec: &ChartSpec,
+    svg: &mut crate::svg::Svg,
+    theme: &crate::svg::Theme,
+) -> Result<(), String> {
+    if !spec.show_legend || spec.series.len() < 2 {
+        return Ok(());
+    }
+    let entries: Vec<(String, String)> = spec
+        .series
+        .iter()
+        .enumerate()
+        .map(|(index, series)| {
+            series_color(series, index, &spec.palette).map(|color| (series.name.clone(), color))
+        })
+        .collect::<Result<_, _>>()?;
+    draw_legend(svg, theme, spec.width, spec.height, &entries);
+    Ok(())
+}
+
+pub fn strip_plot(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    let datasets = numeric_values(spec)?;
+    let (raw_min, raw_max) = shared_value_range(&datasets, "strip plot")?;
+    let (min, max) = pad_range(raw_min, raw_max);
+    let (mut svg, theme) = begin(spec);
+    let area = cartesian_area(spec, false);
+    for tick in ticks(min, max, 5) {
+        let y = scale(tick, min, max, area.bottom(), area.y);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
+        svg.text(
+            area.x - 8.0,
+            y + 4.0,
+            &fmt_num(tick),
+            11.0,
+            &theme.muted,
+            "end",
+        );
+    }
+    svg.line(
+        area.x,
+        area.bottom(),
+        area.right(),
+        area.bottom(),
+        &theme.axis,
+        1.2,
+    );
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
+    let band = area.width / datasets.len() as f64;
+    let jitter_width = band * 0.52;
+    for (index, values) in datasets.iter().enumerate() {
+        let center_x = area.x + band * (index as f64 + 0.5);
+        let color = series_color(&spec.series[index], index, &spec.palette)?;
+        for (point_index, value) in values.iter().enumerate() {
+            // deterministic golden-ratio jitter keeps output byte-stable
+            let phase = (point_index as f64 * 0.618_033_988_749_894_9).fract() - 0.5;
+            let x = center_x + phase * jitter_width;
+            let y = scale(*value, min, max, area.bottom(), area.y);
+            svg.stroked_circle(
+                x,
+                y,
+                3.0,
+                &alpha_color(&color, "aa"),
+                &theme.background,
+                0.8,
+            );
+        }
+        series_label(
+            spec,
+            &mut svg,
+            &theme,
+            area,
+            index,
+            center_x,
+            datasets.len(),
+        );
+    }
+    Ok(finish(spec, svg))
+}
+
+fn series_label(
+    spec: &ChartSpec,
+    svg: &mut crate::svg::Svg,
+    theme: &crate::svg::Theme,
+    area: crate::svg::PlotArea,
+    index: usize,
+    x: f64,
+    count: usize,
+) {
+    let name = spec
+        .series
+        .get(index)
+        .map(|series| series.name.as_str())
+        .unwrap_or("series");
+    if count > 5 {
+        svg.rotated_text(
+            x,
+            area.bottom() + 16.0,
+            name,
+            10.5,
+            &theme.muted,
+            "end",
+            -35.0,
+        );
+    } else {
+        svg.text(x, area.bottom() + 19.0, name, 11.0, &theme.muted, "middle");
+    }
+}
+
+pub fn beeswarm(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    let datasets = numeric_values(spec)?;
+    let (raw_min, raw_max) = shared_value_range(&datasets, "beeswarm")?;
+    let (min, max) = pad_range(raw_min, raw_max);
+    let (mut svg, theme) = begin(spec);
+    let area = cartesian_area(spec, false);
+    for tick in ticks(min, max, 5) {
+        let y = scale(tick, min, max, area.bottom(), area.y);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
+        svg.text(
+            area.x - 8.0,
+            y + 4.0,
+            &fmt_num(tick),
+            11.0,
+            &theme.muted,
+            "end",
+        );
+    }
+    svg.line(
+        area.x,
+        area.bottom(),
+        area.right(),
+        area.bottom(),
+        &theme.axis,
+        1.2,
+    );
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
+    let band = area.width / datasets.len() as f64;
+    let radius = (band * 0.07).clamp(2.4, 5.0);
+    let range = max - min;
+    // bin dots vertically, then stack each bin symmetrically around the center
+    let bin_count = ((area.height / (radius * 1.7)) as usize).clamp(8, 64);
+    for (index, values) in datasets.iter().enumerate() {
+        let center_x = area.x + band * (index as f64 + 0.5);
+        let color = series_color(&spec.series[index], index, &spec.palette)?;
+        let mut bins: Vec<Vec<f64>> = vec![Vec::new(); bin_count];
+        for value in values {
+            let ratio = (value - min) / range;
+            let bin = ((1.0 - ratio) * (bin_count - 1) as f64).round() as usize;
+            bins[bin.min(bin_count - 1)].push(*value);
+        }
+        let max_half = band * 0.42;
+        for bin in bins {
+            let slots = bin.len();
+            for (slot, value) in bin.iter().enumerate() {
+                let offset_index = slot as f64 - (slots as f64 - 1.0) / 2.0;
+                let offset = (offset_index * radius * 2.3).clamp(-max_half, max_half);
+                let y = scale(*value, min, max, area.bottom(), area.y);
+                svg.circle(center_x + offset, y, radius, &alpha_color(&color, "cc"));
+            }
+        }
+        series_label(
+            spec,
+            &mut svg,
+            &theme,
+            area,
+            index,
+            center_x,
+            datasets.len(),
+        );
+    }
+    Ok(finish(spec, svg))
+}
+
+pub fn density(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    let datasets = numeric_values(spec)?;
+    let (raw_min, raw_max) = shared_value_range(&datasets, "density")?;
+    let range = raw_max - raw_min;
+    let samples = 61usize;
+    let curves: Vec<Vec<(f64, f64)>> = datasets
+        .iter()
+        .map(|values| kernel_densities(values, raw_min, range, samples))
+        .collect();
+    let max_density = curves
+        .iter()
+        .flat_map(|curve| curve.iter().map(|(_, density)| *density))
+        .fold(0.0_f64, f64::max);
+    if max_density <= 0.0 {
+        return Err("density estimation produced no mass".into());
+    }
+    let (y_min, y_max) = include_zero(0.0, max_density);
+    let (mut svg, theme) = begin(spec);
+    let legend = spec.show_legend && spec.series.len() > 1;
+    let area = cartesian_area(spec, legend);
+    for tick in ticks(y_min, y_max, 4) {
+        let y = scale(tick, y_min, y_max, area.bottom(), area.y);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
+        svg.text(
+            area.x - 8.0,
+            y + 4.0,
+            &fmt_num(tick),
+            11.0,
+            &theme.muted,
+            "end",
+        );
+    }
+    horizontal_value_axis(&mut svg, &theme, area, raw_min, raw_max);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
+    for (index, curve) in curves.iter().enumerate() {
+        let color = series_color(&spec.series[index], index, &spec.palette)?;
+        let coords: Vec<(f64, f64)> = curve
+            .iter()
+            .map(|(center, value)| {
+                (
+                    scale(*center, raw_min, raw_max, area.x, area.right()),
+                    scale(*value, y_min, y_max, area.bottom(), area.y),
+                )
+            })
+            .collect();
+        if let (Some((first_x, _)), Some((last_x, _))) = (coords.first(), coords.last()) {
+            let mut fill = polyline_path(&coords);
+            fill.push_str(&format!(
+                " L {} {} L {} {} Z",
+                coord(*last_x),
+                coord(area.bottom()),
+                coord(*first_x),
+                coord(area.bottom())
+            ));
+            svg.path(&fill, &alpha_color(&color, "2e"), None);
+        }
+        svg.path(&polyline_path(&coords), "none", Some((&color, 2.2)));
+    }
+    sample_legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}
+
+pub fn ridgeline(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    let datasets = numeric_values(spec)?;
+    let (raw_min, raw_max) = shared_value_range(&datasets, "ridgeline")?;
+    let range = raw_max - raw_min;
+    let samples = 61usize;
+    let curves: Vec<Vec<(f64, f64)>> = datasets
+        .iter()
+        .map(|values| kernel_densities(values, raw_min, range, samples))
+        .collect();
+    let max_density = curves
+        .iter()
+        .flat_map(|curve| curve.iter().map(|(_, density)| *density))
+        .fold(0.0_f64, f64::max);
+    if max_density <= 0.0 {
+        return Err("ridgeline estimation produced no mass".into());
+    }
+    let (mut svg, theme) = begin(spec);
+    let area = cartesian_area(spec, false);
+    horizontal_value_axis(&mut svg, &theme, area, raw_min, raw_max);
+    let rows = datasets.len();
+    let row_height = area.height / rows as f64;
+    let overlap = 1.7;
+    for (index, curve) in curves.iter().enumerate() {
+        let baseline = area.y + row_height * (index as f64 + 1.0);
+        let color = series_color(&spec.series[index], index, &spec.palette)?;
+        let coords: Vec<(f64, f64)> = curve
+            .iter()
+            .map(|(center, value)| {
+                let ratio = value / max_density;
+                (
+                    scale(*center, raw_min, raw_max, area.x, area.right()),
+                    baseline - ratio * row_height * overlap,
+                )
+            })
+            .collect();
+        let mut fill = polyline_path(&coords);
+        fill.push_str(&format!(
+            " L {} {} L {} {} Z",
+            coord(area.right()),
+            coord(baseline),
+            coord(area.x),
+            coord(baseline)
+        ));
+        svg.path(&fill, &alpha_color(&color, "b3"), None);
+        svg.path(&polyline_path(&coords), "none", Some((&color, 1.6)));
+        svg.line(area.x, baseline, area.right(), baseline, &theme.grid, 0.7);
+        svg.text(
+            area.x - 9.0,
+            baseline - row_height * 0.28,
+            &spec.series[index].name,
+            11.0,
+            &theme.muted,
+            "end",
+        );
+    }
+    Ok(finish(spec, svg))
+}
+
+pub fn ecdf(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    let datasets = numeric_values(spec)?;
+    let (raw_min, raw_max) = shared_value_range(&datasets, "ecdf")?;
+    let (mut svg, theme) = begin(spec);
+    let legend = spec.show_legend && spec.series.len() > 1;
+    let area = cartesian_area(spec, legend);
+    for percent in [0.0, 25.0, 50.0, 75.0, 100.0] {
+        let y = scale(percent, 0.0, 100.0, area.bottom(), area.y);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 1.0);
+        svg.text(
+            area.x - 8.0,
+            y + 4.0,
+            &format!("{}%", fmt_num(percent)),
+            10.5,
+            &theme.muted,
+            "end",
+        );
+    }
+    horizontal_value_axis(&mut svg, &theme, area, raw_min, raw_max);
+    svg.line(area.x, area.y, area.x, area.bottom(), &theme.axis, 1.2);
+    for (index, values) in datasets.iter().enumerate() {
+        let color = series_color(&spec.series[index], index, &spec.palette)?;
+        let mut sorted = values.clone();
+        sorted.sort_by(f64::total_cmp);
+        let count = sorted.len() as f64;
+        let mut d = String::new();
+        let first_x = scale(sorted[0], raw_min, raw_max, area.x, area.right());
+        d.push_str(&format!(
+            "M {} {}",
+            coord(area.x.min(first_x)),
+            coord(area.bottom())
+        ));
+        for (position, value) in sorted.iter().enumerate() {
+            let x = scale(*value, raw_min, raw_max, area.x, area.right());
+            let y_before = scale(
+                position as f64 / count * 100.0,
+                0.0,
+                100.0,
+                area.bottom(),
+                area.y,
+            );
+            let y_after = scale(
+                (position as f64 + 1.0) / count * 100.0,
+                0.0,
+                100.0,
+                area.bottom(),
+                area.y,
+            );
+            d.push_str(&format!(
+                " L {} {} L {} {}",
+                coord(x),
+                coord(y_before),
+                coord(x),
+                coord(y_after)
+            ));
+        }
+        svg.path(&d, "none", Some((&color, 2.2)));
+    }
+    sample_legend(spec, &mut svg, &theme)?;
     Ok(finish(spec, svg))
 }

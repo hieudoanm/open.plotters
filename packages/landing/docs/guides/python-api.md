@@ -33,8 +33,8 @@ useful for form validation and batch jobs.
 
 ### `chart_types() -> list[dict]`
 
-Metadata for all 27 chart kinds: `kind`, `title`, `description`, `data` (a
-payload-shape hint) and `basic`. The `basic` flag is true for the 24 general
+Metadata for all 39 chart kinds: `kind`, `title`, `description`, `data` (a
+payload-shape hint) and `basic`. The `basic` flag is true for the 36 general
 statistical kinds.
 
 ### `example_chart(kind: str) -> dict | None`

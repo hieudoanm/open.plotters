@@ -1,15 +1,18 @@
 # 02 — Features
 
-## Chart kinds (27)
+## Chart kinds (39)
 
-Twenty-four general statistical kinds:
+Thirty-six general statistical kinds:
 
-- XY: `line`, `area`, `scatter`, `bubble`
-- Categorical: `bar`, `column`, `lollipop`, `pie`, `donut`, `polar_area`
+- XY: `line`, `area`, `step_line`, `scatter`, `bubble`
+- Categorical: `bar`, `column`, `lollipop`, `dot_plot`, `pareto`, `pie`,
+  `donut`, `polar_area`, `radial_bar`
 - Grouped/stacked categories: `grouped_column`, `stacked_column`, `grouped_bar`,
   `stacked_bar`, `streamgraph`
-- Distribution: `histogram`, `boxplot`, `violin`
-- Multivariate/grid: `radar`, `heatmap`
+- Distribution: `histogram`, `boxplot`, `violin`, `strip_plot`, `beeswarm`,
+  `density`, `ridgeline`, `ecdf`
+- Multivariate/grid: `radar`, `heatmap`, `dumbbell`, `slope`,
+  `parallel_coordinates`
 - Flow/part-to-whole: `waterfall`, `funnel`, `gauge`, `treemap`
 
 Specialized kinds:
@@ -19,15 +22,17 @@ Specialized kinds:
 
 Aliases accepted by `ChartKind::parse`: `horizontal_bar`, `vertical_bar`,
 `clustered_column`, `clustered_bar`, `doughnut`, `stream_graph`, `stream`,
-`lollipop_chart`, `polar-area`, `rose`, `nightingale`, `box_plot`,
+`lollipop_chart`, `polar-area`, `rose`, `nightingale`, `step`, `cleveland`,
+`pareto_chart`, `radial-bar`, `jitter`, `swarm`, `kde`, `joyplot`,
+`empirical_cdf`, `dumbbell_chart`, `slopegraph`, `parallel`, `box_plot`,
 `violin_plot`, `heat_map`, `spider`, `choropleth`, `semicircle`, `westminster`
 and `opposing-benches`.
 
 ## Spec format
 
-Top-level: `type` (required), `theme`, `title`, `x_label`, `y_label`, `width`,
-`height`, plus kind-specific payloads (`series`, `values`, `heatmap`, `map`,
-`labels`, `parties`). Unknown fields ignored.
+Top-level: `type` (required), `theme`, `palette`, `colors`, `title`, `x_label`,
+`y_label`, `width`, `height`, plus kind-specific payloads (`series`, `values`,
+`heatmap`, `map`, `labels`, `parties`). Unknown fields ignored.
 
 ## Host APIs
 

@@ -5,8 +5,8 @@ use plot::{
 
 #[test]
 fn examples_validate_against_declared_kind() {
-    assert_eq!(chart_types().len(), 27);
-    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 24);
+    assert_eq!(chart_types().len(), 39);
+    assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 36);
     for item in chart_types() {
         let example = example_chart(&item.kind).unwrap();
         assert_eq!(example["type"].as_str().unwrap(), item.kind);
@@ -620,4 +620,184 @@ fn empty_palette_falls_back_to_default_colors() {
         .unwrap()
         .svg;
     assert!(svg.contains("#2563eb"), "{svg}");
+}
+
+#[test]
+fn new_chart_kind_aliases_are_accepted() {
+    let cases = [
+        (
+            r#"{"type":"step","series":[{"name":"s","points":[{"x":1,"y":1},{"x":2,"y":2}]}]}"#,
+            "step_line",
+        ),
+        (
+            r#"{"type":"cleveland","values":[{"label":"a","value":1}]}"#,
+            "dot_plot",
+        ),
+        (
+            r#"{"type":"pareto_chart","values":[{"label":"a","value":1}]}"#,
+            "pareto",
+        ),
+        (
+            r#"{"type":"radial-bar","values":[{"label":"a","value":1}]}"#,
+            "radial_bar",
+        ),
+        (
+            r#"{"type":"jitter","series":[{"name":"s","values":[1,2,3]}]}"#,
+            "strip_plot",
+        ),
+        (
+            r#"{"type":"swarm","series":[{"name":"s","values":[1,2,3]}]}"#,
+            "beeswarm",
+        ),
+        (
+            r#"{"type":"kde","series":[{"name":"s","values":[1,2,3]}]}"#,
+            "density",
+        ),
+        (
+            r#"{"type":"joyplot","series":[{"name":"s","values":[1,2,3]}]}"#,
+            "ridgeline",
+        ),
+        (
+            r#"{"type":"empirical_cdf","series":[{"name":"s","values":[1,2,3]}]}"#,
+            "ecdf",
+        ),
+        (
+            r#"{"type":"dumbbell_chart","labels":["a"],"series":[{"name":"x","values":[1]},{"name":"y","values":[2]}]}"#,
+            "dumbbell",
+        ),
+        (
+            r#"{"type":"slopegraph","labels":["a","b"],"series":[{"name":"x","values":[1,2]}]}"#,
+            "slope",
+        ),
+        (
+            r#"{"type":"parallel","labels":["a","b"],"series":[{"name":"x","values":[1,2]}]}"#,
+            "parallel_coordinates",
+        ),
+    ];
+    for (spec, kind) in cases {
+        let output = render_json(spec).unwrap_or_else(|error| panic!("{kind}: {error}"));
+        assert_eq!(output.kind, kind);
+    }
+}
+
+#[test]
+fn new_chart_types_validate_their_payloads() {
+    let cases = [
+        (
+            r#"{"type":"step_line","series":[{"name":"s","points":[{"x":1,"y":1}]}]}"#,
+            "at least two points",
+        ),
+        (r#"{"type":"dot_plot","values":[]}"#, "values[]"),
+        (
+            r#"{"type":"pareto","values":[{"label":"a","value":-1}]}"#,
+            "non-negative",
+        ),
+        (
+            r#"{"type":"pareto","values":[{"label":"a","value":0}]}"#,
+            "positive",
+        ),
+        (
+            r#"{"type":"radial_bar","values":[{"label":"a","value":-2}]}"#,
+            "non-negative",
+        ),
+        (
+            r#"{"type":"radial_bar","values":[{"label":"a","value":0}]}"#,
+            "positive",
+        ),
+        (
+            r#"{"type":"strip_plot","series":[{"name":"s","values":[1,1,1]}]}"#,
+            "identical",
+        ),
+        (
+            r#"{"type":"beeswarm","series":[{"name":"s","values":[1,1,1]}]}"#,
+            "identical",
+        ),
+        (
+            r#"{"type":"density","series":[{"name":"s","values":[1,1,1]}]}"#,
+            "identical",
+        ),
+        (
+            r#"{"type":"ridgeline","series":[{"name":"s","values":[1,1,1]}]}"#,
+            "identical",
+        ),
+        (
+            r#"{"type":"ecdf","series":[{"name":"s","values":[1,1,1]}]}"#,
+            "identical",
+        ),
+        (
+            r#"{"type":"dumbbell","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "exactly two series",
+        ),
+        (
+            r#"{"type":"slope","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "at least two labels",
+        ),
+        (
+            r#"{"type":"parallel_coordinates","labels":["a"],"series":[{"name":"x","values":[1]}]}"#,
+            "at least two labels",
+        ),
+    ];
+    for (spec, expected) in cases {
+        let error = render_json(spec).unwrap_err();
+        assert!(
+            error.contains(expected),
+            "{error} should contain {expected}"
+        );
+    }
+}
+
+#[test]
+fn new_chart_types_render_distinct_marks() {
+    let step = render_json(&example_chart("step_line").unwrap().to_string()).unwrap();
+    assert!(step.svg.matches(" L ").count() >= 10, "{}", step.svg);
+
+    let dot_plot = render_json(&example_chart("dot_plot").unwrap().to_string()).unwrap();
+    assert!(dot_plot.svg.contains("<circle"), "{}", dot_plot.svg);
+
+    let pareto = render_json(&example_chart("pareto").unwrap().to_string()).unwrap();
+    assert!(pareto.svg.contains("100%"), "{}", pareto.svg);
+    assert!(pareto.svg.contains("<rect"), "{}", pareto.svg);
+
+    let radial_bar = render_json(&example_chart("radial_bar").unwrap().to_string()).unwrap();
+    assert!(
+        radial_bar.svg.contains("stroke-linecap=\"round\""),
+        "{}",
+        radial_bar.svg
+    );
+
+    for kind in ["strip_plot", "beeswarm", "density", "ridgeline", "ecdf"] {
+        let output = render_json(&example_chart(kind).unwrap().to_string())
+            .unwrap_or_else(|error| panic!("{kind}: {error}"));
+        assert!(output.svg.starts_with("<svg"), "{kind}");
+        assert!(output.svg.len() > 1000, "{kind} output suspiciously small");
+    }
+    let density = render_json(&example_chart("density").unwrap().to_string()).unwrap();
+    assert!(density.svg.contains("<path"), "{}", density.svg);
+    let ecdf = render_json(&example_chart("ecdf").unwrap().to_string()).unwrap();
+    assert!(ecdf.svg.contains("100%"), "{}", ecdf.svg);
+
+    let dumbbell = render_json(&example_chart("dumbbell").unwrap().to_string()).unwrap();
+    assert!(dumbbell.svg.contains("<line"), "{}", dumbbell.svg);
+    assert!(
+        dumbbell.svg.matches("<circle").count() >= 10,
+        "{}",
+        dumbbell.svg
+    );
+
+    let slope = render_json(&example_chart("slope").unwrap().to_string()).unwrap();
+    assert!(slope.svg.contains("Alpha"), "{}", slope.svg);
+
+    let parallel =
+        render_json(&example_chart("parallel_coordinates").unwrap().to_string()).unwrap();
+    assert!(parallel.svg.contains("Speed"), "{}", parallel.svg);
+}
+
+#[test]
+fn beeswarm_and_strip_plot_are_deterministic() {
+    for kind in ["beeswarm", "strip_plot"] {
+        let example = example_chart(kind).unwrap().to_string();
+        let first = render_json(&example).unwrap().svg;
+        let second = render_json(&example).unwrap().svg;
+        assert_eq!(first, second, "{kind} must be deterministic");
+    }
 }

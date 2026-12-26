@@ -252,7 +252,7 @@ const ChartGallery: FC = () => {
           </h3>
           <p className="text-base-content/60 mt-2">
             Every preview below is produced by the same Rust core through
-            WebAssembly — twenty-four statistical chart types in total.
+            WebAssembly — thirty-six statistical chart types in total.
           </p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

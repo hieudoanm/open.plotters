@@ -10,7 +10,7 @@ byte-identical SVG on every platform.
 
 - Home: https://hieudoanm.github.io/open.plotters/
 - Playground hub: https://hieudoanm.github.io/open.plotters/playground/
-- Charts playground (24 statistical kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
+- Charts playground (36 statistical kinds): https://hieudoanm.github.io/open.plotters/playground/charts/
 - Legislation playground (hemicycle + opposing benches): https://hieudoanm.github.io/open.plotters/playground/legislation/
 - Maps playground (outline subdivisions + hexagon cartograms): https://hieudoanm.github.io/open.plotters/playground/maps/
 
@@ -37,12 +37,14 @@ byte-identical SVG on every platform.
   - Parse → validate → layout → emit; pure functions, no clocks/randomness;
     self-contained SVG with no external runtime resources.
 - Chart types: https://hieudoanm.github.io/open.plotters/docs/guides/chart-types/
-  - XY (line, area, scatter, bubble), categorical (bar, column, lollipop, pie,
-    donut, polar area), grouped/stacked categories (grouped_column,
-    stacked_column, grouped_bar, stacked_bar, streamgraph), distributions
-    (histogram, boxplot, violin), matrix and multivariate charts (heatmap,
-    radar), flow and part-to-whole charts (waterfall, funnel, gauge, treemap),
-    map and assembly charts (hemicycle, opposing benches).
+  - XY (line, area, step line, scatter, bubble), categorical (bar, column,
+    lollipop, dot plot, pareto, pie, donut, polar area, radial bar),
+    grouped/stacked categories (grouped_column, stacked_column, grouped_bar,
+    stacked_bar, streamgraph), distributions (histogram, boxplot, violin,
+    strip plot, beeswarm, density, ridgeline, ecdf), matrix and multivariate
+    charts (heatmap, radar, dumbbell, slope, parallel coordinates), flow and
+    part-to-whole charts (waterfall, funnel, gauge, treemap), map and assembly
+    charts (hemicycle, opposing benches).
   - `map_regions` exposes exact province/state/prefecture/cartogram region
     ids; `example_map` builds deterministic mock map specs from them.
 - WASM API: https://hieudoanm.github.io/open.plotters/docs/guides/wasm-api/

@@ -3,13 +3,13 @@
 `ChartSpec` is the only input contract. Key serde types in
 `crates/plotters-core/src/model.rs`:
 
-- `ChartKind` — enum of 27 kinds + `parse`/`as_str`/`is_basic`
+- `ChartKind` — enum of 39 kinds + `parse`/`as_str`/`is_basic`
 - `ThemeName` — `light` | `dark`
 - `ThemeColors` — optional `colors` overrides for background, foreground, muted,
   grid, axis and panel chrome; `palette` on the spec overrides the default
   data-color cycle
 - `Series` — `{name, color?, points[{x,y,size?}], values[]}` for XY,
-  grouped/stacked, streamgraph, distribution and radar charts
+  grouped/stacked, streamgraph, multivariate, distribution and radar charts
 - `CategoryValue` — `{label, value, color?}` for categorical, polar-area,
   waterfall, funnel, gauge and treemap charts
 - `HeatmapData`/`HeatmapRow` — grid payload for heatmaps

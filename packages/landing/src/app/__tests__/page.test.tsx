@@ -25,7 +25,7 @@ describe('HomePage', () => {
       screen.getByRole('heading', { name: 'Ready to render charts locally?' })
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Twenty-four statistical charts')
+      screen.getByText('Thirty-six statistical charts')
     ).toBeInTheDocument();
     expect(screen.getByText('Legislative layouts')).toBeInTheDocument();
   });

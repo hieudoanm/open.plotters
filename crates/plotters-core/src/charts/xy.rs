@@ -259,3 +259,68 @@ pub fn bubble(spec: &ChartSpec) -> Result<String, String> {
     }
     Ok(finish(spec, svg))
 }
+
+fn step_path(points: &[(f64, f64)]) -> String {
+    let mut d = String::new();
+    for (index, (x, y)) in points.iter().enumerate() {
+        if index == 0 {
+            d.push_str(&format!("M {} {}", coord(*x), coord(*y)));
+        } else {
+            let previous = points[index - 1];
+            d.push_str(&format!(
+                " L {} {} L {} {}",
+                coord(*x),
+                coord(previous.1),
+                coord(*x),
+                coord(*y)
+            ));
+        }
+    }
+    d
+}
+
+pub fn step_line(spec: &ChartSpec) -> Result<String, String> {
+    validate_size(spec)?;
+    require_series(spec, "step line")?;
+    validate_xy_points(spec, false)?;
+    if spec
+        .series
+        .iter()
+        .any(|series| finite_points(series).len() < 2)
+    {
+        return Err("step line charts require at least two points per series".into());
+    }
+    let (x_min, x_max, y_min, y_max) = xy_ranges(spec)?;
+    let (mut svg, theme) = crate::render::begin(spec);
+    let legend = spec.show_legend && spec.series.len() > 1;
+    let area = cartesian_area(spec, legend);
+    draw_numeric_axes(&mut svg, &theme, area, x_min, x_max, y_min, y_max, spec);
+    for (index, series) in spec.series.iter().enumerate() {
+        let color = series_color(series, index, &spec.palette)?;
+        let mut points = finite_points(series);
+        points.sort_by(|a, b| a.x.total_cmp(&b.x));
+        let coords: Vec<(f64, f64)> = points
+            .iter()
+            .map(|point| {
+                (
+                    scale(point.x, x_min, x_max, area.x, area.right()),
+                    scale(point.y, y_min, y_max, area.bottom(), area.y),
+                )
+            })
+            .collect();
+        svg.path(&step_path(&coords), "none", Some((&color, 2.4)));
+        for (x, y) in coords {
+            svg.stroked_circle(x, y, 3.2, &theme.background, &color, 1.8);
+        }
+    }
+    if legend {
+        draw_legend(
+            &mut svg,
+            &theme,
+            spec.width,
+            spec.height,
+            &legend_entries(spec)?,
+        );
+    }
+    Ok(finish(spec, svg))
+}

@@ -1,22 +1,6 @@
 use crate::model::ChartSpec;
 use crate::render::{begin, finish, require_values, validate_size};
-use crate::svg::{color_or_default, coord, fmt_num, polar};
-
-fn arc_path(cx: f64, cy: f64, radius: f64, start: f64, end: f64) -> String {
-    let (x1, y1) = polar(cx, cy, radius, start);
-    let (x2, y2) = polar(cx, cy, radius, end);
-    let large = if end - start > 180.0 { 1 } else { 0 };
-    format!(
-        "M {} {} A {} {} 0 {} 1 {} {}",
-        coord(x1),
-        coord(y1),
-        coord(radius),
-        coord(radius),
-        large,
-        coord(x2),
-        coord(y2)
-    )
-}
+use crate::svg::{arc_path, color_or_default, coord, fmt_num, polar};
 
 pub fn gauge(spec: &ChartSpec) -> Result<String, String> {
     validate_size(spec)?;

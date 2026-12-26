@@ -45,10 +45,13 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
     match spec.kind {
         ChartKind::Line => charts::xy::line(spec),
         ChartKind::Area => charts::xy::area_chart(spec),
+        ChartKind::StepLine => charts::xy::step_line(spec),
         ChartKind::Streamgraph => charts::streamgraph::streamgraph(spec),
         ChartKind::Bar => charts::categorical::bar(spec),
         ChartKind::Column => charts::categorical::column(spec),
         ChartKind::Lollipop => charts::lollipop::lollipop(spec),
+        ChartKind::DotPlot => charts::categorical::dot_plot(spec),
+        ChartKind::Pareto => charts::categorical::pareto(spec),
         ChartKind::GroupedColumn => charts::matrix::grouped_column(spec),
         ChartKind::StackedColumn => charts::matrix::stacked_column(spec),
         ChartKind::GroupedBar => charts::matrix::grouped_bar(spec),
@@ -56,13 +59,22 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Pie => charts::circular::circular(spec, false),
         ChartKind::Donut => charts::circular::circular(spec, true),
         ChartKind::PolarArea => charts::polar_area::polar_area(spec),
+        ChartKind::RadialBar => charts::radial_bar::radial_bar(spec),
         ChartKind::Scatter => charts::xy::scatter(spec),
         ChartKind::Bubble => charts::xy::bubble(spec),
         ChartKind::Histogram => charts::distribution::histogram(spec),
         ChartKind::Boxplot => charts::distribution::boxplot(spec),
         ChartKind::Violin => charts::distribution::violin(spec),
+        ChartKind::StripPlot => charts::distribution::strip_plot(spec),
+        ChartKind::Beeswarm => charts::distribution::beeswarm(spec),
+        ChartKind::Density => charts::distribution::density(spec),
+        ChartKind::Ridgeline => charts::distribution::ridgeline(spec),
+        ChartKind::Ecdf => charts::distribution::ecdf(spec),
         ChartKind::Heatmap => charts::heatmap::heatmap(spec),
         ChartKind::Radar => charts::radar::radar(spec),
+        ChartKind::Dumbbell => charts::matrix::dumbbell(spec),
+        ChartKind::Slope => charts::matrix::slope(spec),
+        ChartKind::ParallelCoordinates => charts::matrix::parallel_coordinates(spec),
         ChartKind::Waterfall => charts::flow::waterfall(spec),
         ChartKind::Funnel => charts::flow::funnel(spec),
         ChartKind::Gauge => charts::gauge::gauge(spec),
@@ -151,6 +163,12 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           ]
         }"##
         }
+        ChartKind::StepLine => {
+            r##"{
+          "type":"step_line","theme":"dark","title":"Subscription price over time","x_label":"Month","y_label":"Price",
+          "series":[{"name":"Price","color":"#22d3ee","points":[{"x":1,"y":12},{"x":2,"y":12},{"x":3,"y":15},{"x":4,"y":15},{"x":5,"y":19},{"x":6,"y":19},{"x":7,"y":24}]}]
+        }"##
+        }
         ChartKind::Area => {
             r##"{
           "type":"area","theme":"dark","title":"Revenue over time","x_label":"Month","y_label":"Revenue",
@@ -194,6 +212,24 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
             {"label":"Analytics","value":68,"color":"#22d3ee"},{"label":"Automation","value":54,"color":"#a78bfa"},
             {"label":"Integrations","value":76,"color":"#f472b6"},{"label":"Mobile","value":43,"color":"#fbbf24"},
             {"label":"Reporting","value":61,"color":"#34d399"},{"label":"Security","value":82,"color":"#fb7185"}
+          ]
+        }"##
+        }
+        ChartKind::DotPlot => {
+            r##"{
+          "type":"dot_plot","theme":"dark","title":"Revenue per region","x_label":"Revenue ($k)",
+          "values":[
+            {"label":"North","value":68,"color":"#22d3ee"},{"label":"South","value":45,"color":"#a78bfa"},
+            {"label":"East","value":82,"color":"#f472b6"},{"label":"West","value":57,"color":"#fbbf24"},{"label":"Central","value":38,"color":"#34d399"}
+          ]
+        }"##
+        }
+        ChartKind::Pareto => {
+            r##"{
+          "type":"pareto","theme":"dark","title":"Defects by cause",
+          "values":[
+            {"label":"Documentation","value":18,"color":"#34d399"},{"label":"Hardware","value":64,"color":"#22d3ee"},
+            {"label":"Software","value":47,"color":"#a78bfa"},{"label":"Training","value":29,"color":"#f472b6"},{"label":"Process","value":12,"color":"#fbbf24"}
           ]
         }"##
         }
@@ -269,6 +305,15 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           ]
         }"##
         }
+        ChartKind::RadialBar => {
+            r##"{
+          "type":"radial_bar","theme":"dark","title":"Goal completion by team",
+          "values":[
+            {"label":"Engineering","value":82,"color":"#22d3ee"},{"label":"Design","value":64,"color":"#a78bfa"},
+            {"label":"Marketing","value":45,"color":"#f472b6"},{"label":"Support","value":71,"color":"#fbbf24"}
+          ]
+        }"##
+        }
         ChartKind::Scatter => {
             r##"{
           "type":"scatter","theme":"dark","title":"Height versus weight","x_label":"Height (cm)","y_label":"Weight (kg)",
@@ -313,6 +358,56 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           ]
         }"##
         }
+        ChartKind::StripPlot => {
+            r##"{
+          "type":"strip_plot","theme":"dark","title":"Response times by service","y_label":"Milliseconds",
+          "series":[
+            {"name":"Auth","color":"#22d3ee","values":[42,45,49,44,52,55,48,62,46,71,51,58,47,66]},
+            {"name":"Search","color":"#a78bfa","values":[58,63,69,61,74,78,66,88,72,101,68,83,75,94]},
+            {"name":"Billing","color":"#f472b6","values":[31,35,38,34,41,44,37,53,39,64,42,49,36,59]}
+          ]
+        }"##
+        }
+        ChartKind::Beeswarm => {
+            r##"{
+          "type":"beeswarm","theme":"dark","title":"Session duration by platform","y_label":"Minutes",
+          "series":[
+            {"name":"Web","color":"#22d3ee","values":[12,14,15,13,18,21,16,24,15,29,17,22,14,26,19,15,23,17]},
+            {"name":"iOS","color":"#a78bfa","values":[22,25,28,24,31,34,27,38,29,42,31,36,26,44,33,28,39,30]},
+            {"name":"Android","color":"#f472b6","values":[18,21,24,19,27,29,23,33,25,37,27,31,22,39,28,24,34,26]}
+          ]
+        }"##
+        }
+        ChartKind::Density => {
+            r##"{
+          "type":"density","theme":"dark","title":"Latency density by service","x_label":"Milliseconds",
+          "series":[
+            {"name":"Auth","color":"#22d3ee","values":[42,45,49,44,52,55,48,62,46,71,51,58,47,66,53,57]},
+            {"name":"Search","color":"#a78bfa","values":[58,63,69,61,74,78,66,88,72,101,68,83,75,94,79,86]},
+            {"name":"Billing","color":"#f472b6","values":[31,35,38,34,41,44,37,53,39,64,42,49,36,59,46,51]}
+          ]
+        }"##
+        }
+        ChartKind::Ridgeline => {
+            r##"{
+          "type":"ridgeline","theme":"dark","title":"Score distribution by class","x_label":"Score",
+          "series":[
+            {"name":"Class A","color":"#22d3ee","values":[62,65,69,64,72,75,68,82,66,81,71,78,67,86,73,77]},
+            {"name":"Class B","color":"#a78bfa","values":[58,63,69,61,74,78,66,88,72,91,68,83,75,94,79,86]},
+            {"name":"Class C","color":"#f472b6","values":[48,55,58,54,61,64,57,73,59,74,62,69,56,79,66,71]},
+            {"name":"Class D","color":"#fbbf24","values":[38,45,48,44,51,54,47,63,49,64,52,59,46,69,56,61]}
+          ]
+        }"##
+        }
+        ChartKind::Ecdf => {
+            r##"{
+          "type":"ecdf","theme":"dark","title":"Cumulative latency distribution","x_label":"Milliseconds",
+          "series":[
+            {"name":"Auth","color":"#22d3ee","values":[42,45,49,44,52,55,48,62,46,71,51,58,47,66,53,57]},
+            {"name":"Search","color":"#a78bfa","values":[58,63,69,61,74,78,66,88,72,101,68,83,75,94,79,86]}
+          ]
+        }"##
+        }
         ChartKind::Heatmap => {
             r##"{
           "type":"heatmap","theme":"dark","title":"Activity by hour and day",
@@ -335,6 +430,39 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
           "series":[
             {"name":"Current","color":"#22d3ee","values":[72,84,68,76,62,81]},
             {"name":"Target","color":"#f472b6","values":[86,90,84,80,82,88]}
+          ]
+        }"##
+        }
+        ChartKind::Dumbbell => {
+            r##"{
+          "type":"dumbbell","theme":"dark","title":"Revenue 2024 vs 2025","x_label":"Revenue ($k)",
+          "labels":["North","South","East","West","Central"],
+          "series":[
+            {"name":"2024","color":"#98a2b3","values":[52,41,63,44,35]},
+            {"name":"2025","color":"#22d3ee","values":[68,45,82,57,38]}
+          ]
+        }"##
+        }
+        ChartKind::Slope => {
+            r##"{
+          "type":"slope","theme":"dark","title":"Market share shift","x_label":"Year",
+          "labels":["2023","2025"],
+          "series":[
+            {"name":"Alpha","color":"#22d3ee","values":[34,41]},
+            {"name":"Beta","color":"#a78bfa","values":[28,24]},
+            {"name":"Gamma","color":"#f472b6","values":[19,26]},
+            {"name":"Delta","color":"#fbbf24","values":[12,7]}
+          ]
+        }"##
+        }
+        ChartKind::ParallelCoordinates => {
+            r##"{
+          "type":"parallel_coordinates","theme":"dark","title":"Model comparison across metrics",
+          "labels":["Speed","Accuracy","Memory","Cost","Coverage"],
+          "series":[
+            {"name":"Model A","color":"#22d3ee","values":[82,74,55,68,71]},
+            {"name":"Model B","color":"#a78bfa","values":[64,88,72,45,83]},
+            {"name":"Model C","color":"#f472b6","values":[75,69,84,79,62]}
           ]
         }"##
         }
@@ -417,9 +545,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn twenty_four_general_chart_types_are_registered() {
+    fn thirty_six_general_chart_types_are_registered() {
         let basic = chart_types().into_iter().filter(|item| item.basic).count();
-        assert_eq!(basic, 24);
+        assert_eq!(basic, 36);
     }
 
     #[test]

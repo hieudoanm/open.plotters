@@ -17,15 +17,17 @@ the browser via WebAssembly.
 
 ## Chart types
 
-Twenty-four statistical kinds plus geographic and legislative charts share one
+Thirty-six statistical kinds plus geographic and legislative charts share one
 JSON spec format with light and dark themes plus `palette`/`colors` overrides:
 
-- XY: line, area, scatter, bubble
-- Categorical: bar, column, lollipop, pie, donut, polar_area
+- XY: line, area, step_line, scatter, bubble
+- Categorical: bar, column, lollipop, dot_plot, pareto, pie, donut, polar_area,
+  radial_bar
 - Grouped and stacked: grouped_column, stacked_column, grouped_bar, stacked_bar,
   streamgraph
-- Distributions: histogram, boxplot, violin
-- Matrix and multivariate: heatmap, radar
+- Distributions: histogram, boxplot, violin, strip_plot, beeswarm, density,
+  ridgeline, ecdf
+- Matrix and multivariate: heatmap, radar, dumbbell, slope, parallel_coordinates
 - Flow and part-to-whole: waterfall, funnel, gauge, treemap
 - Geographic: map
 - Legislative: hemicycle, opposing_benches

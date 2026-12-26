@@ -14,7 +14,7 @@
 
 ## Key facts
 
-- 24 statistical chart types across XY, categorical, grouped/stacked,
+- 36 statistical chart types across XY, categorical, grouped/stacked,
   distribution, matrix, flow and part-to-whole visualization, plus geographic
   and legislative charts.
 - One JSON spec format shared by every kind; `light`/`dark` themes with

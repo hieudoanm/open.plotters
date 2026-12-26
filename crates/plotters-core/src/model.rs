@@ -8,10 +8,13 @@ pub const DEFAULT_HEIGHT: u32 = 420;
 pub enum ChartKind {
     Line,
     Area,
+    StepLine,
     Streamgraph,
     Bar,
     Column,
     Lollipop,
+    DotPlot,
+    Pareto,
     GroupedColumn,
     StackedColumn,
     GroupedBar,
@@ -19,13 +22,22 @@ pub enum ChartKind {
     Pie,
     Donut,
     PolarArea,
+    RadialBar,
     Scatter,
     Bubble,
     Histogram,
     Boxplot,
     Violin,
+    StripPlot,
+    Beeswarm,
+    Density,
+    Ridgeline,
+    Ecdf,
     Heatmap,
     Radar,
+    Dumbbell,
+    Slope,
+    ParallelCoordinates,
     Waterfall,
     Funnel,
     Gauge,
@@ -51,10 +63,13 @@ impl ChartKind {
         match self {
             Self::Line => "line",
             Self::Area => "area",
+            Self::StepLine => "step_line",
             Self::Streamgraph => "streamgraph",
             Self::Bar => "bar",
             Self::Column => "column",
             Self::Lollipop => "lollipop",
+            Self::DotPlot => "dot_plot",
+            Self::Pareto => "pareto",
             Self::GroupedColumn => "grouped_column",
             Self::StackedColumn => "stacked_column",
             Self::GroupedBar => "grouped_bar",
@@ -62,13 +77,22 @@ impl ChartKind {
             Self::Pie => "pie",
             Self::Donut => "donut",
             Self::PolarArea => "polar_area",
+            Self::RadialBar => "radial_bar",
             Self::Scatter => "scatter",
             Self::Bubble => "bubble",
             Self::Histogram => "histogram",
             Self::Boxplot => "boxplot",
             Self::Violin => "violin",
+            Self::StripPlot => "strip_plot",
+            Self::Beeswarm => "beeswarm",
+            Self::Density => "density",
+            Self::Ridgeline => "ridgeline",
+            Self::Ecdf => "ecdf",
             Self::Heatmap => "heatmap",
             Self::Radar => "radar",
+            Self::Dumbbell => "dumbbell",
+            Self::Slope => "slope",
+            Self::ParallelCoordinates => "parallel_coordinates",
             Self::Waterfall => "waterfall",
             Self::Funnel => "funnel",
             Self::Gauge => "gauge",
@@ -83,10 +107,13 @@ impl ChartKind {
         match value.trim().to_ascii_lowercase().as_str() {
             "line" => Some(Self::Line),
             "area" => Some(Self::Area),
+            "step_line" | "step" | "step-line" | "stepline" => Some(Self::StepLine),
             "streamgraph" | "stream_graph" | "stream" => Some(Self::Streamgraph),
             "bar" | "horizontal_bar" => Some(Self::Bar),
             "column" | "vertical_bar" => Some(Self::Column),
             "lollipop" | "lollipop_chart" => Some(Self::Lollipop),
+            "dot_plot" | "dotplot" | "dot-plot" | "cleveland" => Some(Self::DotPlot),
+            "pareto" | "pareto_chart" => Some(Self::Pareto),
             "grouped_column" | "clustered_column" => Some(Self::GroupedColumn),
             "stacked_column" => Some(Self::StackedColumn),
             "grouped_bar" | "clustered_bar" => Some(Self::GroupedBar),
@@ -94,13 +121,24 @@ impl ChartKind {
             "pie" => Some(Self::Pie),
             "donut" | "doughnut" => Some(Self::Donut),
             "polar_area" | "polar-area" | "rose" | "nightingale" => Some(Self::PolarArea),
+            "radial_bar" | "radial-bar" | "circular_bar" => Some(Self::RadialBar),
             "scatter" => Some(Self::Scatter),
             "bubble" => Some(Self::Bubble),
             "histogram" => Some(Self::Histogram),
             "boxplot" | "box_plot" => Some(Self::Boxplot),
             "violin" | "violin_plot" => Some(Self::Violin),
+            "strip_plot" | "strip" | "stripplot" | "jitter" => Some(Self::StripPlot),
+            "beeswarm" | "bee_swarm" | "swarm" => Some(Self::Beeswarm),
+            "density" | "kde" | "density_plot" => Some(Self::Density),
+            "ridgeline" | "ridge" | "ridge_line" | "joyplot" => Some(Self::Ridgeline),
+            "ecdf" | "empirical_cdf" => Some(Self::Ecdf),
             "heatmap" | "heat_map" => Some(Self::Heatmap),
             "radar" | "spider" => Some(Self::Radar),
+            "dumbbell" | "dumbbell_chart" => Some(Self::Dumbbell),
+            "slope" | "slopegraph" | "slope_graph" => Some(Self::Slope),
+            "parallel_coordinates" | "parallel" | "parallel_coords" => {
+                Some(Self::ParallelCoordinates)
+            }
             "waterfall" => Some(Self::Waterfall),
             "funnel" => Some(Self::Funnel),
             "gauge" => Some(Self::Gauge),
@@ -117,10 +155,13 @@ impl ChartKind {
             self,
             Self::Line
                 | Self::Area
+                | Self::StepLine
                 | Self::Streamgraph
                 | Self::Bar
                 | Self::Column
                 | Self::Lollipop
+                | Self::DotPlot
+                | Self::Pareto
                 | Self::GroupedColumn
                 | Self::StackedColumn
                 | Self::GroupedBar
@@ -128,13 +169,22 @@ impl ChartKind {
                 | Self::Pie
                 | Self::Donut
                 | Self::PolarArea
+                | Self::RadialBar
                 | Self::Scatter
                 | Self::Bubble
                 | Self::Histogram
                 | Self::Boxplot
                 | Self::Violin
+                | Self::StripPlot
+                | Self::Beeswarm
+                | Self::Density
+                | Self::Ridgeline
+                | Self::Ecdf
                 | Self::Heatmap
                 | Self::Radar
+                | Self::Dumbbell
+                | Self::Slope
+                | Self::ParallelCoordinates
                 | Self::Waterfall
                 | Self::Funnel
                 | Self::Gauge
@@ -332,6 +382,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "series[].points[{x,y}]",
         ),
         (
+            StepLine,
+            "Step line",
+            "XY series with step interpolation for discrete changes.",
+            "series[].points[{x,y}]",
+        ),
+        (
             Streamgraph,
             "Streamgraph",
             "Stacked ordered series as a flowing, centrally balanced stream.",
@@ -353,6 +409,18 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             Lollipop,
             "Lollipop",
             "Categorical comparison with thin stems and emphasized endpoint markers.",
+            "values[{label,value}]",
+        ),
+        (
+            DotPlot,
+            "Dot plot",
+            "Cleveland dot plot comparing category values on a shared scale.",
+            "values[{label,value}]",
+        ),
+        (
+            Pareto,
+            "Pareto",
+            "Sorted columns with a cumulative percentage line.",
             "values[{label,value}]",
         ),
         (
@@ -398,6 +466,12 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "values[{label,value}]",
         ),
         (
+            RadialBar,
+            "Radial bar",
+            "Category values as concentric circular progress rings.",
+            "values[{label,value}]",
+        ),
+        (
             Scatter,
             "Scatter",
             "Relationship between two numeric variables.",
@@ -428,6 +502,36 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "series[].values[]",
         ),
         (
+            StripPlot,
+            "Strip plot",
+            "Raw samples jittered along one axis per group.",
+            "series[].values[]",
+        ),
+        (
+            Beeswarm,
+            "Beeswarm",
+            "Raw samples packed without overlap per group.",
+            "series[].values[]",
+        ),
+        (
+            Density,
+            "Density",
+            "Kernel-density estimate curves for one or more distributions.",
+            "series[].values[]",
+        ),
+        (
+            Ridgeline,
+            "Ridgeline",
+            "Vertically stacked overlapping density curves per group.",
+            "series[].values[]",
+        ),
+        (
+            Ecdf,
+            "ECDF",
+            "Empirical cumulative distribution step curves.",
+            "series[].values[]",
+        ),
+        (
             Heatmap,
             "Heatmap",
             "Matrix intensity encoded with color.",
@@ -437,6 +541,24 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             Radar,
             "Radar",
             "Multivariate profile over shared axes.",
+            "labels + series[].values[]",
+        ),
+        (
+            Dumbbell,
+            "Dumbbell",
+            "Range between paired values for each category.",
+            "labels + two series[].values[]",
+        ),
+        (
+            Slope,
+            "Slope",
+            "Slopegraph of rank and value change across ordered points.",
+            "labels + series[].values[]",
+        ),
+        (
+            ParallelCoordinates,
+            "Parallel coordinates",
+            "Multivariate profiles across parallel normalized axes.",
             "labels + series[].values[]",
         ),
         (

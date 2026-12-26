@@ -326,6 +326,22 @@ pub fn polar(cx: f64, cy: f64, radius: f64, angle_degrees: f64) -> (f64, f64) {
     (cx + radius * radians.cos(), cy + radius * radians.sin())
 }
 
+pub fn arc_path(cx: f64, cy: f64, radius: f64, start: f64, end: f64) -> String {
+    let (x1, y1) = polar(cx, cy, radius, start);
+    let (x2, y2) = polar(cx, cy, radius, end);
+    let large = if end - start > 180.0 { 1 } else { 0 };
+    format!(
+        "M {} {} A {} {} 0 {} 1 {} {}",
+        coord(x1),
+        coord(y1),
+        coord(radius),
+        coord(radius),
+        large,
+        coord(x2),
+        coord(y2)
+    )
+}
+
 pub fn alpha_color(color: &str, alpha: &str) -> String {
     let value = color.trim();
     let Some(hex) = value.strip_prefix('#') else {

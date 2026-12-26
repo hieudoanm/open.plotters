@@ -19,16 +19,16 @@ specs stay forward-compatible as the engine grows.
 
 ## Kind-specific payloads
 
-| Kind group              | Kinds                                                                            | Payload fields               |
-| ----------------------- | -------------------------------------------------------------------------------- | ---------------------------- |
-| XY                      | line, area, scatter, bubble                                                      | `series[].points`            |
-| Category                | bar, column, lollipop, pie, donut, polar_area, waterfall, funnel, gauge, treemap | `values[]`                   |
-| Multi-series categories | grouped_column, stacked_column, grouped_bar, stacked_bar, streamgraph            | `labels` + `series[].values` |
-| Samples                 | histogram, boxplot, violin                                                       | `series[].values`            |
-| Multivariate            | radar                                                                            | `labels` + `series[].values` |
-| Grid                    | heatmap                                                                          | `heatmap`                    |
-| Geographic              | map                                                                              | `map`                        |
-| Assembly                | hemicycle, opposing_benches                                                      | `parties`                    |
+| Kind group              | Kinds                                                                                                          | Payload fields               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| XY                      | line, area, step_line, scatter, bubble                                                                         | `series[].points`            |
+| Category                | bar, column, lollipop, dot_plot, pareto, pie, donut, polar_area, radial_bar, waterfall, funnel, gauge, treemap | `values[]`                   |
+| Multi-series categories | grouped_column, stacked_column, grouped_bar, stacked_bar, streamgraph, dumbbell, slope, parallel_coordinates   | `labels` + `series[].values` |
+| Samples                 | histogram, boxplot, violin, strip_plot, beeswarm, density, ridgeline, ecdf                                     | `series[].values`            |
+| Multivariate            | radar                                                                                                          | `labels` + `series[].values` |
+| Grid                    | heatmap                                                                                                        | `heatmap`                    |
+| Geographic              | map                                                                                                            | `map`                        |
+| Assembly                | hemicycle, opposing_benches                                                                                    | `parties`                    |
 
 See [chart types](../guides/chart-types.md) for the exact shape each kind
 expects — the engine validates required fields and returns a diagnostic
@@ -88,9 +88,14 @@ through the palette in order; an explicit per-item `color` always wins. When
 `ChartKind::parse` accepts common synonyms so specs written for other tools
 still load: `horizontal_bar`, `vertical_bar`, `clustered_column`,
 `clustered_bar`, `doughnut`, `stream_graph`, `stream`, `lollipop_chart`,
-`polar-area`, `rose`, `nightingale` (polar area), `box_plot`, `violin_plot`,
-`heat_map`, `spider` (radar), `choropleth` (map), `semicircle` (hemicycle),
-`westminster` and `opposing-benches` (opposing benches).
+`polar-area`, `rose`, `nightingale` (polar area), `radial-bar`, `circular_bar`,
+`step`, `stepline` (step line), `cleveland`, `dotplot` (dot plot),
+`pareto_chart`, `strip`, `jitter` (strip plot), `swarm` (beeswarm), `kde`,
+`density_plot` (density), `ridge`, `joyplot` (ridgeline), `empirical_cdf`
+(ecdf), `dumbbell_chart`, `slopegraph` (slope), `parallel`, `parallel_coords`
+(parallel coordinates), `box_plot`, `violin_plot`, `heat_map`, `spider` (radar),
+`choropleth` (map), `semicircle` (hemicycle), `westminster` and
+`opposing-benches` (opposing benches).
 
 ## Example
 

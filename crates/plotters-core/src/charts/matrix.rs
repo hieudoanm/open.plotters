@@ -1,7 +1,7 @@
 use crate::model::ChartSpec;
 use crate::render::{
-    begin, cartesian_area, draw_legend, extent, finish, include_zero, require_series, scale,
-    series_color, ticks, validate_size,
+    begin, cartesian_area, draw_legend, extent, finish, include_zero, polyline_path,
+    require_series, scale, series_color, ticks, validate_size,
 };
 use crate::svg::{PlotArea, Svg, Theme, fmt_num};
 
@@ -370,4 +370,174 @@ pub fn grouped_bar(spec: &ChartSpec) -> Result<String, String> {
 
 pub fn stacked_bar(spec: &ChartSpec) -> Result<String, String> {
     render_matrix(spec, "stacked bar", false, true)
+}
+
+pub fn dumbbell(spec: &ChartSpec) -> Result<String, String> {
+    validate_matrix(spec, "dumbbell")?;
+    if spec.series.len() != 2 {
+        return Err("dumbbell charts require exactly two series".into());
+    }
+    let Some((min, max)) = extent(
+        spec.series
+            .iter()
+            .flat_map(|series| series.values.iter().copied()),
+    ) else {
+        return Err("dumbbell values must be finite numbers".into());
+    };
+    let (min, max) = include_zero(min, max);
+    let (mut svg, theme) = begin(spec);
+    let mut area = cartesian_area(spec, spec.show_legend);
+    area.x += 54.0;
+    area.width = (area.width - 54.0).max(40.0);
+    horizontal_grid(&mut svg, &theme, area, min, max);
+    let band = area.height / spec.labels.len() as f64;
+    let color_a = series_color(&spec.series[0], 0, &spec.palette)?;
+    let color_b = series_color(&spec.series[1], 1, &spec.palette)?;
+    for (label_index, label) in spec.labels.iter().enumerate() {
+        let y = area.y + band * (label_index as f64 + 0.5);
+        let x_a = scale(
+            spec.series[0].values[label_index],
+            min,
+            max,
+            area.x,
+            area.right(),
+        );
+        let x_b = scale(
+            spec.series[1].values[label_index],
+            min,
+            max,
+            area.x,
+            area.right(),
+        );
+        svg.line(x_a, y, x_b, y, &theme.muted, 2.6);
+        svg.circle(x_a, y, (band * 0.2).clamp(4.0, 8.0), &color_a);
+        svg.circle(x_b, y, (band * 0.2).clamp(4.0, 8.0), &color_b);
+        svg.text(area.x - 9.0, y + 4.0, label, 11.0, &theme.muted, "end");
+    }
+    legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
+}
+
+pub fn slope(spec: &ChartSpec) -> Result<String, String> {
+    validate_matrix(spec, "slope")?;
+    if spec.labels.len() < 2 {
+        return Err("slope charts require at least two labels".into());
+    }
+    let Some((min, max)) = extent(
+        spec.series
+            .iter()
+            .flat_map(|series| series.values.iter().copied()),
+    ) else {
+        return Err("slope values must be finite numbers".into());
+    };
+    let span = (max - min).max(f64::EPSILON);
+    let min = min - span * 0.05;
+    let max = max + span * 0.05;
+    let (mut svg, theme) = begin(spec);
+    let mut area = cartesian_area(spec, false);
+    area.x += 42.0;
+    area.width = (area.width - 84.0).max(40.0);
+    for tick in ticks(min, max, 5) {
+        let y = scale(tick, min, max, area.bottom(), area.y);
+        svg.line(area.x, y, area.right(), y, &theme.grid, 0.7);
+    }
+    let positions = spec.labels.len();
+    let x_at = |index: usize| area.x + area.width * index as f64 / (positions - 1).max(1) as f64;
+    for (index, label) in spec.labels.iter().enumerate() {
+        let x = x_at(index);
+        svg.line(x, area.y, x, area.bottom(), &theme.axis, 1.0);
+        svg.text(x, area.bottom() + 19.0, label, 11.0, &theme.muted, "middle");
+    }
+    for (series_index, series) in spec.series.iter().enumerate() {
+        let color = series_color(series, series_index, &spec.palette)?;
+        let coords: Vec<(f64, f64)> = series
+            .values
+            .iter()
+            .enumerate()
+            .map(|(index, value)| (x_at(index), scale(*value, min, max, area.bottom(), area.y)))
+            .collect();
+        svg.path(&polyline_path(&coords), "none", Some((&color, 1.8)));
+        if let Some((first_x, first_y)) = coords.first() {
+            svg.circle(*first_x, *first_y, 3.0, &color);
+            svg.text(
+                first_x - 7.0,
+                first_y + 4.0,
+                &fmt_num(series.values[0]),
+                10.0,
+                &theme.muted,
+                "end",
+            );
+        }
+        if let Some((last_x, last_y)) = coords.last() {
+            svg.circle(*last_x, *last_y, 3.0, &color);
+            svg.text(
+                last_x + 7.0,
+                last_y + 4.0,
+                &series.name,
+                10.0,
+                &color,
+                "start",
+            );
+        }
+    }
+    Ok(finish(spec, svg))
+}
+
+pub fn parallel_coordinates(spec: &ChartSpec) -> Result<String, String> {
+    validate_matrix(spec, "parallel coordinates")?;
+    if spec.labels.len() < 2 {
+        return Err("parallel coordinates charts require at least two labels".into());
+    }
+    let axes = spec.labels.len();
+    // each dimension is normalized independently across all series
+    let mut ranges: Vec<(f64, f64)> = Vec::with_capacity(axes);
+    for dimension in 0..axes {
+        let Some((min, max)) = extent(spec.series.iter().map(|series| series.values[dimension]))
+        else {
+            return Err("parallel coordinates values must be finite numbers".into());
+        };
+        ranges.push((min, max));
+    }
+    let (mut svg, theme) = begin(spec);
+    let area = cartesian_area(spec, spec.show_legend && spec.series.len() > 1);
+    let x_at = |index: usize| area.x + area.width * index as f64 / (axes - 1).max(1) as f64;
+    for (index, label) in spec.labels.iter().enumerate() {
+        let x = x_at(index);
+        svg.line(x, area.y, x, area.bottom(), &theme.axis, 1.0);
+        svg.text(x, area.bottom() + 19.0, label, 11.0, &theme.muted, "middle");
+        let (min, max) = ranges[index];
+        svg.text(x, area.y - 8.0, &fmt_num(max), 9.5, &theme.muted, "middle");
+        svg.text(
+            x,
+            area.bottom() + 32.0,
+            &fmt_num(min),
+            9.5,
+            &theme.muted,
+            "middle",
+        );
+    }
+    for (series_index, series) in spec.series.iter().enumerate() {
+        let color = series_color(series, series_index, &spec.palette)?;
+        let coords: Vec<(f64, f64)> = series
+            .values
+            .iter()
+            .enumerate()
+            .map(|(index, value)| {
+                let (min, max) = ranges[index];
+                let ratio = if (max - min).abs() < f64::EPSILON {
+                    0.5
+                } else {
+                    (value - min) / (max - min)
+                };
+                (x_at(index), area.bottom() - ratio * area.height)
+            })
+            .collect();
+        svg.path(
+            &polyline_path(&coords),
+            "none",
+            Some((&crate::svg::alpha_color(&color, "b3"), 1.8)),
+        );
+    }
+    legend(spec, &mut svg, &theme)?;
+    Ok(finish(spec, svg))
 }
