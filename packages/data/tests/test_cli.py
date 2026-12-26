@@ -6,7 +6,7 @@ from plotters_data.cli import main
 
 def test_chart_types_lists_all_kinds():
     kinds = {info["kind"] for info in plotters.chart_types()}
-    assert len(kinds) == 75
+    assert len(kinds) == 78
     assert {
         "line",
         "column",

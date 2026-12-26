@@ -48,7 +48,7 @@ if d["ok"]:
 else:
     print(d["error"])
 
-plotters.chart_types()                  # metadata for all 75 kinds
+plotters.chart_types()                  # metadata for all 78 kinds
 plotters.example_chart("line")          # built-in example spec or None
 plotters.map_catalog()                  # embedded SVG map metadata
 plotters.map_regions("can")             # province/state ids and labels or None

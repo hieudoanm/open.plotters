@@ -5,7 +5,7 @@ use plot::{
 
 #[test]
 fn examples_validate_against_declared_kind() {
-    assert_eq!(chart_types().len(), 75);
+    assert_eq!(chart_types().len(), 78);
     assert_eq!(chart_types().iter().filter(|item| item.basic).count(), 72);
     for item in chart_types() {
         let example = example_chart(&item.kind).unwrap();
@@ -1351,5 +1351,66 @@ fn round_four_charts_are_deterministic() {
         let second = render_json(&example).unwrap().svg;
         assert_eq!(first, second, "{kind} should be deterministic");
         assert!(!first.contains("NaN"), "{kind} should not emit NaN");
+    }
+}
+
+#[test]
+fn legislative_layouts_render_every_seat() {
+    let groups = [
+        ("hemicycle", "hemicycle-layout", 435usize),
+        ("opposing_benches", "opposing-benches-layout", 650),
+        ("horseshoe", "horseshoe-layout", 151),
+        ("seat_grid", "seat-grid-layout", 720),
+        ("seat_waffle", "seat-waffle-layout", 650),
+    ];
+    for (kind, group, total) in groups {
+        let example = example_chart(kind).unwrap().to_string();
+        let output = render_json(&example).unwrap();
+        let marker = format!("<g id=\"{group}\">");
+        let start = output
+            .svg
+            .find(&marker)
+            .unwrap_or_else(|| panic!("{kind} missing {marker}"));
+        let end = output.svg[start..].find("</g>").unwrap() + start;
+        let inner = &output.svg[start..end];
+        let marks = if kind == "seat_waffle" {
+            inner.matches("<rect").count()
+        } else {
+            inner.matches("<circle").count()
+        };
+        assert_eq!(marks, total, "{kind} should draw one mark per seat");
+        assert!(!output.svg.contains("NaN"), "{kind} should not emit NaN");
+    }
+}
+
+#[test]
+fn legislative_layout_aliases_are_accepted() {
+    let cases = [
+        (
+            r#"{"type":"u_shape","parties":[{"party":"a","seats":3,"color":"red"}]}"#,
+            "horseshoe",
+        ),
+        (
+            r#"{"type":"rectangular_grid","parties":[{"party":"a","seats":3,"color":"red"}]}"#,
+            "seat_grid",
+        ),
+        (
+            r#"{"type":"chamber_waffle","parties":[{"party":"a","seats":3,"color":"red"}]}"#,
+            "seat_waffle",
+        ),
+    ];
+    for (spec, kind) in cases {
+        let output = render_json(spec).unwrap_or_else(|error| panic!("{kind}: {error}"));
+        assert_eq!(output.kind, kind);
+    }
+}
+
+#[test]
+fn legislative_layouts_are_deterministic() {
+    for kind in ["horseshoe", "seat_grid", "seat_waffle"] {
+        let example = example_chart(kind).unwrap().to_string();
+        let first = render_json(&example).unwrap().svg;
+        let second = render_json(&example).unwrap().svg;
+        assert_eq!(first, second, "{kind} should be deterministic");
     }
 }

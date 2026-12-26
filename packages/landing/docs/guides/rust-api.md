@@ -16,7 +16,7 @@ Parses JSON and renders in one call — the shortest path for CLI tools and test
 
 ### `chart_types() -> Vec<ChartTypeInfo>` / `example_chart(kind)`
 
-Enumerate all 75 kinds and fetch built-in example specs. UIs (like the landing
+Enumerate all 78 kinds and fetch built-in example specs. UIs (like the landing
 gallery) use these so documentation and pickers stay in sync.
 
 ### `map_catalog() -> &'static [MapCatalogEntry]`
@@ -42,7 +42,7 @@ not as a source of real-world data.
 
 - `ChartSpec` — the deserialized top-level spec (`type`, `theme`, `title`,
   labels, dimensions, payload).
-- `ChartKind` — enum of the 75 kinds; `ChartKind::parse` accepts the aliases
+- `ChartKind` — enum of the 78 kinds; `ChartKind::parse` accepts the aliases
   listed in [chart types](chart-types.md).
 - `Series` — XY points and/or numeric samples, depending on the chart kind.
 - `CategoryValue` — labelled values for categorical, flow, gauge and treemap

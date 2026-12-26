@@ -3,7 +3,7 @@
 `ChartSpec` is the only input contract. Key serde types in
 `crates/plotters-core/src/model.rs`:
 
-- `ChartKind` — enum of 75 kinds + `parse`/`as_str`/`is_basic`
+- `ChartKind` — enum of 78 kinds + `parse`/`as_str`/`is_basic`
 - `ThemeName` — `light` | `dark`
 - `ThemeColors` — optional `colors` overrides for background, foreground, muted,
   grid, axis and panel chrome; `palette` on the spec overrides the default

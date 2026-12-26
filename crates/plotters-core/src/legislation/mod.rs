@@ -2,7 +2,9 @@ use crate::model::{ChartKind, ChartSpec, PartySeats};
 use crate::render::validate_size;
 use crate::svg::{Svg, Theme, css_color};
 
+mod grids;
 mod hemicycle;
+mod horseshoe;
 mod opposing_benches;
 
 fn validate_assembly(spec: &ChartSpec) -> Result<usize, String> {
@@ -79,6 +81,9 @@ pub fn assembly(spec: &ChartSpec) -> Result<String, String> {
     match spec.kind {
         ChartKind::Hemicycle => Ok(hemicycle::hemicycle(spec, total)),
         ChartKind::OpposingBenches => Ok(opposing_benches::opposing_benches(spec, total)),
+        ChartKind::Horseshoe => Ok(horseshoe::horseshoe(spec, total)),
+        ChartKind::SeatGrid => Ok(grids::seat_grid(spec, total)),
+        ChartKind::SeatWaffle => Ok(grids::seat_waffle(spec, total)),
         _ => Err("assembly renderer requires a legislative chart type".into()),
     }
 }

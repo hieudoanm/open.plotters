@@ -30,7 +30,7 @@ JSON spec format with light and dark themes plus `palette`/`colors` overrides:
 - Matrix and multivariate: heatmap, radar, dumbbell, slope, parallel_coordinates
 - Flow and part-to-whole: waterfall, funnel, gauge, treemap
 - Geographic: map
-- Legislative: hemicycle, opposing_benches
+- Legislative: hemicycle, opposing_benches, horseshoe, seat_grid, seat_waffle
 
 The map kind renders regional values on a 226-entry embedded atlas of outline
 and hexagon maps. Country outline geometry exposes first-level subdivisions —

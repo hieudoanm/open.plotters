@@ -68,7 +68,7 @@ const EMPTY_SCOPE_MESSAGE: Record<PlaygroundScope, string> = {
 const inScope = (info: ChartTypeInfo, scope: PlaygroundScope): boolean => {
   if (scope === 'basic') return info.basic;
   if (scope === 'assembly') {
-    return info.kind === 'hemicycle' || info.kind === 'opposing_benches';
+    return !info.basic && info.kind !== 'map';
   }
   return info.kind === 'map';
 };

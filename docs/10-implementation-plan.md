@@ -2,7 +2,7 @@
 
 ## Done
 
-- `plotters-core` with renderers for all 75 chart kinds, spec model, examples,
+- `plotters-core` with renderers for all 78 chart kinds, spec model, examples,
   subdivision-map discovery, tests
 - `plotters-wasm` bindings + `@open.plotters/wasm` package + `pkg/` build
 - `plotters-python` bindings + `packages/data` uv CLI/consumer test suite

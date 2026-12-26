@@ -5,7 +5,7 @@ import SectionHead from '@/components/molecules/SectionHead';
 export const metadata: Metadata = {
   title: 'Legislation playground',
   description:
-    'Render hemicycle and opposing-bench legislative charts live in your browser — one dot per seat, party grouping and majority thresholds from the Rust core via WebAssembly.',
+    'Render legislative assembly charts live in your browser — hemicycle, Westminster benches, horseshoe, seat grid and waffle layouts — one mark per seat, party grouping and majority thresholds from the Rust core via WebAssembly.',
   alternates: { canonical: '/playground/legislation/' },
 };
 
@@ -15,7 +15,7 @@ const LegislationPlaygroundPage: NextPage = () => (
       <div className="mx-auto w-full max-w-6xl px-5">
         <SectionHead
           title="Legislative chamber layouts."
-          description="Hemicycle charts use semicircular chamber rows; opposing-bench charts split government and opposition into facing rows. Switch tabs to compare built-in chamber examples rendered locally."
+          description="Five chamber layouts — semicircular hemicycle, Westminster benches, horseshoe, rectangular seat grid and seat waffle — one mark per seat. Switch tabs to compare built-in chamber examples rendered locally."
         />
       </div>
     </section>

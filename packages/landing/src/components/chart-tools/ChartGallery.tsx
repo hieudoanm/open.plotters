@@ -146,9 +146,7 @@ const ChartGallery: FC = () => {
   const basicPreviews = previews.filter((preview) => preview.info.basic);
   const mapPreviews = previews.filter((preview) => preview.info.kind === 'map');
   const assemblyPreviews = previews.filter(
-    (preview) =>
-      preview.info.kind === 'hemicycle' ||
-      preview.info.kind === 'opposing_benches'
+    (preview) => !preview.info.basic && preview.info.kind !== 'map'
   );
 
   const applyTheme = (theme: 'light' | 'dark') => {
@@ -328,9 +326,8 @@ const ChartGallery: FC = () => {
             Legislative layouts
           </h3>
           <p className="text-base-content/60 mt-2">
-            Hemicycle and opposing-bench layouts allocate one dot per seat,
-            preserve party grouping, and make majority control readable at a
-            glance.
+            Assembly layouts allocate one mark per seat — semicircular, preserve
+            party grouping, and make majority control readable at a glance.
           </p>
         </div>
         <div className="grid gap-5 lg:grid-cols-2">

@@ -36,7 +36,7 @@ const FEATURES: Feature[] = [
   {
     icon: PiBank,
     title: 'Legislative layouts',
-    body: 'Hemicycle and opposing-bench charts allocate one dot per seat and make party strength, coalition size and majority thresholds visible.',
+    body: 'Five assembly layouts — hemicycle, Westminster benches, horseshoe, seat grid and waffle — allocate one mark per seat and make party strength, coalition size and majority thresholds visible.',
   },
   {
     icon: PiCpu,

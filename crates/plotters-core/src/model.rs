@@ -81,6 +81,9 @@ pub enum ChartKind {
     Map,
     Hemicycle,
     OpposingBenches,
+    Horseshoe,
+    SeatGrid,
+    SeatWaffle,
 }
 
 impl<'de> Deserialize<'de> for ChartKind {
@@ -172,6 +175,9 @@ impl ChartKind {
             Self::Map => "map",
             Self::Hemicycle => "hemicycle",
             Self::OpposingBenches => "opposing_benches",
+            Self::Horseshoe => "horseshoe",
+            Self::SeatGrid => "seat_grid",
+            Self::SeatWaffle => "seat_waffle",
         }
     }
 
@@ -266,6 +272,13 @@ impl ChartKind {
             "map" | "choropleth" => Some(Self::Map),
             "hemicycle" | "semicircle" => Some(Self::Hemicycle),
             "opposing_benches" | "opposing-benches" | "westminster" => Some(Self::OpposingBenches),
+            "horseshoe" | "horseshoe_seating" | "u_shape" | "u-shape" => Some(Self::Horseshoe),
+            "seat_grid" | "seat-grid" | "rectangular_grid" | "seat_rectangle" => {
+                Some(Self::SeatGrid)
+            }
+            "seat_waffle" | "seat-waffle" | "waffle_seats" | "chamber_waffle" => {
+                Some(Self::SeatWaffle)
+            }
             _ => None,
         }
     }
@@ -1005,6 +1018,24 @@ pub fn chart_types() -> Vec<ChartTypeInfo> {
             "Opposing benches",
             "Government and opposition benches in a Westminster-style chamber.",
             "parties[{party,seats,color,government?}]",
+        ),
+        (
+            Horseshoe,
+            "Horseshoe",
+            "One dot per seat in a U-shaped horseshoe chamber layout.",
+            "parties[{party,seats,color}]",
+        ),
+        (
+            SeatGrid,
+            "Seat grid",
+            "Rectangular grid of per-seat dots in contiguous party blocks.",
+            "parties[{party,seats,color}]",
+        ),
+        (
+            SeatWaffle,
+            "Seat waffle",
+            "Waffle grid of per-seat tiles colored by party.",
+            "parties[{party,seats,color}]",
         ),
     ]
     .into_iter()

@@ -1,6 +1,6 @@
 # 02 — Features
 
-## Chart kinds (75)
+## Chart kinds (78)
 
 Seventy-two general statistical kinds:
 
@@ -25,7 +25,8 @@ Seventy-two general statistical kinds:
 Specialized kinds:
 
 - Geographic: `map`
-- Assembly: `hemicycle`, `opposing_benches`
+- Assembly: `hemicycle`, `opposing_benches`, `horseshoe`, `seat_grid`,
+  `seat_waffle`
 
 Aliases accepted by `ChartKind::parse`: `horizontal_bar`, `vertical_bar`,
 `clustered_column`, `clustered_bar`, `doughnut`, `stream_graph`, `stream`,
@@ -47,7 +48,9 @@ Aliases accepted by `ChartKind::parse`: `horizontal_bar`, `vertical_bar`,
 `node_link`, `graph`, `wordcloud`, `tag_cloud`, `venn_diagram`, `bump_chart`,
 `ranking`, `difference`, `deviation_area`, `bar-in-bar`, `nested_bar`,
 `floating_column`, `span_column`, `floating_bar`, `span_bar`,
-`percent_stacked_bar` and `normalized_bar`.
+`percent_stacked_bar`, `normalized_bar`, `horseshoe_seating`, `u_shape`,
+`u-shape`, `seat-grid`, `rectangular_grid`, `seat_rectangle`, `seat-waffle`,
+`waffle_seats` and `chamber_waffle`.
 
 ## Spec format
 

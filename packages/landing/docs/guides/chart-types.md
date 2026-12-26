@@ -155,6 +155,9 @@ entry provides.
 | ------------------ | -------------------------------------------------------- | ---------------------------------------------------------------- |
 | `hemicycle`        | `parties[{party,seats,color,abbreviation?}]`             | Semicircular chamber, one dot per seat (`semicircle`).           |
 | `opposing_benches` | `parties[{party,seats,color,abbreviation?,government?}]` | Westminster-style government/opposition benches (`westminster`). |
+| `horseshoe`        | `parties[{party,seats,color,abbreviation?}]`             | U-shaped chamber sweeping 270 degrees (`u_shape`).               |
+| `seat_grid`        | `parties[{party,seats,color,abbreviation?}]`             | Rectangular dot grid in contiguous party blocks.                 |
+| `seat_waffle`      | `parties[{party,seats,color,abbreviation?}]`             | Waffle tile grid, one tile per seat (`chamber_waffle`).          |
 
 For `opposing_benches`, parties with `"government": true` are placed on the
 government bench and all others on the opposition bench. When no party declares
@@ -182,8 +185,9 @@ the flag, the largest party is treated as the government side.
 `node_link`, `graph`, `wordcloud`, `tag_cloud`, `venn_diagram`, `bump_chart`,
 `ranking`, `difference`, `deviation_area`, `bar-in-bar`, `nested_bar`,
 `floating_column`, `span_column`, `floating_bar`, `span_bar`,
-`percent_stacked_bar` and `normalized_bar` in addition to the canonical names
-above.
+`percent_stacked_bar`, `normalized_bar`, `horseshoe_seating`, `u_shape`,
+`u-shape`, `seat-grid`, `rectangular_grid`, `seat_rectangle`, `seat-waffle`,
+`waffle_seats` and `chamber_waffle` in addition to the canonical names above.
 
 ## Picking a kind
 

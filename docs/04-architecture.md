@@ -7,9 +7,8 @@
   `lollipop`, `circular`, `polar_area`, `radial_bar`, `distribution`, `flow`,
   `gauge`, `heatmap`, `hierarchy`, `matrix`, `radar`), `src/maps/` (embedded
   atlas catalog/asset decompression and the geographic renderer),
-  `src/legislation/` (hemicycle and opposing-bench renderers), `src/svg.rs` (SVG
-  builder + colours), `src/render.rs` (shared layout), `src/lib.rs` (dispatch +
-  examples).
+  `src/legislation/` (assembly seating renderers), `src/svg.rs` (SVG builder +
+  colours), `src/render.rs` (shared layout), `src/lib.rs` (dispatch + examples).
 - `plotters-wasm` (`plotters-wasm`) — thin `#[wasm_bindgen]` layer over the
   core; returns JSON strings.
 - `plotters-python` (`plotters`) — PyO3/maturin bindings; JSON strings cross the

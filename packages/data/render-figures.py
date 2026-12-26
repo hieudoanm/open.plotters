@@ -9,7 +9,7 @@ from pathlib import Path
 import plotters
 
 FIGURES = Path(__file__).parent / "figures" / "svg"
-LEGISLATION_KINDS = {"hemicycle", "opposing_benches"}
+LEGISLATION_KINDS = {"hemicycle", "opposing_benches", "horseshoe", "seat_grid", "seat_waffle"}
 
 
 def write(group: str, name: str, spec: dict) -> None:

@@ -116,7 +116,11 @@ pub fn render(spec: &ChartSpec) -> Result<String, String> {
         ChartKind::Candlestick => charts::timeline::candlestick(spec),
         ChartKind::Sankey => charts::sankey::sankey(spec),
         ChartKind::Map => maps::renderer::map(spec),
-        ChartKind::Hemicycle | ChartKind::OpposingBenches => legislation::assembly(spec),
+        ChartKind::Hemicycle
+        | ChartKind::OpposingBenches
+        | ChartKind::Horseshoe
+        | ChartKind::SeatGrid
+        | ChartKind::SeatWaffle => legislation::assembly(spec),
     }
 }
 
@@ -958,6 +962,40 @@ pub fn example_chart(kind: &str) -> Result<serde_json::Value, String> {
             {"party":"Liberal Democrats","abbreviation":"LD","seats":72,"color":"#f59e0b"},
             {"party":"Scottish National","abbreviation":"SNP","seats":9,"color":"#eab308"},
             {"party":"Others","abbreviation":"Oth","seats":36,"color":"#64748b"}
+          ]
+        }"##
+        }
+        ChartKind::Horseshoe => {
+            r##"{
+          "type":"horseshoe","theme":"dark","title":"Australian House of Representatives",
+          "parties":[
+            {"party":"Labor","abbreviation":"ALP","seats":94,"color":"#ef4444"},
+            {"party":"Coalition","abbreviation":"L/NP","seats":43,"color":"#3b82f6"},
+            {"party":"Greens","abbreviation":"GRN","seats":1,"color":"#22c55e"},
+            {"party":"Crossbench","abbreviation":"XB","seats":13,"color":"#a3a3a3"}
+          ]
+        }"##
+        }
+        ChartKind::SeatGrid => {
+            r##"{
+          "type":"seat_grid","theme":"dark","title":"European Parliament",
+          "parties":[
+            {"party":"EPP","abbreviation":"EPP","seats":188,"color":"#3b82f6"},
+            {"party":"S&D","abbreviation":"S&D","seats":136,"color":"#ef4444"},
+            {"party":"Renew","abbreviation":"RE","seats":77,"color":"#facc15"},
+            {"party":"Greens/EFA","abbreviation":"G/EFA","seats":53,"color":"#22c55e"},
+            {"party":"Others","abbreviation":"OTH","seats":266,"color":"#a3a3a3"}
+          ]
+        }"##
+        }
+        ChartKind::SeatWaffle => {
+            r##"{
+          "type":"seat_waffle","theme":"dark","title":"UK House of Commons",
+          "parties":[
+            {"party":"Labour","abbreviation":"LAB","seats":403,"color":"#ef4444"},
+            {"party":"Conservative","abbreviation":"CON","seats":121,"color":"#3b82f6"},
+            {"party":"Liberal Democrat","abbreviation":"LD","seats":72,"color":"#facc15"},
+            {"party":"Others","abbreviation":"OTH","seats":54,"color":"#a3a3a3"}
           ]
         }"##
         }
