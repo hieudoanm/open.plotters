@@ -1,21 +1,9 @@
 import type { Metadata, NextPage } from 'next';
 import type { FC } from 'react';
-import {
-  PiBank,
-  PiBracketsCurly,
-  PiChartLineUp,
-  PiCpu,
-  PiFileSvg,
-  PiGlobeHemisphereWest,
-  PiMapTrifold,
-  PiWrench,
-} from 'react-icons/pi';
-import ChartGallery from '@/components/chart-tools/ChartGallery';
+import { PiBank, PiChartLineUp, PiFileSvg, PiMapTrifold } from 'react-icons/pi';
 import CTA from '@/components/molecules/CTA';
 import Features, { type Feature } from '@/components/molecules/Features';
 import Hero from '@/components/molecules/Hero';
-import SectionHead from '@/components/molecules/SectionHead';
-import Terminal from '@/components/molecules/Terminal';
 import { GITHUB_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -26,37 +14,22 @@ const FEATURES: Feature[] = [
   {
     icon: PiChartLineUp,
     title: 'Seventy-two statistical charts',
-    body: 'Line, area, step line, scatter, bubble, categorical, radial, grouped and stacked bars, distribution, density, multivariate, flow and part-to-whole charts — seventy-two kinds sharing one consistent JSON model.',
+    body: 'XY, categorical, radial, grouped and stacked, distribution, multivariate, flow and part-to-whole charts — seventy-two kinds sharing one consistent JSON model.',
   },
   {
     icon: PiMapTrifold,
     title: 'Embedded world atlas',
-    body: 'Choropleths and hexagon cartograms render offline from a 226-entry compressed atlas, including first-level province and state regions for countries such as Canada, the United States, India, Brazil and Japan.',
+    body: 'Choropleths render offline from a 226-entry compressed atlas, including first-level province and state regions and hexagon cartogram variants.',
   },
   {
     icon: PiBank,
     title: 'Legislative layouts',
-    body: 'Five assembly layouts — hemicycle, Westminster benches, horseshoe, seat grid and waffle — allocate one mark per seat and make party strength, coalition size and majority thresholds visible.',
-  },
-  {
-    icon: PiCpu,
-    title: 'Rust core, thin edges',
-    body: 'Validation, layout, geometry and SVG construction live in plotters-core; WebAssembly and web UI layers stay thin adapters.',
+    body: 'Five assembly layouts — hemicycle, Westminster benches, horseshoe, seat grid and waffle — allocate one mark per seat and make majority control visible.',
   },
   {
     icon: PiFileSvg,
-    title: 'Self-contained SVG',
-    body: 'The engine returns portable SVG markup with no canvas, runtime CSS, images, fonts or client-side chart dependencies.',
-  },
-  {
-    icon: PiBracketsCurly,
-    title: 'Plain JSON input',
-    body: 'Every chart is described by a compact serializable specification, making the API easy to generate from apps, CLIs or servers.',
-  },
-  {
-    icon: PiGlobeHemisphereWest,
-    title: 'Browser-native WebAssembly',
-    body: 'The demo below runs the same Rust engine locally in your browser — no server rendering, uploads or network calls.',
+    title: 'JSON in, SVG out',
+    body: 'A compact serializable specification goes in; a portable self-contained SVG document comes out — no canvas, fonts, images or client-side dependencies.',
   },
 ];
 
@@ -70,15 +43,6 @@ const SCHEMA_LINES = [
   '    { "party": "Conservative", "seats": 121, "color": "#3b82f6" }',
   '  ]',
   '}',
-];
-
-const BUILD_LINES = [
-  '$ cargo test --workspace',
-  'test result: ok. 62 passed; 0 failed',
-  '$ cargo build -p plotters-wasm --release --target wasm32-unknown-unknown',
-  '   Finished `release` profile [optimized]',
-  '$ wasm-bindgen --target web --out-dir pkg plotters_wasm.wasm',
-  'pkg/plotters_wasm_bg.wasm',
 ];
 
 const HeroPreview: FC = () => (
@@ -179,7 +143,7 @@ const HomePage: NextPage = () => (
     <Hero
       title="Charts computed in Rust. Rendered anywhere."
       description="OpenPlotters is a small chart engine with validation, layout and SVG generation in Rust — compiled to WebAssembly for interactive browser rendering and exposed to Python through the same JSON API."
-      primary={{ label: 'Try the live demo', href: '#demo' }}
+      primary={{ label: 'Browse the gallery', href: '/gallery/' }}
       secondary={{ label: 'View on GitHub', href: GITHUB_URL, external: true }}
       stats={[
         { value: '72', label: 'chart types' },
@@ -195,79 +159,10 @@ const HomePage: NextPage = () => (
       features={FEATURES}
     />
 
-    <section id="demo" className="bg-base-200 py-20">
-      <div className="mx-auto w-full max-w-7xl px-5">
-        <SectionHead
-          title="Live WebAssembly chart gallery"
-          description="Select a chart, edit its JSON specification, copy the generated SVG, or browse every built-in example rendered locally in your browser."
-        />
-        <ChartGallery />
-      </div>
-    </section>
-
-    <section id="schema" className="py-20">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 lg:grid-cols-[0.9fr_1.1fr]">
-        <div>
-          <h2 className="text-base-content m-0 text-3xl leading-tight font-bold tracking-normal text-balance">
-            One serializable chart specification.
-          </h2>
-          <p className="text-base-content/60 mt-3 text-lg">
-            Chart type, dimensions, labels, theme and data travel as ordinary
-            JSON. The engine validates required shapes, rejects inconsistent
-            values and returns diagnostics that applications can display
-            directly.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#demo" className="btn btn-primary">
-              Edit a live specification
-            </a>
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-ghost">
-              Read the source
-            </a>
-          </div>
-        </div>
-        <Terminal lines={SCHEMA_LINES} />
-      </div>
-    </section>
-
-    <section className="bg-base-200 py-20">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 lg:grid-cols-[1.1fr_0.9fr]">
-        <Terminal lines={BUILD_LINES} />
-        <div>
-          <h2 className="text-base-content m-0 text-3xl leading-tight font-bold tracking-normal text-balance">
-            Built like the rest of the Open family.
-          </h2>
-          <p className="text-base-content/60 mt-3 text-lg">
-            A reusable Rust core, wasm-bindgen and PyO3 crates with JSON-string
-            boundaries, and a static Next.js landing page. The generated{' '}
-            <code>pkg/</code> directory stays out of git and is rebuilt before
-            deployment.
-          </p>
-          <div className="mt-6 flex items-center gap-3">
-            <PiWrench className="text-primary h-6 w-6" />
-            <span className="text-base-content/70 text-sm">
-              Reproducible local builds with Cargo, pnpm and Turborepo.
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-3">
-            <PiFileSvg className="text-primary h-6 w-6" />
-            <span className="text-base-content/70 text-sm">
-              Portable SVG output for documents, dashboards, static sites and
-              print.
-            </span>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <CTA
       title="Ready to render charts locally?"
-      description="Explore the live WebAssembly demo or inspect the Rust core and adapt the JSON API for your own application."
-      primary={{ label: 'Try the demo', href: '#demo' }}
+      description="Browse every chart type rendered live in your browser, or inspect the Rust core and adapt the JSON API for your own application."
+      primary={{ label: 'Browse the gallery', href: '/gallery/' }}
       secondary={{ label: 'View on GitHub', href: GITHUB_URL, external: true }}
     />
   </main>
