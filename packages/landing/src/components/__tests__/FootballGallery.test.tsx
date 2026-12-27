@@ -41,9 +41,7 @@ describe('FootballGallery', () => {
       expect(screen.getByText(/One team — 4-2-3-1/)).toBeInTheDocument()
     );
     expect(screen.getByText(/One team — 3-5-2/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/Two teams — 4-3-3 vs 4-4-2/)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Two teams — 4-3-3 vs 4-4-2/)).toBeInTheDocument();
     expect(
       screen.getByText(/Two teams — 5-3-2 vs 4-2-3-1/)
     ).toBeInTheDocument();
