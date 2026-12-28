@@ -34,17 +34,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          components: clippy, rustfmt
-          targets: wasm32-unknown-unknown
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
-      - name: Install Python
-        uses: actions/setup-python@v7.1.0
-        with:
-          python-version: '3.15.3'
+          install: 'rust python uv'
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Clippy
