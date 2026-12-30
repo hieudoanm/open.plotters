@@ -87,21 +87,6 @@ pickers. Figures regenerate with `render-themes.py` in `packages/data`.
 | **Geographic maps** | |
 | ![Choropleth and region-coloring map charts](packages/landing/screenshots/05-gallery-maps.png) | |
 
-## Repository layout
-
-```text
-open.plotters/
-├── crates/
-│   ├── plotters-core/   # `plot` library — models, layout, SVG renderers
-│   ├── plotters-wasm/   # wasm-bindgen bindings + @open.plotters/wasm package
-│   └── plotters-python/ # PyO3/maturin bindings packaged as open-plotters
-├── packages/
-│   ├── data/            # uv Python data pipeline and CLI smoke tests
-│   └── landing/         # Next.js static-export site → GitHub Pages
-├── docs/                # numbered product/engineering specification
-└── assets/              # branding SVG sources + generated PNGs
-```
-
 ## Quick start
 
 Rust:
@@ -142,20 +127,6 @@ output = plotters.render(spec)
 
 Or open the [playground](https://hieudoanm.github.io/open.plotters/playground/)
 and render a chart without writing any code.
-
-## Commands
-
-```bash
-cargo build --workspace
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-cargo fmt --all -- --check
-cargo build -p plotters-core -p plotters-wasm --target wasm32-unknown-unknown
-pnpm install && pnpm build
-cd packages/data && uv sync --reinstall-package open-plotters && uv run pytest
-```
-
-`make check` runs the full Rust + landing + Python data verification suite.
 
 ## License and attribution
 
